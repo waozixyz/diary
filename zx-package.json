@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "waozi-apps/diary",
+  "name": "waozi/diary",
   "description": "Diary day list and links to the installed Diary editor.",
   "entries": {
     "embedded": {
@@ -9,7 +9,7 @@
     }
   },
   "dependencies": {
-    "waozi-apps/habits": "latest",
+    "waozi/habits": "latest",
     "ziran/app": "latest",
     "ziran/i18n": "latest",
     "ziran/rpc": "latest",

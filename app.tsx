@@ -2,7 +2,7 @@ import { readData, signal } from "ziran";
 import { languageCodes, languageDirections } from "ziran/i18n/languages";
 import { systemTheme } from "ziran/mui/system";
 import { dateText, today } from "ziran/time/time";
-import { AccountSection, startStandaloneAccounts } from "waozi-apps/entity/profile";
+import { AccountSection, startStandaloneAccounts } from "waozi/entity/profile";
 import "ziran/mui/palette.css";
 import "ziran/mui/foundation.css";
 import "ziran/mui/typography.css";

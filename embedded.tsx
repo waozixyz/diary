@@ -9,8 +9,8 @@ import {
   encodeLinkOpen,
   installedLinksContract,
   installedLinksEndpoints
-} from "waozi-apps/habits/links";
-import type { LinkTarget } from "waozi-apps/habits/links";
+} from "waozi/habits/links";
+import type { LinkTarget } from "waozi/habits/links";
 import { t } from "./locale";
 
 const diary = "diary";

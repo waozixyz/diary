@@ -18,7 +18,7 @@ change.
 
 ## Embedded day list
 
-Import `App` and `createDiaryTab` from `waozi-apps/diary/embedded`. Create one
+Import `App` and `createDiaryTab` from `waozi/diary/embedded`. Create one
 session with a callback that returns the host's current Entity owner and node,
 or `undefined` for a guest. Render `<App session={session} locale={locale} />`
 inside the host's theme, where `locale` returns the current language index.

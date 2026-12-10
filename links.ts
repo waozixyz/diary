@@ -6,7 +6,7 @@ import { diaryId, diarySource } from "./account";
 import type { DiaryWrite } from "./account";
 import type { BoundSession } from "ziran/mesh-module/login";
 import type { Status } from "ziran/rpc/reply";
-import type { LinkOpen, LinkProvider, LinkRead } from "waozi-apps/habits/links";
+import type { LinkOpen, LinkProvider, LinkRead } from "waozi/habits/links";
 
 export interface DiaryLink {
   read: () => LinkRead;

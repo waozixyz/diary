@@ -37,7 +37,7 @@ import type {
   Upload
 } from "ziran/mesh-module/inbe-sync";
 import type { Status } from "ziran/rpc/reply";
-import type { LinkRead } from "waozi-apps/habits/links";
+import type { LinkRead } from "waozi/habits/links";
 
 export const diaryId = "inbe.diary";
 export const diarySource = 2;
