@@ -202,12 +202,11 @@ export function createDiaryTab(
 }
 
 export function App(props: { session: DiaryTabSession; locale: () => number }) {
-  const session = props.session,
-    locale = props.locale();
+  const session = props.session;
   return (
     <section onFrame={session.frame}>
       <p when={!session.available() || session.failed()} role="status">
-        {t(locale, "links_unavailable")}
+        {t(props.locale(), "links_unavailable")}
       </p>
       <div when={session.available()} aria-busy={session.busy()}>
         <button
@@ -215,7 +214,7 @@ export function App(props: { session: DiaryTabSession; locale: () => number }) {
           disabled={session.busy()}
           onClick={() => session.open(today())}
         >
-          {t(locale, "today_label")}
+          {t(props.locale(), "today_label")}
         </button>
         <ul>
           {session.days().map((date) => (
