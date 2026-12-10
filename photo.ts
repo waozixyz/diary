@@ -9,7 +9,7 @@ import {
   pollImage
 } from "ziran/graphics/image";
 import { cancel, pollBytes, readBytes, startBytes } from "ziran/http/text";
-import type { BoundSession } from "ziran/mesh-module/login";
+import type { BoundSession } from "ziran/mesh/login";
 import type { PhotoDownload } from "./attachments";
 
 export type PhotoState = "fetching" | "decoding" | "ready" | "failed";
@@ -27,12 +27,8 @@ export function startDiaryPhoto(
   current: () => boolean,
   edge = 0
 ): DiaryPhoto | undefined {
-  const initial = access();
   const replica = plan.replica;
-  if (
-    !current() ||
-    (replica === undefined && (initial === undefined || !plan.chunks.length))
-  ) {
+  if (!current() || (replica === undefined && !plan.chunks.length)) {
     return undefined;
   }
   const image = beginImage(
@@ -46,8 +42,7 @@ export function startDiaryPhoto(
     return undefined;
   }
   const target = image;
-  const account = initial === undefined ? "" : initial.accountId;
-  const origin = initial === undefined ? "" : initial.origin;
+  let bound: BoundSession | undefined;
   let state: PhotoState = "fetching";
   let index = 0,
     transfer = 0,
@@ -83,13 +78,6 @@ export function startDiaryPhoto(
     if (!current()) {
       return failed();
     }
-    const active = access();
-    if (
-      replica === undefined &&
-      (active === undefined || active.origin !== origin || active.accountId !== account)
-    ) {
-      return failed();
-    }
     if (state === "decoding") {
       const status = pollImage(target);
       if (status === "pending") {
@@ -113,13 +101,21 @@ export function startDiaryPhoto(
       }
       return index === replica.count ? finish() : false;
     }
+    const active = access();
     if (active === undefined) {
+      return false;
+    }
+    if (
+      bound !== undefined &&
+      (active.origin !== bound.origin || active.accountId !== bound.accountId)
+    ) {
       return failed();
     }
     const chunk = plan.chunks[index];
     if (transfer === 0) {
+      bound = active;
       const request = startBytes({
-        url: origin + "/api/v1/blobs/" + plan.app + "/" + chunk.address,
+        url: active.origin + "/api/v1/blobs/" + plan.app + "/" + chunk.address,
         headers: [
           { name: "Authorization", value: "Bearer " + active.value.token },
           { name: "Accept", value: "application/octet-stream" }

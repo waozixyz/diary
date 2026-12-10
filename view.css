@@ -1,3 +1,48 @@
+.diary {
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.diary-journal {
+  box-sizing: border-box;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 16px;
+}
+
+.diary-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diary-toolbar h1 {
+  flex: 1 0 auto;
+  font-size: 32px;
+}
+
+.diary-date {
+  width: 10ch;
+}
+
+.diary-days {
+  list-style: none;
+  padding: 0;
+}
+
+.diary-days button {
+  width: 100%;
+  text-align: start;
+}
+
+.mui #diary-day {
+  border-color: var(--mui-divider);
+  background: var(--mui-surface);
+  color: var(--mui-text);
+}
+
 .diary-entry-text {
   box-sizing: border-box;
   width: 100%;

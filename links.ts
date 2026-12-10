@@ -4,7 +4,7 @@ import { startDiaryPhoto } from "./photo";
 import { openDiaryDay } from "./view";
 import { diaryId, diarySource } from "./account";
 import type { DiaryWrite } from "./account";
-import type { BoundSession } from "ziran/mesh-module/login";
+import type { BoundSession } from "ziran/mesh/login";
 import type { Status } from "ziran/rpc/reply";
 import type { LinkOpen, LinkProvider, LinkRead } from "waozi/habits/links";
 
@@ -21,7 +21,8 @@ export function diaryLinkProvider(
   current: () => boolean,
   changed: () => void,
   request: () => void,
-  session?: () => BoundSession | undefined
+  session?: () => BoundSession | undefined,
+  onOpen?: () => void
 ): LinkProvider {
   function open(link: LinkOpen): Status {
     if (!current()) {
@@ -73,7 +74,13 @@ export function diaryLinkProvider(
         ? undefined
         : (text) => (current() ? list(link.local_date, text) : [])
     );
-    return opened ? "ok" : "failed";
+    if (!opened) {
+      return "failed";
+    }
+    if (onOpen !== undefined) {
+      onOpen();
+    }
+    return "ok";
   }
 
   return { id: "diary", source: diarySource, read: journal.read, open };

@@ -14,7 +14,12 @@ export function DiaryEditor(props: { locale: () => number }) {
       keepEditing={() => t(props.locale(), "keep_editing")}
       back={() => t(props.locale(), "back_button")}
       next={() => t(props.locale(), "next_button")}
-      error={() => t(props.locale(), "results_write_failed")}
+      error={(status) =>
+        t(
+          props.locale(),
+          status === "conflict" ? "diary_conflict" : "results_write_failed"
+        )
+      }
       unavailable={() => t(props.locale(), "links_unavailable")}
     />
   );

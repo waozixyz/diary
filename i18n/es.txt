@@ -11,3 +11,13 @@ diary_preview|Vista previa
 diary_gallery|Galería
 diary_gallery_insert|Insertar foto
 diary_gallery_empty|No hay fotos para este día
+diary_account|Cuenta
+diary_sign_in|Inicia sesión o crea una cuenta para abrir tu diario.
+diary_loading|Cargando tu diario…
+diary_sync_error|No se pudo sincronizar el diario con el nodo seleccionado.
+diary_load_error|No se pudo cargar tu entrada o cuenta.
+diary_retry|Reintentar
+diary_open_date|Abrir fecha
+diary_invalid_date|Introduce una fecha válida en formato AAAA-MM-DD.
+diary_empty|Aún no hay entradas en el diario.
+diary_conflict|Esta entrada ha cambiado. Copia tus cambios antes de cerrar y vuelve a abrirla.

@@ -1,6 +1,6 @@
 import { parseJson } from "ziran";
 import { encodeHex } from "ziran/bytes/hex";
-import { sha256 } from "ziran/crypto-module/sha256";
+import { sha256 } from "ziran/crypto/sha256";
 import { memberText, objectMembers } from "ziran/json/members";
 import { concat } from "ziran/text/concat";
 import { encodeUtf8 } from "ziran/text/utf8";

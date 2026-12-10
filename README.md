@@ -10,8 +10,12 @@ version 1. Its read operation returns days containing authored text or a valid
 photo. Open brings up the same day editor used in the Diary window. Guests
 and mismatched scopes receive `unavailable`.
 
-Diary owns its replica, outbox, editor and photo handling. Preview renders
-Markdown and inline photo controls. Gallery lists the day's account photos
+Diary owns its replica, outbox, editor and photo handling. The first sync
+loads the selected account's diary. The local replica and unsent edits remain
+available on later launches, including while the node is offline. Changing the
+account or preferred node closes the editor and loads that scope's diary.
+Use Today, enter an ISO date, or pick an existing entry from the day list.
+Preview renders Markdown and inline photo controls. Gallery lists the day's account photos
 and attachments. Inserting a photo puts its Markdown at the caret and saves
 through the account outbox. The editor releases photos on close or account
 change.
@@ -27,10 +31,25 @@ selected date. Changing the host account clears the tab's previous dates.
 
 ## Development
 
-Run `./ziran run apps/waozi/diary/app.tsx` from the Tao root. Build the Android
-app with `sh apps/waozi/diary/android/build.sh build`. Run local source checks
-with `node_modules/.bin/tsc -p apps/waozi/diary/tsconfig.json` and
-`./ziran check apps/waozi/diary/app.tsx`.
+Use the current C Ziran checkout. From its root, restore the exact package
+closure in Diary's lock and check and build the app:
+
+```sh
+(cd apps/waozi/diary && ../../../ziran install)
+node_modules/.bin/tsc -p apps/waozi/diary/tsconfig.json
+./ziran check apps/waozi/diary/app.tsx
+./ziran build apps/waozi/diary/app.tsx --target native -o apps/waozi/diary/build/diary
+sh apps/waozi/diary/android/build.sh build
+```
+
+Launch `apps/waozi/diary/build/diary` directly. The Android command produces
+`apps/waozi/diary/build/diary.apk` and `diary.symbols.zip` in the same flat
+directory. It uses debug signing by default. Set `ZIRAN_ANDROID_ABIS=x86_64`
+for an x86_64 emulator build or list additional ABIs in that variable.
+When testing staged packages, point `ZIRAN_REGISTRY` at the coordinated registry
+that serves the artifacts in the lock.
+Use `../../../ziran update` from the Diary directory when intentionally
+refreshing its lock.
 
 ## Attribution
 

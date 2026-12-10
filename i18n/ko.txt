@@ -11,3 +11,13 @@ diary_preview|미리보기
 diary_gallery|갤러리
 diary_gallery_insert|사진 삽입
 diary_gallery_empty|이 날짜에 사진이 없어요
+diary_account|계정
+diary_sign_in|일기를 열려면 로그인하거나 계정을 만드세요.
+diary_loading|일기를 불러오는 중…
+diary_sync_error|선택한 노드와 일기를 동기화하지 못했습니다.
+diary_load_error|일기 항목 또는 계정을 불러오지 못했습니다.
+diary_retry|다시 시도
+diary_open_date|날짜 열기
+diary_invalid_date|YYYY-MM-DD 형식으로 올바른 날짜를 입력하세요.
+diary_empty|아직 일기 항목이 없습니다.
+diary_conflict|이 항목이 변경되었습니다. 닫기 전에 수정 내용을 복사한 다음 다시 여세요.

@@ -11,3 +11,13 @@ diary_preview|Preview
 diary_gallery|Gallery
 diary_gallery_insert|Insert photo
 diary_gallery_empty|No photos for this day
+diary_account|Account
+diary_sign_in|Sign in or create an account to open your diary.
+diary_loading|Loading your diary…
+diary_sync_error|Diary could not sync with the selected node.
+diary_load_error|Diary could not load your entry or account.
+diary_retry|Retry
+diary_open_date|Open date
+diary_invalid_date|Enter a valid date in YYYY-MM-DD format.
+diary_empty|No diary entries yet.
+diary_conflict|This entry has changed. Copy your edits before closing, then reopen it.

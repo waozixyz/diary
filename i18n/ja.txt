@@ -11,3 +11,13 @@ diary_preview|プレビュー
 diary_gallery|ギャラリー
 diary_gallery_insert|写真を挿入
 diary_gallery_empty|この日の写真はありません
+diary_account|アカウント
+diary_sign_in|日記を開くには、ログインするかアカウントを作成してください。
+diary_loading|日記を読み込み中…
+diary_sync_error|選択したノードと日記を同期できませんでした。
+diary_load_error|日記の記録またはアカウントを読み込めませんでした。
+diary_retry|再試行
+diary_open_date|日付を開く
+diary_invalid_date|YYYY-MM-DD 形式で有効な日付を入力してください。
+diary_empty|日記の記録はまだありません。
+diary_conflict|この記録は変更されました。閉じる前に編集内容をコピーしてから、記録を開き直してください。

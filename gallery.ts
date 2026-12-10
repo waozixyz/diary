@@ -1,16 +1,14 @@
 import { parseJson } from "ziran";
 import { isObject } from "ziran/json/json";
 import type { RemoteWrite } from "ziran/sync/inbox";
-import { byteLength, decodeUtf8, encodeUtf8 } from "ziran/text/utf8";
+import { byteLength, encodeUtf8 } from "ziran/text/utf8";
 import { formatUtc } from "ziran/time/utc";
 import { dayName } from "./changes";
 import {
   DIARY_EMBED_ALT_MAX,
   DIARY_EMBED_NAME_MAX,
   diaryFileNameValid,
-  diaryLibraryPathValid,
-  embedAt,
-  sliceBytes
+  diaryLibraryPathValid
 } from "./embeds";
 import {
   legacyPhotoPrefix,
@@ -20,6 +18,7 @@ import {
   photoHash
 } from "./library";
 import type { DiaryPhotoReference } from "./records";
+import { diaryPhotoReferences } from "./records";
 
 export interface DiaryGalleryItem extends DiaryPhotoReference {
   // The trusted resolver's original content hash, or empty while unavailable.
@@ -165,6 +164,7 @@ function libraryPhotos(day: string, rows: RemoteWrite[]): LibraryPhoto[] {
 export function diaryDayPhotos(
   day: number,
   text: string,
+  attached: DiaryPhotoReference[],
   rows: RemoteWrite[],
   resolve: (destination: string) => { hash: string } | undefined
 ): DiaryGalleryItem[] {
@@ -209,22 +209,9 @@ export function diaryDayPhotos(
     }
   }
   if (items.length < galleryLimit) {
-    const bytes = encodeUtf8(text);
-    for (let i = 0; i < bytes.length && items.length < galleryLimit; i++) {
-      if (bytes[i] !== 33 || bytes[i + 1] !== 91) {
-        continue;
-      }
-      const embed = embedAt(bytes, i);
-      if (embed.valid) {
-        const destination = decodeUtf8(
-          sliceBytes(bytes, embed.destinationStart, embed.targetEnd)
-        );
-        const name = decodeUtf8(sliceBytes(bytes, embed.altStart, embed.altEnd));
-        if (destination !== undefined && name !== undefined) {
-          add(destination, name);
-        }
-        i = embed.end - 1;
-      }
+    const references = diaryPhotoReferences(text, attached);
+    for (let i = 0; i < references.length && items.length < galleryLimit; i++) {
+      add(references[i].destination, references[i].name);
     }
   }
   return items;

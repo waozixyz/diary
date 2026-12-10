@@ -11,3 +11,13 @@ diary_preview|Aperçu
 diary_gallery|Galerie
 diary_gallery_insert|Insérer une photo
 diary_gallery_empty|Aucune photo pour cette journée
+diary_account|Compte
+diary_sign_in|Connectez-vous ou créez un compte pour ouvrir votre journal.
+diary_loading|Chargement de votre journal…
+diary_sync_error|Impossible de synchroniser le journal avec le nœud sélectionné.
+diary_load_error|Impossible de charger votre entrée ou votre compte.
+diary_retry|Réessayer
+diary_open_date|Ouvrir la date
+diary_invalid_date|Saisissez une date valide au format AAAA-MM-JJ.
+diary_empty|Aucune entrée dans le journal pour le moment.
+diary_conflict|Cette entrée a changé. Copiez vos modifications avant de la fermer, puis rouvrez-la.

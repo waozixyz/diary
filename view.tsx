@@ -581,6 +581,7 @@ export function DiaryDayDialog(props: {
             id="diary-entry-text"
             className="diary-entry-text"
             aria-label={props.label()}
+            readOnly={saving.value}
             value={text.value}
             onInput={edit}
             onSelectionChange={(event) => {
@@ -616,7 +617,12 @@ export function DiaryDayDialog(props: {
         </p>
       </DialogBody>
       <DialogActions>
-        <button className="mui-text" disabled={saving.value} onClick={cancel}>
+        <button
+          id="diary-close"
+          className="mui-text"
+          disabled={saving.value}
+          onClick={cancel}
+        >
           {props.cancel()}
         </button>
         <button

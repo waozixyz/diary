@@ -1,12 +1,12 @@
 import { signal } from "ziran";
 import { generate, publicKey, sign, verify } from "ziran/mldsa44/keys";
-import { readRecovery } from "ziran/mesh-module/recovery";
-import type { AccountKeys } from "ziran/mesh-module/keys";
+import { readRecovery } from "ziran/mesh/recovery";
+import type { AccountKeys } from "ziran/mesh/keys";
 import { documents } from "ziran/storage/documents";
 import type { AccountScope } from "ziran/storage/accounts";
 import { profileStore } from "waozi/entity/profile";
-import { accountSync } from "ziran/mesh-module/inbe-sync";
-import type { AccountSync } from "ziran/mesh-module/inbe-sync";
+import { accountSync } from "ziran/mesh/inbe-sync";
+import type { AccountSync } from "ziran/mesh/inbe-sync";
 import { createLinkService } from "waozi/habits/links";
 import type { LinkRead, LinkServiceSession } from "waozi/habits/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
@@ -20,13 +20,15 @@ interface SelectedDiary extends LinkServiceSession {
   release: () => void;
 }
 
-export function startDiary() {
+export function startDiary(onOpen: () => void) {
   const identity = documents("entity"),
     storage = documents("diary");
   const keyProvider = { generate, publicKey, sign, verify };
   const status = signal("pending"),
     dates = signal<number[]>([]),
-    error = signal("");
+    error = signal(""),
+    syncError = signal(false),
+    scopeRevision = signal(0);
   let active: SelectedDiary | undefined;
   let checkedDocument: string | undefined, checkedKeys: AccountKeys | undefined;
   let revision = "";
@@ -91,7 +93,9 @@ export function startDiary() {
       previous.release();
       dates.value = [];
       error.value = "";
+      syncError.value = false;
       revision = "";
+      scopeRevision.value++;
     }
     status.value = next;
   }
@@ -111,7 +115,11 @@ export function startDiary() {
         uploading = true;
         sync.request();
       },
-      () => sync.session()
+      () => sync.session(),
+      () => {
+        error.value = "";
+        onOpen();
+      }
     );
     function read(): LinkRead {
       const result = journal.read();
@@ -128,7 +136,15 @@ export function startDiary() {
     function refresh() {
       const result = read(),
         data = result.data;
-      status.value = data === undefined ? result.status : "ok";
+      status.value =
+        data === undefined && result.status === "unavailable"
+          ? "pending"
+          : result.status;
+      syncError.value = failed;
+      if (data === undefined && revision !== "") {
+        dates.value = [];
+        revision = "";
+      }
       if (data !== undefined && revision !== data.revision) {
         revision = data.revision;
         const next: number[] = [];
@@ -166,6 +182,7 @@ export function startDiary() {
       servicePending: () => reading || uploading,
       release: journal.release
     };
+    refresh();
   }
 
   const service = createLinkService("diary", () => {
@@ -197,10 +214,22 @@ export function startDiary() {
           });
   }
 
+  function retry() {
+    select();
+    if (active !== undefined) {
+      syncError.value = false;
+      if (status.value === "failed") {
+        status.value = "pending";
+      }
+      active.sync.request();
+    }
+  }
+
   function frame(): boolean {
     const before = status.value,
       days = dates.value,
-      issue = error.value;
+      issue = error.value,
+      syncIssue = syncError.value;
     select();
     const current = active;
     if (current !== undefined) {
@@ -211,9 +240,21 @@ export function startDiary() {
       changed ||
       before !== status.value ||
       days !== dates.value ||
-      issue !== error.value
+      issue !== error.value ||
+      syncIssue !== syncError.value
     );
   }
 
-  return { status, dates, error, frame, open, service, serviceFrame };
+  return {
+    status,
+    dates,
+    error,
+    syncError,
+    scopeRevision,
+    frame,
+    open,
+    retry,
+    service,
+    serviceFrame
+  };
 }

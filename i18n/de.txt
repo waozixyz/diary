@@ -11,3 +11,13 @@ diary_preview|Vorschau
 diary_gallery|Galerie
 diary_gallery_insert|Foto einfügen
 diary_gallery_empty|Keine Fotos für diesen Tag
+diary_account|Konto
+diary_sign_in|Melde dich an oder erstelle ein Konto, um dein Tagebuch zu öffnen.
+diary_loading|Dein Tagebuch wird geladen…
+diary_sync_error|Das Tagebuch konnte nicht mit dem ausgewählten Knoten synchronisiert werden.
+diary_load_error|Der Eintrag oder das Konto konnte nicht geladen werden.
+diary_retry|Erneut versuchen
+diary_open_date|Datum öffnen
+diary_invalid_date|Gib ein gültiges Datum im Format JJJJ-MM-TT ein.
+diary_empty|Noch keine Tagebucheinträge.
+diary_conflict|Dieser Eintrag wurde geändert. Kopiere deine Änderungen vor dem Schließen und öffne ihn erneut.

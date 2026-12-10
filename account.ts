@@ -28,14 +28,9 @@ import {
   photoCollection,
   photoHash
 } from "./library";
-import { diaryDay, diaryDays } from "./records";
-import { validCursor } from "ziran/mesh-module/inbe-cursor";
-import type {
-  AccountSyncStore,
-  Exchange,
-  Request,
-  Upload
-} from "ziran/mesh-module/inbe-sync";
+import { diaryDay, diaryDayEntry, diaryDays } from "./records";
+import { validCursor } from "ziran/mesh/inbe-cursor";
+import type { AccountSyncStore, Exchange, Request, Upload } from "ziran/mesh/inbe-sync";
 import type { Status } from "ziran/rpc/reply";
 import type { LinkRead } from "waozi/habits/links";
 
@@ -43,6 +38,7 @@ export const diaryId = "inbe.diary";
 export const diarySource = 2;
 const diaryMask = 16777216;
 const outboxFile = "pending-v1.json";
+const replicaFile = "replica-v1.json";
 type WriteStatus = Status | "pending";
 export type DiaryWrite = Status | (() => WriteStatus);
 type SavedOutbox = { value: Outbox; expected: DocumentVersion };
@@ -118,9 +114,26 @@ function pendingRow(write: Write): RemoteWrite | undefined {
   return cell(row) === undefined ? undefined : row;
 }
 
-// Diary day records can be several MiB and are already durable on the selected
-// account node. Keep the read replica scoped to the active session and save
-// only the not-yet-uploaded changes in the Diary namespace.
+function replicaRow(value: unknown): Cell | undefined {
+  if (
+    !isObject(value) ||
+    typeof value.collection !== "string" ||
+    typeof value.id !== "string" ||
+    typeof value.document !== "string" ||
+    typeof value.updated_at !== "number" ||
+    typeof value.deleted_at !== "number"
+  ) {
+    return undefined;
+  }
+  return cell({
+    collection: value.collection,
+    id: value.id,
+    document: value.document,
+    updated_at: value.updated_at,
+    deleted_at: value.deleted_at
+  });
+}
+
 export function diaryAccount(
   storage: DocumentStorage,
   scope: AccountScope,
@@ -138,6 +151,9 @@ export function diaryAccount(
     server = 0,
     released = false,
     writing = false;
+  let replicaText: string | undefined;
+  let projectedOutbox: string | undefined;
+  let storageFailed = false;
   let rows: Record<string, Cell> = {},
     files: Record<string, string> = {};
   let qualified: number[] = [];
@@ -194,6 +210,63 @@ export function diaryAccount(
     generation++;
   }
 
+  function restore(): boolean {
+    const replica = scoped.read(replicaFile);
+    const pending = loadPending();
+    if (!replica.ok || pending === undefined) {
+      return false;
+    }
+    const text = replica.missing ? undefined : replica.text;
+    const outbox = pending.expected.text;
+    let restored = rows;
+    let version = server;
+    if (text !== replicaText) {
+      restored = {};
+      version = 0;
+      if (text !== undefined) {
+        const parsed = parseJson(text);
+        const snapshot = parsed.value;
+        if (
+          !parsed.ok ||
+          !isObject(snapshot) ||
+          typeof snapshot.cursor !== "number" ||
+          Math.floor(snapshot.cursor) !== snapshot.cursor ||
+          snapshot.cursor < 0 ||
+          snapshot.cursor > 9007199254740991 ||
+          !Array.isArray(snapshot.rows)
+        ) {
+          return false;
+        }
+        version = snapshot.cursor;
+        for (let i = 0; i < snapshot.rows.length; i++) {
+          const record = replicaRow(snapshot.rows[i]);
+          if (record === undefined) {
+            return false;
+          }
+          restored[indexKey(record.row.collection, record.row.id)] = record;
+        }
+      }
+    }
+    if (text !== replicaText || outbox !== projectedOutbox) {
+      const documents = project(restored, pending.value);
+      if (documents === undefined) {
+        return false;
+      }
+      if (text === undefined && pending.value.writes.length === 0) {
+        files = {};
+        qualified = [];
+        generation = 0;
+      } else {
+        publish(documents, restored);
+      }
+      rows = restored;
+      server = version;
+      replicaText = text;
+      projectedOutbox = outbox;
+    }
+    return true;
+  }
+
   function openRecord(value: Record<string, unknown>) {
     if (value.collection !== photoCollection) {
       return undefined;
@@ -203,6 +276,9 @@ export function diaryAccount(
   }
 
   function read(): LinkRead {
+    if (storageFailed) {
+      return { status: "failed" };
+    }
     if (released || generation === 0) {
       return { status: "unavailable" };
     }
@@ -266,9 +342,14 @@ export function diaryAccount(
   }
 
   function day(date: number): { status: Status; document: string } {
-    return released || generation === 0
+    if (storageFailed || released || generation === 0) {
+      return { status: storageFailed ? "failed" : "unavailable", document: "" };
+    }
+    const result = readDay(files, date);
+    // An upgraded install may have an outbox before its first replica.
+    return result.status === "missing" && replicaText === undefined
       ? { status: "unavailable", document: "" }
-      : readDay(files, date);
+      : result;
   }
 
   function photoDownload(
@@ -303,17 +384,24 @@ export function diaryAccount(
         media.push(row);
       }
     }
-    return diaryDayPhotos(date, text, media, (destination) =>
-      photoDownload(destination, false)
+    const document = diaryDay(files, date);
+    const entry = document === undefined ? undefined : diaryDayEntry(document, date);
+    return diaryDayPhotos(
+      date,
+      text,
+      entry === undefined ? [] : entry.photos,
+      media,
+      (destination) => photoDownload(destination, false)
     );
   }
 
-  function writeOutbox(
-    next: Outbox,
+  function writeDocument(
+    name: string,
+    text: string,
     expected: DocumentVersion,
     commit: () => void
   ): DiaryWrite {
-    const started = scoped.writeIf(outboxFile, JSON.stringify(next), expected);
+    const started = scoped.writeIf(name, text, expected);
     if (started === undefined) {
       return "failed";
     }
@@ -363,6 +451,10 @@ export function diaryAccount(
     if (released || generation === 0) {
       return "unavailable";
     }
+    storageFailed = !restore();
+    if (storageFailed) {
+      return "failed";
+    }
     const saved = loadPending();
     if (saved === undefined) {
       return "failed";
@@ -373,12 +465,18 @@ export function diaryAccount(
       return "failed";
     }
     const before = readDay(projected, date);
+    if (before.status === "missing" && replicaText === undefined) {
+      return "unavailable";
+    }
     if (before.status !== "ok" && before.status !== "missing") {
       return before.status;
     }
     if (before.document !== base) {
       publish(projected, rows);
       return "conflict";
+    }
+    if (before.status === "missing" && text === "") {
+      return "ok";
     }
     const edits = writeDiaryDay(date, before.document, text);
     if (edits === undefined) {
@@ -429,7 +527,11 @@ export function diaryAccount(
     if (next === undefined || documents === undefined) {
       return "failed";
     }
-    return writeOutbox(next, saved.expected, () => publish(documents, rows));
+    const content = JSON.stringify(next);
+    return writeDocument(outboxFile, content, saved.expected, () => {
+      projectedOutbox = content;
+      publish(documents, rows);
+    });
   }
 
   function uploads(limit: number): { status: Status; writes: Upload[] } {
@@ -462,16 +564,24 @@ export function diaryAccount(
     status: Status;
     exchange: Exchange | undefined;
   } {
+    if (released || writing) {
+      return { status: "unavailable", exchange: undefined };
+    }
+    storageFailed = !restore();
     const since = server,
       inbox = createInbox(since);
-    const outgoing = uploads(upload && generation > 0 ? 16 : 0);
-    if (released || inbox === undefined || outgoing.status !== "ok") {
+    const baseline = replicaText;
+    const outgoing = uploads(upload && baseline !== undefined ? 16 : 0);
+    if (storageFailed || inbox === undefined || outgoing.status !== "ok") {
       return { status: "failed", exchange: undefined };
     }
     const staged = inbox;
     let finished = false,
       first = true;
-    let pendingFinish: (() => WriteStatus) | undefined;
+    let pendingReplica: (() => WriteStatus) | undefined;
+    let pendingAck: (() => WriteStatus) | undefined;
+    let replicaCommitted = false;
+    const sent: number[] = [];
     function request(): Request {
       const progress = staged.progress();
       return {
@@ -501,43 +611,19 @@ export function diaryAccount(
       first = false;
       return "ok";
     }
-    function finish(): WriteStatus {
-      if (finished) {
-        return "ok";
-      }
-      if (pendingFinish !== undefined) {
-        return pendingFinish();
-      }
-      if (writing) {
-        return "pending";
-      }
+    function saveReplica(): DiaryWrite {
       const progress = staged.progress();
-      if (released || !progress.complete || server !== since) {
+      if (!progress.complete || server !== since || replicaText !== baseline) {
         return "conflict";
       }
-      const saved = loadPending(),
-        sent: number[] = [];
-      if (saved === undefined) {
-        return "failed";
-      }
-      const pending = saved.value;
       const changes = staged.records(),
         updated = copyObject(rows) as Record<string, Cell>;
-      let changed = generation === 0;
       for (let i = 0; i < changes.length; i++) {
         const row = changes[i],
           next = cell(row),
           key = indexKey(row.collection, row.id);
-        const before = updated[key];
         if (next === undefined) {
           return "invalid";
-        }
-        if (
-          before === undefined ||
-          before.value !== next.value ||
-          before.row.deleted_at !== row.deleted_at
-        ) {
-          changed = true;
         }
         updated[key] = next;
       }
@@ -553,33 +639,91 @@ export function diaryAccount(
         }
         sent.push(uploaded.sequence);
       }
+      if (
+        baseline !== undefined &&
+        progress.version === since &&
+        changes.length === 0
+      ) {
+        replicaCommitted = true;
+        return "ok";
+      }
+      const pending = loadPending();
+      if (pending === undefined) {
+        return "failed";
+      }
+      const documents = project(updated, pending.value);
+      if (documents === undefined) {
+        return "failed";
+      }
+      const records = Object.keys(updated).map((key) => updated[key].row);
+      const content = JSON.stringify({ cursor: progress.version, rows: records });
+      const expected = baseline === undefined ? { missing: true } : { text: baseline };
+      return writeDocument(replicaFile, content, expected, () => {
+        rows = updated;
+        server = progress.version;
+        replicaText = content;
+        projectedOutbox = pending.expected.text;
+        publish(documents, updated);
+        replicaCommitted = true;
+      });
+    }
+    function acknowledgeUploads(): DiaryWrite {
+      if (sent.length === 0) {
+        finished = true;
+        return "ok";
+      }
+      const saved = loadPending();
+      if (saved === undefined) {
+        return "failed";
+      }
+      const pending = saved.value;
       const remaining = acknowledge(pending, sent);
       if (remaining === undefined) {
         return "failed";
       }
-      const projected =
-        changed || remaining !== pending ? project(updated, remaining) : files;
-      if (projected === undefined) {
+      const documents = project(rows, remaining);
+      if (documents === undefined) {
         return "failed";
       }
-      const documents = projected;
-      function complete() {
-        if (documents !== files) {
-          publish(documents, updated);
-        }
-        rows = updated;
-        server = progress.version;
+      const content = JSON.stringify(remaining);
+      return writeDocument(outboxFile, content, saved.expected, () => {
+        projectedOutbox = content;
+        publish(documents, rows);
         finished = true;
-      }
-      if (remaining === pending) {
-        complete();
+      });
+    }
+    function finish(): WriteStatus {
+      if (finished) {
         return "ok";
       }
-      const write = writeOutbox(remaining, saved.expected, complete);
-      if (typeof write === "string") {
-        return write;
+      if (released) {
+        return "unavailable";
       }
-      pendingFinish = write;
+      if (pendingAck !== undefined) {
+        return pendingAck();
+      }
+      if (!replicaCommitted) {
+        // A crash after saving the snapshot leaves safe, replayable outbox
+        // entries. Acknowledging first could lose the only local copy.
+        const result =
+          pendingReplica === undefined
+            ? writing
+              ? "pending"
+              : saveReplica()
+            : pendingReplica();
+        if (typeof result !== "string") {
+          pendingReplica = result as () => WriteStatus;
+          return "pending";
+        }
+        if (result !== "ok") {
+          return result as WriteStatus;
+        }
+      }
+      const ack = acknowledgeUploads();
+      if (typeof ack === "string") {
+        return ack as Status;
+      }
+      pendingAck = ack as () => WriteStatus;
       return "pending";
     }
     return { status: "ok", exchange: { request, stage, finish } };
@@ -594,6 +738,7 @@ export function diaryAccount(
     rows = {};
     qualified = [];
   }
+  storageFailed = !restore();
   const store: AccountSyncStore = { startSync, uploads };
   return { store, openRecord, read, day, dayPhotos, photoDownload, save, release };
 }

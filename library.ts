@@ -6,8 +6,8 @@ import {
   entityRecordKeyId,
   entityRecordNonceText,
   entityRecordPlainMaximum
-} from "ziran/mesh-module/entity";
-import { openRecordV1 } from "ziran/mesh-module/record";
+} from "ziran/mesh/entity";
+import { openRecordV1 } from "ziran/mesh/record";
 import type { RemoteWrite } from "ziran/sync/inbox";
 import { byteLength, decodeUtf8 } from "ziran/text/utf8";
 import { dayOrdinal } from "ziran/time/calendar";

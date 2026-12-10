@@ -11,3 +11,13 @@ diary_preview|Náhled
 diary_gallery|Galerie
 diary_gallery_insert|Vložit fotku
 diary_gallery_empty|Pro tento den nejsou žádné fotky
+diary_account|Účet
+diary_sign_in|Přihlaste se nebo si vytvořte účet a otevřete deník.
+diary_loading|Načítání deníku…
+diary_sync_error|Deník se nepodařilo synchronizovat s vybraným uzlem.
+diary_load_error|Záznam nebo účet se nepodařilo načíst.
+diary_retry|Zkusit znovu
+diary_open_date|Otevřít datum
+diary_invalid_date|Zadejte platné datum ve formátu RRRR-MM-DD.
+diary_empty|V deníku zatím nejsou žádné záznamy.
+diary_conflict|Tento záznam se změnil. Před zavřením zkopírujte své úpravy a potom záznam znovu otevřete.
