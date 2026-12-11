@@ -1,9 +1,9 @@
 import { t } from "./locale";
-import { DiaryDayDialog } from "./view";
+import { DiaryDayView } from "./view";
 
 export function DiaryEditor(props: { locale: () => number }) {
   return (
-    <DiaryDayDialog
+    <DiaryDayView
       label={() => t(props.locale(), "habit_link_diary")}
       save={() => t(props.locale(), "save_button")}
       cancel={() => t(props.locale(), "cancel_button")}

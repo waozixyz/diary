@@ -10,8 +10,14 @@ import type { DocumentStorage } from "ziran/storage/documents";
 import { profileStore } from "waozi/entity/profile";
 import { accountSync } from "ziran/mesh/inbe-sync";
 import type { AccountSync } from "ziran/mesh/inbe-sync";
+import type { Status } from "ziran/rpc/reply";
 import { createLinkService, installedLinksEndpoints } from "waozi/habits/links";
-import type { LinkProvider, LinkRead, LinkServiceSession } from "waozi/habits/links";
+import type {
+  LinkOpen,
+  LinkProvider,
+  LinkRead,
+  LinkServiceSession
+} from "waozi/habits/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
 import type { DiaryJournal } from "./account";
 import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
@@ -37,7 +43,7 @@ export interface DiaryRuntime {
   scopeRevision: Signal<number>;
   links: LinkProvider;
   frame: () => boolean;
-  open: (day: number) => void;
+  open: (day: number, reveal?: boolean) => Status;
   retry: () => void;
   service: (request: string) => string;
   serviceFrame: () => boolean;
@@ -64,6 +70,7 @@ export function startDiary(
   let checkedDocument: string | undefined, checkedKeys: AccountKeys | undefined;
   let revision = "";
   let signedOut = false;
+  let openingDefault = false;
 
   function localStorage(): DocumentStorage {
     const existing = device;
@@ -197,7 +204,9 @@ export function startDiary(
 
   function opened() {
     error.value = "";
-    onOpen();
+    if (!openingDefault) {
+      onOpen();
+    }
   }
 
   function connectLocal(selection: DiaryScope, user: string) {
@@ -421,16 +430,33 @@ export function startDiary(
     return importing || current.servicePending();
   }
 
-  function open(day: number) {
-    const openLink = scopedLinks.open;
-    if (openLink !== undefined) {
-      error.value = openLink({
+  function open(day: number, reveal = true): Status {
+    openingDefault = !reveal;
+    let result: Status;
+    try {
+      result = openLink({
         app: "diary",
         source: diarySource,
         id: diaryId,
         local_date: day
       });
+    } finally {
+      openingDefault = false;
     }
+    if (reveal || result !== "unavailable") {
+      error.value = result;
+    }
+    return result;
+  }
+
+  function openLink(link: LinkOpen): Status {
+    if (link.app !== undefined && link.app !== "diary") {
+      return "invalid";
+    }
+    select();
+    const selected = active;
+    const providerOpen = selected === undefined ? undefined : selected.provider.open;
+    return providerOpen === undefined ? "unavailable" : providerOpen(link);
   }
 
   const scopedLinks: LinkProvider = {
@@ -443,15 +469,7 @@ export function startDiary(
         ? { status: "unavailable" }
         : selected.provider.read();
     },
-    open: (link) => {
-      if (link.app !== undefined && link.app !== "diary") {
-        return "invalid";
-      }
-      select();
-      const selected = active;
-      const openLink = selected === undefined ? undefined : selected.provider.open;
-      return openLink === undefined ? "unavailable" : openLink(link);
-    }
+    open: openLink
   };
 
   function retry() {

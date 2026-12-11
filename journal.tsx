@@ -3,10 +3,12 @@ import type { Signal } from "ziran";
 import { dateText, today } from "ziran/time/time";
 import type { LinkProvider } from "waozi/habits/links";
 import { dayName } from "./changes";
+import { DiaryEditor } from "./editor";
 import { t } from "./locale";
 import type { DiaryScope } from "./scope";
 import { startDiary } from "./standalone";
 import type { DiaryRuntime } from "./standalone";
+import { diaryDayOpen } from "./view";
 
 const pageSize = 20;
 
@@ -31,6 +33,7 @@ export function createJournalSession(
   const invalidDate = signal(false);
   const dayPage = signal(0);
   let shownScope = diary.scopeRevision.value;
+  let startupPending = true;
 
   function frame(): boolean {
     const changed = diary.frame();
@@ -39,8 +42,18 @@ export function createJournalSession(
       dayPage.value = 0;
       dateInput.value = "";
       invalidDate.value = false;
+      startupPending = true;
     }
-    return changed;
+    if (!startupPending || diary.status.value !== "ok") {
+      return changed;
+    }
+    if (diaryDayOpen()) {
+      startupPending = false;
+      return changed;
+    }
+    // A journal restored from its outbox can list days before the replica arrives.
+    startupPending = diary.open(today(), false) === "unavailable";
+    return changed || !startupPending;
   }
 
   function openDate() {
@@ -160,7 +173,8 @@ export function JournalView(props: {
         >
           {t(locale, invalidDate.value ? "diary_invalid_date" : "diary_load_error")}
         </p>
-        <p id="diary-empty" role="status" when={dates.length === 0}>
+        <DiaryEditor locale={props.locale} />
+        <p id="diary-empty" role="status" when={dates.length === 0 && !diaryDayOpen()}>
           {t(locale, "diary_empty")}
         </p>
         <ul className="diary-days" when={dates.length > 0}>

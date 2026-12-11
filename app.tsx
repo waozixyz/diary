@@ -17,7 +17,6 @@ import "ziran/mui/layout.css";
 import "ziran/mui/progress.css";
 import "ziran/mui/accordion.css";
 import "ziran/mui/platform.css";
-import { DiaryEditor } from "./editor";
 import { createJournalSession, JournalView } from "./journal";
 
 const accountPage = signal(false);
@@ -106,7 +105,6 @@ function Diary() {
           }}
         />
       )}
-      <DiaryEditor locale={() => language.value} />
     </main>
   );
 }

@@ -10,7 +10,6 @@ import {
   installedLinksEndpoints
 } from "waozi/habits/links";
 import type { LinkTarget } from "waozi/habits/links";
-import { DiaryEditor } from "./editor";
 import { createJournalSession, JournalView } from "./journal";
 import type { DiarySession } from "./journal";
 import { t } from "./locale";
@@ -35,7 +34,6 @@ export function EmbeddedDiary(props: {
   return (
     <section>
       <JournalView session={props.session} locale={props.locale} />
-      <DiaryEditor locale={props.locale} />
     </section>
   );
 }

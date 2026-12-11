@@ -16,7 +16,10 @@ Diary owns its replica, outbox, editor and photo handling. The first sync
 loads the selected account's diary. The local replica and unsent edits remain
 available on later launches, including while the node is offline. Changing the
 account or preferred node closes the editor and loads that scope's diary.
-Use Today, enter an ISO date, or pick an existing entry from the day list.
+The journal opens the current local date directly in the page at startup in
+standalone Diary and Breeze. Saving keeps the entry open. Use Today, enter an
+ISO date, or pick an existing entry from the day list. Startup preserves an
+already open entry or draft, including entries opened through a link.
 Preview renders Markdown and inline photo controls. Gallery lists the day's account photos
 and attachments. Inserting a photo puts its Markdown at the caret and saves
 through the account outbox. The editor releases photos on close or account

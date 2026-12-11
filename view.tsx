@@ -1,6 +1,5 @@
-import { focus, signal, viewport } from "ziran";
+import { focus, signal } from "ziran";
 import { dateText } from "ziran/time/time";
-import { Dialog, DialogActions, DialogBody } from "ziran/ui/dialog";
 import { MarkdownLineView } from "ziran/ui/markdown";
 import { diaryEmbedInsertion } from "./gallery";
 import type { DiaryGalleryItem } from "./gallery";
@@ -25,7 +24,6 @@ let listDayPhotos: ListDayPhotos | undefined;
 let pendingSave: (() => string) | undefined;
 let pendingText = "";
 let savedText = "";
-let closeAfterSave = false;
 let dayOpened = false;
 let photo: DiaryPhoto | undefined;
 let saved: DiaryPhotoReference[] = [];
@@ -116,12 +114,10 @@ export function diaryPhotoFrame(): boolean {
     return opened || photoChanged;
   }
   const completed = pendingText;
-  const close = closeAfterSave && text.value === completed;
   pendingSave = undefined;
   pendingText = "";
   saving.value = false;
-  closeAfterSave = false;
-  applySaveResult(result, close, completed);
+  applySaveResult(result, completed);
   return true;
 }
 
@@ -135,7 +131,6 @@ export function closeDiaryDay() {
   pendingSave = undefined;
   pendingText = "";
   saving.value = false;
-  closeAfterSave = false;
   saved = [];
   savedText = "";
   references.value = [];
@@ -149,6 +144,10 @@ export function closeDiaryDay() {
   caret = 0;
   text.value = "";
   problem.value = "";
+}
+
+export function diaryDayOpen(): boolean {
+  return date.value !== 0;
 }
 
 export function openDiaryDay(
@@ -319,7 +318,7 @@ function insertPhoto(item: DiaryGalleryItem) {
     edit(source.slice(0, change.start) + change.replacement + source.slice(change.end));
     caret = change.cursor;
     toggleGallery();
-    persist(false);
+    persist();
   }
 }
 
@@ -446,29 +445,24 @@ function DiaryPhotoRow(props: {
   );
 }
 
-function applySaveResult(result: string, close: boolean, completed: string) {
+function applySaveResult(result: string, completed: string) {
   if (result === "ok") {
     savedText = completed;
   }
-  if (result === "ok" && close) {
-    closeDiaryDay();
-  } else {
-    problem.value = result === "ok" ? "" : result;
-  }
+  problem.value = result === "ok" ? "" : result;
 }
 
-function persist(close: boolean) {
+function persist() {
   if (saveDay === undefined || pendingSave !== undefined) {
     return;
   }
   const source = text.value;
   const result = saveDay(source);
   if (typeof result === "string") {
-    applySaveResult(result, close, source);
+    applySaveResult(result, source);
   } else {
     pendingSave = result;
     pendingText = source;
-    closeAfterSave = close;
     saving.value = true;
     problem.value = "";
   }
@@ -499,7 +493,7 @@ function sourcePhotoRows(): DiaryPhotoReference[] {
   return rows;
 }
 
-export function DiaryDayDialog(props: {
+export function DiaryDayView(props: {
   label: () => string;
   save: () => string;
   cancel: () => string;
@@ -516,15 +510,13 @@ export function DiaryDayDialog(props: {
   const unavailable = () =>
     props.unavailable === undefined ? props.error("unavailable") : props.unavailable();
   return (
-    <Dialog
+    <section
       id="diary-day"
-      open={() => date.value !== 0}
-      label={props.label}
-      width={() => Math.min(640, Math.max(0, viewport().width - 32))}
-      onCancel={cancel}
-      scrollable
+      className="diary-day"
+      when={date.value !== 0}
+      aria-label={props.label()}
     >
-      <DialogBody>
+      <div>
         <h2>
           {props.label()} {dateText(date.value)}
         </h2>
@@ -615,8 +607,8 @@ export function DiaryDayDialog(props: {
         <p when={problem.value !== ""} role="alert">
           {problem.value === "unavailable" ? unavailable() : props.error(problem.value)}
         </p>
-      </DialogBody>
-      <DialogActions>
+      </div>
+      <div className="diary-toolbar">
         <button
           id="diary-close"
           className="mui-text"
@@ -630,11 +622,11 @@ export function DiaryDayDialog(props: {
           className="mui-filled"
           disabled={saving.value}
           aria-busy={saving.value}
-          onClick={() => persist(true)}
+          onClick={persist}
         >
           {props.save()}
         </button>
-      </DialogActions>
-    </Dialog>
+      </div>
+    </section>
   );
 }
