@@ -2,7 +2,6 @@ import { signal } from "ziran";
 import { invokeInstalledContract, listInstalledApps } from "ziran/app/installed";
 import type { InstalledApi, InstalledInvocation } from "ziran/app/installed";
 import { reply } from "ziran/rpc/reply";
-import type { AccountScope } from "ziran/storage/accounts";
 import { dateText, today } from "ziran/time/time";
 import {
   decodeLinkRead,
@@ -12,6 +11,10 @@ import {
 } from "waozi/habits/links";
 import type { LinkTarget } from "waozi/habits/links";
 import { t } from "./locale";
+import { diaryScope, sameDiaryScope } from "./scope";
+import type { DiaryScope } from "./scope";
+
+export type { DiaryScope } from "./scope";
 
 const diary = "diary";
 const refreshInterval = 2000;
@@ -27,29 +30,28 @@ export interface DiaryTabSession {
 
 /** Keep only the day list in the host; the installed app owns every entry. */
 export function createDiaryTab(
-  selectedScope: () => AccountScope | undefined
+  selectedScope: () => DiaryScope | undefined
 ): DiaryTabSession {
   const dates = signal<number[] | undefined>(undefined);
   const busy = signal(false),
     failed = signal(false);
-  let scope: AccountScope | undefined;
+  let scope: DiaryScope | undefined;
   let app: InstalledApi | undefined, target: LinkTarget | undefined;
   let reading: InstalledInvocation | undefined,
     opening: InstalledInvocation | undefined;
   let nextRead = 0;
 
-  function matchesScope(selected: AccountScope | undefined): boolean {
+  function matchesScope(selected: DiaryScope | undefined): boolean {
     const current = scope;
     return (
       selected !== undefined &&
       current !== undefined &&
-      selected.owner === current.owner &&
-      selected.node === current.node
+      sameDiaryScope(selected, current)
     );
   }
 
-  function select(): AccountScope | undefined {
-    const selected = selectedScope();
+  function select(): DiaryScope | undefined {
+    const selected = diaryScope(selectedScope());
     if (matchesScope(selected)) {
       return scope;
     }
@@ -61,16 +63,13 @@ export function createDiaryTab(
     busy.value = false;
     failed.value = false;
     nextRead = 0;
-    scope =
-      selected === undefined || !selected.owner || !selected.node
-        ? undefined
-        : { owner: selected.owner, node: selected.node };
+    scope = selected;
     return scope;
   }
 
   function call(
     provider: InstalledApi,
-    account: AccountScope,
+    account: DiaryScope,
     endpoint: string,
     request: string
   ) {

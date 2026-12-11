@@ -8,7 +8,9 @@ entry from Habits. The selected owner and node must match in both apps.
 `DiaryService` exports API 1 with the `xyz.waozi.habits.links` contract at
 version 1. Its read operation returns days containing authored text or a valid
 photo. Open brings up the same day editor used in the Diary window. Guests
-and mismatched scopes receive `unavailable`.
+and mismatched account scopes receive `unavailable`. While signed out, a
+caller can read and open the journal of the historical Breeze user it supplies.
+Each device-local journal has its own storage and never syncs.
 
 Diary owns its replica, outbox, editor and photo handling. The first sync
 loads the selected account's diary. The local replica and unsent edits remain
@@ -23,11 +25,35 @@ change.
 ## Embedded day list
 
 Import `App` and `createDiaryTab` from `waozi/diary/embedded`. Create one
-session with a callback that returns the host's current Entity owner and node,
-or `undefined` for a guest. Render `<App session={session} locale={locale} />`
+session with a callback that returns the host's current Entity `{owner, node}`,
+the signed-out `{owner: "", node: "", localUser}` for a historical Breeze user,
+or `undefined` when neither is available. Render `<App session={session} locale={locale} />`
 inside the host's theme, where `locale` returns the current language index.
 The tab reads dates from the installed Diary app and opens its editor for the
-selected date. Changing the host account clears the tab's previous dates.
+selected date. Changing the host scope clears the tab's previous dates.
+
+## Installed Breeze import
+
+Call `diary.v1.import` through the installed links contract with the same
+outer `scope` as the embedded session and a JSON string containing
+`{id, rows, syncEnabled?}`. Each batch contains 1–16 `RemoteWrite` rows with
+original Diary cell or legacy media IDs, millisecond update timestamps,
+second-based tombstones and original document strings. Entity scopes must
+match Diary's selected owner and node. Account imports queue for sync by
+default. Set `syncEnabled: false` to keep a batch on the device. Device-local
+imports always stay on the device.
+
+Poll `diary.v1.import-result` with that same scope and a JSON string containing
+`{id}`. Wait on `pending`. On `retry`, submit the same batch again. An
+`unavailable` result can indicate a scope that is no longer selected or an ID
+that was never accepted. `ok` confirms the scoped records and receipt are on
+disk. Newer destination rows win. Equal-timestamp differences return
+`conflict` for the whole batch. Use a fresh ID for changed data.
+
+Breeze can submit original photo bytes as `cell.diary.chunk.HASH.N` rows and
+original `private.entity.v1.photos` metadata with `syncEnabled: false`.
+Diary verifies the content hash when opening those photos and respects
+Entity tombstones and trash state.
 
 ## Development
 

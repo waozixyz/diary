@@ -39,13 +39,15 @@ export function diaryLinkProvider(
     const download = journal.photoDownload;
     const list = journal.dayPhotos;
     const openPhoto =
-      download === undefined || session === undefined
+      download === undefined
         ? undefined
         : (destination: string, preview: boolean, edge: number) => {
             const plan = current() ? download(destination, preview) : undefined;
-            return plan === undefined || (edge > 0 && plan.size > 5 * 1024 * 1024)
+            return plan === undefined ||
+              (session === undefined && plan.replica === undefined) ||
+              (edge > 0 && plan.size > 5 * 1024 * 1024)
               ? undefined
-              : startDiaryPhoto(plan, session, current, edge);
+              : startDiaryPhoto(plan, session ?? (() => undefined), current, edge);
           };
     function savedResult(status: Status | "pending"): Status | "pending" {
       if (status === "ok") {

@@ -12,6 +12,7 @@
     "waozi/habits": "latest",
     "ziran/app": "latest",
     "ziran/i18n": "latest",
+    "ziran/json": "latest",
     "ziran/rpc": "latest",
     "ziran/storage": "latest",
     "ziran/time": "latest"

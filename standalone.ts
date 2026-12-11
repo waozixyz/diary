@@ -1,28 +1,41 @@
-import { signal } from "ziran";
+import { parseJson, signal } from "ziran";
+import { isObject } from "ziran/json/json";
 import { generate, publicKey, sign, verify } from "ziran/mldsa44/keys";
 import { readRecovery } from "ziran/mesh/recovery";
 import type { AccountKeys } from "ziran/mesh/keys";
 import { documents } from "ziran/storage/documents";
 import type { AccountScope } from "ziran/storage/accounts";
+import type { DocumentStorage } from "ziran/storage/documents";
 import { profileStore } from "waozi/entity/profile";
 import { accountSync } from "ziran/mesh/inbe-sync";
 import type { AccountSync } from "ziran/mesh/inbe-sync";
-import { createLinkService } from "waozi/habits/links";
+import { createLinkService, installedLinksEndpoints } from "waozi/habits/links";
 import type { LinkRead, LinkServiceSession } from "waozi/habits/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
+import type { DiaryJournal } from "./account";
+import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
 import { diaryLinkProvider } from "./links";
+import { diaryScope, sameDiaryScope } from "./scope";
+import type { DiaryScope } from "./scope";
 import { closeDiaryDay, diaryPhotoFrame } from "./view";
 
 interface SelectedDiary extends LinkServiceSession {
-  accountDocument: string;
+  selection: DiaryScope;
+  accountDocument?: string;
   servicePending: () => boolean;
-  sync: AccountSync;
-  release: () => void;
+  sync?: AccountSync;
+  journal: DiaryJournal;
+  changed: () => void;
+}
+
+function localStorageScope(user: string): AccountScope {
+  return { owner: user, node: "local:breeze" };
 }
 
 export function startDiary(onOpen: () => void) {
   const identity = documents("entity"),
     storage = documents("diary");
+  let device: DocumentStorage | undefined;
   const keyProvider = { generate, publicKey, sign, verify };
   const status = signal("pending"),
     dates = signal<number[]>([]),
@@ -32,6 +45,17 @@ export function startDiary(onOpen: () => void) {
   let active: SelectedDiary | undefined;
   let checkedDocument: string | undefined, checkedKeys: AccountKeys | undefined;
   let revision = "";
+  let signedOut = false;
+
+  function localStorage(): DocumentStorage {
+    const existing = device;
+    if (existing !== undefined) {
+      return existing;
+    }
+    const created = documents("diary-local");
+    device = created;
+    return created;
+  }
 
   // Entity writes account.key atomically. Validate the exact selected bytes
   // once per selection and reread the current preferred node from its profile.
@@ -46,6 +70,7 @@ export function startDiary(onOpen: () => void) {
   }
 
   function select() {
+    signedOut = false;
     if (!identity.ready() || !storage.ready()) {
       checkedDocument = undefined;
       checkedKeys = undefined;
@@ -56,7 +81,15 @@ export function startDiary(onOpen: () => void) {
     if (!selection.ok || selection.missing) {
       checkedDocument = undefined;
       checkedKeys = undefined;
-      clear(selection.ok ? "guest" : "failed");
+      signedOut = selection.ok;
+      const previous = active;
+      if (
+        !signedOut ||
+        previous === undefined ||
+        previous.selection.localUser === undefined
+      ) {
+        clear(signedOut ? "guest" : "failed");
+      }
       return;
     }
     const keys = selectAccount(selection.text);
@@ -88,9 +121,9 @@ export function startDiary(onOpen: () => void) {
     const previous = active;
     if (previous !== undefined) {
       active = undefined;
-      previous.sync.stop();
+      previous.sync?.stop();
       closeDiaryDay();
-      previous.release();
+      previous.journal.release();
       dates.value = [];
       error.value = "";
       syncError.value = false;
@@ -100,6 +133,56 @@ export function startDiary(onOpen: () => void) {
     status.value = next;
   }
 
+  function show(result: LinkRead, failed: boolean, loading: boolean) {
+    const data = result.data;
+    status.value =
+      loading && result.status === "unavailable" ? "pending" : result.status;
+    syncError.value = failed;
+    if (data === undefined && revision !== "") {
+      dates.value = [];
+      revision = "";
+    }
+    if (data !== undefined && revision !== data.revision) {
+      revision = data.revision;
+      const next: number[] = [];
+      for (let i = data.days.length - 1; i >= 0; i--) {
+        next.push(data.days[i].local_date);
+      }
+      dates.value = next;
+    }
+  }
+
+  function opened() {
+    error.value = "";
+    onOpen();
+  }
+
+  function connectLocal(selection: DiaryScope, user: string) {
+    const scope = localStorageScope(user),
+      journal = diaryAccount(localStorage(), scope);
+    const refresh = () => show(journal.read(), false, false);
+    const provider = diaryLinkProvider(
+      journal,
+      () => {
+        select();
+        return signedOut && active?.provider === provider;
+      },
+      refresh,
+      () => {},
+      undefined,
+      opened
+    );
+    active = {
+      scope,
+      selection,
+      provider,
+      journal,
+      changed: refresh,
+      servicePending: () => false
+    };
+    refresh();
+  }
+
   function connect(scope: AccountScope, accountDocument: string, keys: AccountKeys) {
     const journal = diaryAccount(storage, scope, keys.privateKey);
     let failed = false,
@@ -107,19 +190,20 @@ export function startDiary(onOpen: () => void) {
       uploading = false,
       initialSync = true;
     const current = () => active !== undefined && active.provider === provider;
+    function requestUpload() {
+      uploading = true;
+      sync.request();
+    }
     const provider = diaryLinkProvider(
       journal,
-      current,
-      refresh,
       () => {
-        uploading = true;
-        sync.request();
+        select();
+        return current();
       },
+      refresh,
+      requestUpload,
       () => sync.session(),
-      () => {
-        error.value = "";
-        onOpen();
-      }
+      opened
     );
     function read(): LinkRead {
       const result = journal.read();
@@ -134,25 +218,7 @@ export function startDiary(onOpen: () => void) {
       return result;
     };
     function refresh() {
-      const result = read(),
-        data = result.data;
-      status.value =
-        data === undefined && result.status === "unavailable"
-          ? "pending"
-          : result.status;
-      syncError.value = failed;
-      if (data === undefined && revision !== "") {
-        dates.value = [];
-        revision = "";
-      }
-      if (data !== undefined && revision !== data.revision) {
-        revision = data.revision;
-        const next: number[] = [];
-        for (let i = data.days.length - 1; i >= 0; i--) {
-          next.push(data.days[i].local_date);
-        }
-        dates.value = next;
-      }
+      show(read(), failed, true);
     }
     const sync = accountSync(
       scope.node,
@@ -176,28 +242,130 @@ export function startDiary(onOpen: () => void) {
     );
     active = {
       scope,
+      selection: scope,
       provider,
       sync,
       accountDocument,
       servicePending: () => reading || uploading,
-      release: journal.release
+      journal,
+      changed: () => {
+        refresh();
+        if (journal.store.uploads(1).writes.length > 0) {
+          requestUpload();
+        }
+      }
     };
     refresh();
   }
 
-  const service = createLinkService("diary", () => {
-    select();
-    return active;
+  const links = createLinkService("diary", () => active);
+  const importer = diaryImporter(storage, (scope) => {
+    const user = scope.localUser;
+    const selected = active;
+    const current =
+      selected !== undefined && sameDiaryScope(selected.selection, scope)
+        ? selected
+        : undefined;
+    let destination: DiaryJournal | undefined;
+    if (current !== undefined) {
+      destination = current.journal;
+    } else if (user !== undefined && signedOut && localStorage().ready()) {
+      destination = diaryAccount(localStorage(), localStorageScope(user));
+    }
+    if (destination === undefined) {
+      return undefined;
+    }
+    const journal = destination;
+    return {
+      result: journal.importResult,
+      write: (key, rows, syncEnabled) => {
+        select();
+        if (user === undefined ? active !== current : !signedOut) {
+          return "retry";
+        }
+        return journal.importRows(key, rows, syncEnabled);
+      },
+      close: (result) => {
+        if (current === undefined) {
+          journal.release();
+        }
+        const latest = active;
+        if (
+          result === "ok" &&
+          latest !== undefined &&
+          sameDiaryScope(latest.selection, scope)
+        ) {
+          latest.journal.reload();
+          latest.changed();
+        }
+      }
+    };
   });
+
+  function service(request: string): string {
+    if (request === "api") {
+      return links(request);
+    }
+    const parsed = parseJson(request),
+      envelope = parsed.value;
+    if (
+      !parsed.ok ||
+      !isObject(envelope) ||
+      typeof envelope.endpoint !== "string" ||
+      typeof envelope.request !== "string"
+    ) {
+      return '{"status":"invalid"}';
+    }
+    const scope = diaryScope(envelope.scope);
+    if (scope === undefined) {
+      return '{"status":"unavailable"}';
+    }
+    select();
+    const endpoint = envelope.endpoint;
+    if (endpoint === importEndpoint || endpoint === importResultEndpoint) {
+      return JSON.stringify({
+        status: importer.request(endpoint, scope, envelope.request)
+      });
+    }
+    const user = scope.localUser;
+    if (user === undefined) {
+      const selected = active;
+      return selected !== undefined && selected.selection.localUser === undefined
+        ? links(request)
+        : '{"status":"unavailable"}';
+    }
+    if (!signedOut || !localStorage().ready()) {
+      return '{"status":"unavailable"}';
+    }
+    if (
+      endpoint !== installedLinksEndpoints.links &&
+      endpoint !== installedLinksEndpoints.openLink &&
+      endpoint !== installedLinksEndpoints.describeLinks
+    ) {
+      return '{"status":"invalid"}';
+    }
+    if (active === undefined || !sameDiaryScope(active.selection, scope)) {
+      clear("pending");
+      connectLocal(scope, user);
+    }
+    return links(
+      JSON.stringify({
+        endpoint,
+        request: envelope.request,
+        scope: localStorageScope(user)
+      })
+    );
+  }
 
   function serviceFrame(): boolean {
     select();
+    const importing = importer.frame();
     const current = active;
     if (current === undefined || !current.servicePending()) {
-      return false;
+      return importing;
     }
-    current.sync.frame();
-    return current.servicePending();
+    current.sync?.frame();
+    return importing || current.servicePending();
   }
 
   function open(day: number) {
@@ -216,7 +384,7 @@ export function startDiary(onOpen: () => void) {
 
   function retry() {
     select();
-    if (active !== undefined) {
+    if (active?.sync !== undefined) {
       syncError.value = false;
       if (status.value === "failed") {
         status.value = "pending";
@@ -231,9 +399,10 @@ export function startDiary(onOpen: () => void) {
       issue = error.value,
       syncIssue = syncError.value;
     select();
+    importer.frame();
     const current = active;
     if (current !== undefined) {
-      current.sync.frame();
+      current.sync?.frame();
     }
     const changed = diaryPhotoFrame();
     return (

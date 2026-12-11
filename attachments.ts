@@ -231,13 +231,46 @@ function replicaDownload(
   };
 }
 
+// Breeze also kept photo bytes beside SQLite. Those imports have the same
+// content-addressed parts, while their original metadata has no count.
+function importedPhoto(
+  files: Record<string, string>,
+  hash: string,
+  size: number
+): PhotoDownload | undefined {
+  if (size === 0) {
+    return undefined;
+  }
+  const prefix = diaryChunkPrefix + hash + ".";
+  const count = Math.ceil(size / diaryChunkBytes);
+  for (let i = 0; i < count; i++) {
+    const part = files[prefix + i];
+    if (
+      part === undefined ||
+      part.length !== Math.min(diaryChunkBytes, size - i * diaryChunkBytes) * 2
+    ) {
+      return undefined;
+    }
+  }
+  return replicaDownload(files, hash, size, count);
+}
+
+function liveEntityPhoto(row: RemoteWrite, hash: string): boolean {
+  if (row.id !== hash || row.deleted_at !== 0) {
+    return false;
+  }
+  const bytes = recordBytes(row.document),
+    trashed = field(bytes, 0, "trashed");
+  return hexField(bytes, 0, "hash") === hash && (trashed < 0 || bytes[trashed] !== 116);
+}
+
 export function resolvePhotoDownload(
   destination: string,
   preview: boolean,
   records: PhotoRecords,
   secret: number[]
 ): PhotoDownload | undefined {
-  if (destination.length > 6 + DIARY_EMBED_NAME_MAX || secret.length === 0) {
+  if (destination.length > 6 + DIARY_EMBED_NAME_MAX) {
     return undefined;
   }
   if (destination.slice(0, 6) === "diary:") {
@@ -259,8 +292,17 @@ export function resolvePhotoDownload(
     // Keep a migrated file tied to its Entity photo, including deleted ones.
     // Old chunked entries can also point to a photo after migration.
     const row = records.entity(hash);
+    if (row !== undefined && !liveEntityPhoto(row, hash)) {
+      return undefined;
+    }
+    const imported = importedPhoto(records.files, hash, size);
+    if (imported !== undefined) {
+      return imported;
+    }
     if (row !== undefined) {
-      return entityDownload(hash, row, preview, secret);
+      return secret.length === 0
+        ? undefined
+        : entityDownload(hash, row, preview, secret);
     }
     // Named Diary entries carry no MIME. The original identified it from
     // the opened file's bytes.
@@ -269,7 +311,9 @@ export function resolvePhotoDownload(
         ? undefined
         : replicaDownload(records.files, hash, size, count);
     }
-    return legacyDownload(bytes, hash, size, unknownImageType);
+    return secret.length === 0
+      ? undefined
+      : legacyDownload(bytes, hash, size, unknownImageType);
   }
   if (!diaryLibraryPathValid(encodeUtf8(destination))) {
     return undefined;
@@ -277,7 +321,16 @@ export function resolvePhotoDownload(
   const hash = destination.slice(18, 82);
   const row = records.entity(hash);
   if (row !== undefined) {
-    return entityDownload(hash, row, preview, secret);
+    if (!liveEntityPhoto(row, hash)) {
+      return undefined;
+    }
+    const bytes = recordBytes(row.document);
+    const size = sizeAt(bytes, field(bytes, 0, "size"), diaryFileLimit);
+    const imported = importedPhoto(records.files, hash, size);
+    return (
+      imported ??
+      (secret.length === 0 ? undefined : entityDownload(hash, row, preview, secret))
+    );
   }
   const bytes = recordBytes(records.legacy(hash) ?? "");
   const trashed = readNumber(bytes, field(bytes, 0, "trashed"));
@@ -291,5 +344,9 @@ export function resolvePhotoDownload(
     return undefined;
   }
   const size = sizeAt(bytes, field(bytes, 0, "size"), diaryFileLimit);
+  const imported = importedPhoto(records.files, hash, size);
+  if (imported !== undefined || secret.length === 0) {
+    return imported;
+  }
   return legacyDownload(bytes, hash, size, legacyMime(typeAt(bytes, 0)));
 }

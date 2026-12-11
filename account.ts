@@ -8,18 +8,22 @@ import { createInbox } from "ziran/sync/inbox";
 import type { Page, RemoteWrite } from "ziran/sync/inbox";
 import { acknowledge, emptyOutbox, enqueue, validOutbox } from "ziran/sync/outbox";
 import type { Outbox, Write } from "ziran/sync/outbox";
-import { byteLength } from "ziran/text/utf8";
+import { byteLength, encodeUtf8 } from "ziran/text/utf8";
 import { now } from "ziran/time/time";
 import { formatUtc } from "ziran/time/utc";
+import { resolvePhotoDownload } from "./attachments";
 import type { PhotoDownload } from "./attachments";
 import {
   diaryCellId,
   diaryChunkPrefix,
   diaryCollection,
   diaryFileKey,
+  diaryFilePrefix,
   writeDiaryDay
 } from "./changes";
+import { diaryFileNameValid } from "./embeds";
 import { diaryDayPhotos } from "./gallery";
+import type { DiaryGalleryItem } from "./gallery";
 import {
   bindPhotoReader,
   legacyPhotoPrefix,
@@ -41,7 +45,29 @@ const outboxFile = "pending-v1.json";
 const replicaFile = "replica-v1.json";
 type WriteStatus = Status | "pending";
 export type DiaryWrite = Status | (() => WriteStatus);
+export type DiaryImportStatus =
+  "pending" | "ok" | "retry" | "unavailable" | "invalid" | "conflict" | "failed";
 type SavedOutbox = { value: Outbox; expected: DocumentVersion };
+
+export interface DiaryJournal {
+  store: AccountSyncStore;
+  openRecord: (
+    value: Record<string, unknown>
+  ) => { ok: boolean; record: RemoteWrite | undefined } | undefined;
+  read: () => LinkRead;
+  day: (date: number) => { status: Status; document: string };
+  dayPhotos: (date: number, text: string) => DiaryGalleryItem[];
+  photoDownload: (destination: string, preview: boolean) => PhotoDownload | undefined;
+  save: (date: number, base: string, text: string) => DiaryWrite;
+  importRows: (
+    key: string,
+    changes: RemoteWrite[],
+    syncEnabled: boolean
+  ) => DiaryImportStatus | (() => DiaryImportStatus);
+  importResult: (key: string) => DiaryImportStatus;
+  reload: () => void;
+  release: () => void;
+}
 
 export function acceptsDiary(collection: string, id: unknown): boolean {
   if (typeof id !== "string") {
@@ -96,7 +122,6 @@ function pendingRow(write: Write): RemoteWrite | undefined {
   }
   const value = parsed.value;
   if (
-    write.collection !== diaryCollection ||
     typeof value.document !== "string" ||
     typeof value.updated_at !== "number" ||
     Math.floor(value.updated_at) !== value.updated_at ||
@@ -108,10 +133,98 @@ function pendingRow(write: Write): RemoteWrite | undefined {
     collection: write.collection,
     id: write.id,
     updated_at: value.updated_at,
-    deleted_at: 0,
+    deleted_at: typeof value.deleted_at === "number" ? value.deleted_at : 0,
     document: value.document
   };
   return cell(row) === undefined ? undefined : row;
+}
+
+function pendingWrite(row: RemoteWrite): Write {
+  return {
+    collection: row.collection,
+    id: row.id,
+    document: JSON.stringify({
+      updated_at: row.updated_at,
+      deleted_at: row.deleted_at,
+      document: row.document
+    })
+  };
+}
+
+export function diaryImportRows(
+  values: unknown,
+  syncEnabled: boolean
+): RemoteWrite[] | undefined {
+  if (!Array.isArray(values) || values.length === 0 || values.length > 16) {
+    return undefined;
+  }
+  const result: RemoteWrite[] = [],
+    seen: Record<string, boolean> = {};
+  for (let i = 0; i < values.length; i++) {
+    const value: unknown = values[i],
+      item = replicaRow(value);
+    if (!isObject(value) || Object.keys(value).length !== 5 || item === undefined) {
+      return undefined;
+    }
+    const row = item.row,
+      key = indexKey(row.collection, row.id);
+    if (
+      (row.collection === photoCollection
+        ? syncEnabled || !originalPhoto(row)
+        : !validImportId(row.id)) ||
+      (syncEnabled && row.id.length > 160) ||
+      seen[key] ||
+      Math.floor(row.updated_at) !== row.updated_at ||
+      !(row.updated_at > 0 && row.updated_at <= 253402300799999) ||
+      (row.deleted_at !== 0 &&
+        (row.deleted_at !== Math.floor(row.updated_at / 1000) ||
+          row.document !== "")) ||
+      byteLength(row.document) > 131056 ||
+      (syncEnabled && row.deleted_at === 0 && row.document.charAt(0) !== "{")
+    ) {
+      return undefined;
+    }
+    seen[key] = true;
+    result.push(row);
+  }
+  return result;
+}
+
+function originalPhoto(row: RemoteWrite): boolean {
+  if (row.deleted_at !== 0) {
+    return true;
+  }
+  const parsed = parseJson(row.document),
+    photo = parsed.value;
+  return (
+    parsed.ok &&
+    isObject(photo) &&
+    photo.hash === row.id &&
+    typeof photo.size === "number" &&
+    Math.floor(photo.size) === photo.size &&
+    photo.size > 0 &&
+    photo.size <= 67108864
+  );
+}
+
+function validImportId(id: string): boolean {
+  if (id.slice(0, diaryFilePrefix.length) === diaryFilePrefix) {
+    return diaryFileNameValid(encodeUtf8(id.slice(diaryFilePrefix.length)));
+  }
+  if (id.slice(0, diaryChunkPrefix.length) === diaryChunkPrefix) {
+    const suffix = id.slice(diaryChunkPrefix.length);
+    const index = suffix.slice(65),
+      ordinal = Number(index);
+    return (
+      photoHash(suffix.slice(0, 64)) &&
+      suffix.charAt(64) === "." &&
+      index === String(ordinal) &&
+      ordinal >= 0 &&
+      ordinal < 16384 &&
+      Math.floor(ordinal) === ordinal
+    );
+  }
+  return id.slice(0, legacyPhotoPrefix.length) === legacyPhotoPrefix;
 }
 
 function replicaRow(value: unknown): Cell | undefined {
@@ -137,10 +250,11 @@ function replicaRow(value: unknown): Cell | undefined {
 export function diaryAccount(
   storage: DocumentStorage,
   scope: AccountScope,
-  privateKey: string
-) {
+  privateKey?: string
+): DiaryJournal {
   const scoped = accountDocuments(storage, scope);
-  const secret = decodeHex(privateKey),
+  const local = privateKey === undefined;
+  const secret = privateKey === undefined ? undefined : decodeHex(privateKey),
     photos = secret === undefined ? undefined : bindPhotoReader(scope.owner, secret);
   if (secret !== undefined) {
     for (let i = 0; i < secret.length; i++) {
@@ -155,6 +269,7 @@ export function diaryAccount(
   let projectedOutbox: string | undefined;
   let storageFailed = false;
   let rows: Record<string, Cell> = {},
+    visibleRows: Record<string, Cell> = {},
     files: Record<string, string> = {};
   let qualified: number[] = [];
 
@@ -175,13 +290,21 @@ export function diaryAccount(
   function project(
     source: Record<string, Cell>,
     pending: Outbox
-  ): Record<string, string> | undefined {
-    const keys = Object.keys(source),
-      documents: Record<string, string> = {};
-    for (let i = 0; i < keys.length; i++) {
-      const item = source[keys[i]];
-      if (item.row.collection === diaryCollection && item.row.deleted_at === 0) {
-        documents[item.row.id] = item.value;
+  ): Record<string, Cell> | undefined {
+    const projected = copyObject(source) as Record<string, Cell>;
+    const retained = pending.retained;
+    if (isObject(retained)) {
+      const keys = Object.keys(retained);
+      for (let i = 0; i < keys.length; i++) {
+        const key = keys[i],
+          item = replicaRow(retained[key]),
+          existing = projected[key];
+        if (item === undefined) {
+          return undefined;
+        }
+        if (existing === undefined || existing.row.updated_at < item.row.updated_at) {
+          projected[key] = item;
+        }
       }
     }
     for (let i = 0; i < pending.writes.length; i++) {
@@ -191,12 +314,24 @@ export function diaryAccount(
       if (item === undefined) {
         return undefined;
       }
-      documents[write.id] = item.value;
+      const key = indexKey(write.collection, write.id),
+        existing = projected[key];
+      if (existing === undefined || existing.row.updated_at < item.row.updated_at) {
+        projected[key] = item;
+      }
     }
-    return documents;
+    return projected;
   }
 
-  function publish(documents: Record<string, string>, source: Record<string, Cell>) {
+  function publish(source: Record<string, Cell>) {
+    const keys = Object.keys(source),
+      documents: Record<string, string> = {};
+    for (let i = 0; i < keys.length; i++) {
+      const item = source[keys[i]];
+      if (item.row.collection === diaryCollection && item.row.deleted_at === 0) {
+        documents[item.row.id] = item.value;
+      }
+    }
     qualified = diaryDays(documents, (hash) => {
       const entity = source[indexKey(photoCollection, hash)];
       const legacy = source[indexKey(mediaCollection, legacyPhotoPrefix + hash)];
@@ -207,12 +342,12 @@ export function diaryAccount(
       );
     });
     files = documents;
+    visibleRows = source;
     generation++;
   }
 
-  function restore(): boolean {
+  function restore(pending = loadPending()): boolean {
     const replica = scoped.read(replicaFile);
-    const pending = loadPending();
     if (!replica.ok || pending === undefined) {
       return false;
     }
@@ -252,12 +387,13 @@ export function diaryAccount(
       if (documents === undefined) {
         return false;
       }
-      if (text === undefined && pending.value.writes.length === 0) {
+      if (!local && text === undefined && outbox === undefined) {
         files = {};
+        visibleRows = {};
         qualified = [];
         generation = 0;
       } else {
-        publish(documents, restored);
+        publish(documents);
       }
       rows = restored;
       server = version;
@@ -267,7 +403,9 @@ export function diaryAccount(
     return true;
   }
 
-  function openRecord(value: Record<string, unknown>) {
+  function openRecord(
+    value: Record<string, unknown>
+  ): { ok: boolean; record: RemoteWrite | undefined } | undefined {
     if (value.collection !== photoCollection) {
       return undefined;
     }
@@ -279,7 +417,7 @@ export function diaryAccount(
     if (storageFailed) {
       return { status: "failed" };
     }
-    if (released || generation === 0) {
+    if (released || (!local && generation === 0)) {
       return { status: "unavailable" };
     }
     return {
@@ -342,12 +480,12 @@ export function diaryAccount(
   }
 
   function day(date: number): { status: Status; document: string } {
-    if (storageFailed || released || generation === 0) {
+    if (storageFailed || released || (!local && generation === 0)) {
       return { status: storageFailed ? "failed" : "unavailable", document: "" };
     }
     const result = readDay(files, date);
     // An upgraded install may have an outbox before its first replica.
-    return result.status === "missing" && replicaText === undefined
+    return result.status === "missing" && !local && replicaText === undefined
       ? { status: "unavailable", document: "" }
       : result;
   }
@@ -356,30 +494,35 @@ export function diaryAccount(
     destination: string,
     preview: boolean
   ): PhotoDownload | undefined {
-    if (released || generation === 0 || photos === undefined) {
+    if (released || (!local && generation === 0)) {
       return undefined;
     }
-    return photos.download(destination, preview, {
+    const records = {
       files,
-      entity: (hash) => {
-        const item = rows[indexKey(photoCollection, hash)];
+      entity: (hash: string) => {
+        const item = visibleRows[indexKey(photoCollection, hash)];
         return item === undefined ? undefined : item.row;
       },
-      legacy: (hash) => {
-        const item = rows[indexKey(mediaCollection, legacyPhotoPrefix + hash)];
+      legacy: (hash: string) => {
+        const item = visibleRows[indexKey(mediaCollection, legacyPhotoPrefix + hash)];
         return item === undefined || item.row.deleted_at !== 0 ? undefined : item.value;
       }
-    });
+    };
+    if (photos !== undefined) {
+      return photos.download(destination, preview, records);
+    }
+    const plan = resolvePhotoDownload(destination, preview, records, []);
+    return plan !== undefined && plan.replica !== undefined ? plan : undefined;
   }
 
-  function dayPhotos(date: number, text: string) {
-    if (released || generation === 0 || photos === undefined) {
+  function dayPhotos(date: number, text: string): DiaryGalleryItem[] {
+    if (released || (!local && generation === 0)) {
       return [];
     }
     const media: RemoteWrite[] = [];
-    const keys = Object.keys(rows);
+    const keys = Object.keys(visibleRows);
     for (let i = 0; i < keys.length; i++) {
-      const row = rows[keys[i]].row;
+      const row = visibleRows[keys[i]].row;
       if (row.collection === photoCollection || row.collection === mediaCollection) {
         media.push(row);
       }
@@ -412,12 +555,14 @@ export function diaryAccount(
       if (status !== "pending") {
         return status;
       }
-      if (released || write.failed()) {
+      if (write.failed()) {
         status = "failed";
       } else if (write.conflict()) {
         status = "conflict";
       } else if (write.done()) {
-        commit();
+        if (!released) {
+          commit();
+        }
         status = "ok";
       }
       writing = status === "pending";
@@ -448,31 +593,23 @@ export function diaryAccount(
         return (result as () => WriteStatus)();
       };
     }
-    if (released || generation === 0) {
+    if (released || (!local && generation === 0)) {
       return "unavailable";
     }
-    storageFailed = !restore();
-    if (storageFailed) {
-      return "failed";
-    }
     const saved = loadPending();
-    if (saved === undefined) {
+    storageFailed = saved === undefined || !restore(saved);
+    if (storageFailed || saved === undefined) {
       return "failed";
     }
     const pending = saved.value;
-    const projected = project(rows, pending);
-    if (projected === undefined) {
-      return "failed";
-    }
-    const before = readDay(projected, date);
-    if (before.status === "missing" && replicaText === undefined) {
+    const before = readDay(files, date);
+    if (before.status === "missing" && !local && replicaText === undefined) {
       return "unavailable";
     }
     if (before.status !== "ok" && before.status !== "missing") {
       return before.status;
     }
     if (before.document !== base) {
-      publish(projected, rows);
       return "conflict";
     }
     if (before.status === "missing" && text === "") {
@@ -485,7 +622,7 @@ export function diaryAccount(
     if (edits.length === 0) {
       return "ok";
     }
-    const previous = rows[indexKey(diaryCollection, diaryFileKey(date))];
+    const previous = visibleRows[indexKey(diaryCollection, diaryFileKey(date))];
     let updated = Math.max(
       now(),
       previous === undefined ? 1 : Math.floor(previous.row.updated_at / 1000) + 1
@@ -504,9 +641,13 @@ export function diaryAccount(
       updatedAt = formatUtc(updated * 1000);
     for (let i = 0; i < edits.length; i++) {
       const edit = edits[i];
+      const retained = pending.retained;
       if (
         edit.key.slice(0, diaryChunkPrefix.length) !== diaryChunkPrefix ||
-        projected[edit.key] !== edit.value
+        files[edit.key] !== edit.value ||
+        (!local &&
+          isObject(retained) &&
+          retained[indexKey(diaryCollection, edit.key)] !== undefined)
       ) {
         writes.push({
           collection: diaryCollection,
@@ -530,22 +671,129 @@ export function diaryAccount(
     const content = JSON.stringify(next);
     return writeDocument(outboxFile, content, saved.expected, () => {
       projectedOutbox = content;
-      publish(documents, rows);
+      publish(documents);
     });
   }
 
-  function uploads(limit: number): { status: Status; writes: Upload[] } {
-    const saved = loadPending(),
-      writes: Upload[] = [];
+  function importResult(key: string): DiaryImportStatus {
+    const saved = loadPending();
+    if (saved === undefined) {
+      return "failed";
+    }
+    const receipts = saved.value.imports;
+    const result = isObject(receipts) ? receipts[key] : undefined;
+    if (result === "ok") {
+      return "ok";
+    }
+    return result === "conflict" ? "conflict" : "unavailable";
+  }
+
+  function importRows(
+    key: string,
+    changes: RemoteWrite[],
+    syncEnabled: boolean
+  ): DiaryImportStatus | (() => DiaryImportStatus) {
+    if (writing) {
+      return "retry";
+    }
+    if (released) {
+      return "unavailable";
+    }
+    const saved = loadPending();
+    storageFailed = saved === undefined || !restore(saved);
+    if (storageFailed || saved === undefined) {
+      return "failed";
+    }
+    const pending = saved.value,
+      previous = pending.imports;
+    if (
+      isObject(previous) &&
+      (previous[key] === "ok" || previous[key] === "conflict")
+    ) {
+      return previous[key] === "ok" ? "ok" : "conflict";
+    }
+    const writes: Write[] = [];
+    const retained = isObject(pending.retained) ? copyObject(pending.retained) : {};
+    let status: DiaryImportStatus = "ok";
+    for (let i = 0; i < changes.length; i++) {
+      const row = changes[i],
+        index = indexKey(row.collection, row.id),
+        existing = visibleRows[index];
+      if (existing === undefined || existing.row.updated_at < row.updated_at) {
+        if (local || !syncEnabled) {
+          retained[index] = row;
+        } else {
+          writes.push(pendingWrite(row));
+        }
+      } else if (
+        existing.row.updated_at === row.updated_at &&
+        (existing.row.document !== row.document ||
+          existing.row.deleted_at !== row.deleted_at)
+      ) {
+        status = "conflict";
+        break;
+      }
+    }
+    const next = enqueue(pending, status === "ok" ? writes : []);
+    if (next !== undefined && status === "ok" && (local || !syncEnabled)) {
+      next.retained = retained;
+    }
+    const projected = next === undefined ? undefined : project(rows, next);
+    if (next === undefined || projected === undefined) {
+      return "failed";
+    }
+    // The receipt and the original rows become durable in the same CAS.
+    const receipts = isObject(previous) ? copyObject(previous) : {};
+    receipts[key] = status;
+    next.imports = receipts;
+    const content = JSON.stringify(next);
+    const write = writeDocument(outboxFile, content, saved.expected, () => {
+      projectedOutbox = content;
+      publish(projected);
+    });
+    function complete(result: WriteStatus): DiaryImportStatus {
+      if (result === "ok") {
+        return status;
+      }
+      if (result === "conflict") {
+        return "retry";
+      }
+      return result === "missing" ? "failed" : result;
+    }
+    if (typeof write === "string") {
+      return complete(write as Status);
+    }
+    const poll = write as () => WriteStatus;
+    return () => complete(poll());
+  }
+
+  function collectUploads(
+    limit: number,
+    skipped: number[] | undefined
+  ): { status: Status; writes: Upload[] } {
+    const writes: Upload[] = [];
+    if (local) {
+      return { status: "ok", writes };
+    }
+    const saved = loadPending();
     if (saved === undefined) {
       return { status: "failed", writes };
     }
     const pending = saved.value;
-    for (let i = 0; i < pending.writes.length && i < limit; i++) {
+    for (let i = 0; i < pending.writes.length && writes.length < limit; i++) {
       const write = pending.writes[i],
         row = pendingRow(write);
       if (row === undefined) {
         return { status: "failed", writes: [] };
+      }
+      const existing = rows[indexKey(row.collection, row.id)];
+      if (
+        skipped !== undefined &&
+        existing !== undefined &&
+        existing.row.updated_at >= row.updated_at
+      ) {
+        skipped.push(write.sequence);
+        continue;
       }
       writes.push({
         sequence: write.sequence,
@@ -560,18 +808,23 @@ export function diaryAccount(
     return { status: "ok", writes };
   }
 
+  function uploads(limit: number): { status: Status; writes: Upload[] } {
+    return collectUploads(limit, undefined);
+  }
+
   function startSync(upload = true): {
     status: Status;
     exchange: Exchange | undefined;
   } {
-    if (released || writing) {
+    if (local || released || writing) {
       return { status: "unavailable", exchange: undefined };
     }
     storageFailed = !restore();
     const since = server,
       inbox = createInbox(since);
     const baseline = replicaText;
-    const outgoing = uploads(upload && baseline !== undefined ? 16 : 0);
+    const sent: number[] = [];
+    const outgoing = collectUploads(upload && baseline !== undefined ? 16 : 0, sent);
     if (storageFailed || inbox === undefined || outgoing.status !== "ok") {
       return { status: "failed", exchange: undefined };
     }
@@ -581,7 +834,6 @@ export function diaryAccount(
     let pendingReplica: (() => WriteStatus) | undefined;
     let pendingAck: (() => WriteStatus) | undefined;
     let replicaCommitted = false;
-    const sent: number[] = [];
     function request(): Request {
       const progress = staged.progress();
       return {
@@ -663,7 +915,7 @@ export function diaryAccount(
         server = progress.version;
         replicaText = content;
         projectedOutbox = pending.expected.text;
-        publish(documents, updated);
+        publish(documents);
         replicaCommitted = true;
       });
     }
@@ -688,7 +940,7 @@ export function diaryAccount(
       const content = JSON.stringify(remaining);
       return writeDocument(outboxFile, content, saved.expected, () => {
         projectedOutbox = content;
-        publish(documents, rows);
+        publish(documents);
         finished = true;
       });
     }
@@ -736,9 +988,25 @@ export function diaryAccount(
     }
     files = {};
     rows = {};
+    visibleRows = {};
     qualified = [];
   }
-  storageFailed = !restore();
+  function reload() {
+    storageFailed = !restore();
+  }
+  reload();
   const store: AccountSyncStore = { startSync, uploads };
-  return { store, openRecord, read, day, dayPhotos, photoDownload, save, release };
+  return {
+    store,
+    openRecord,
+    read,
+    day,
+    dayPhotos,
+    photoDownload,
+    save,
+    importRows,
+    importResult,
+    reload,
+    release
+  };
 }
