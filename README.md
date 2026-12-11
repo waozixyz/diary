@@ -22,7 +22,24 @@ and attachments. Inserting a photo puts its Markdown at the caret and saves
 through the account outbox. The editor releases photos on close or account
 change.
 
-## Embedded day list
+## Embedded Diary
+
+Import `createEmbeddedDiary` and `EmbeddedDiary` from `waozi/diary/embedded`.
+Create one session with a callback that returns the current Entity scope, the
+historical local scope when signed out, or `undefined`, and a second callback
+that shows the Diary tab when a day opens. Register `session.links` with the
+host's Habits link store to share the same journal. Render
+`<EmbeddedDiary session={session} locale={locale} />` in the host's theme.
+Call `session.frame()` from the host's frame callback even while the tab is
+hidden. The account scope must match the Entity selection in the host's
+storage. Local scope uses the historical Breeze `localUser`.
+
+Call `session.service(JSON.stringify({endpoint, scope, request}))` to submit
+and poll the import in-process. Use the same envelope and receive the same
+status replies as the installed import. The scoped journal, editor and
+migration service share the host's Diary store.
+
+## Installed day list
 
 Import `App` and `createDiaryTab` from `waozi/diary/embedded`. Create one
 session with a callback that returns the host's current Entity `{owner, node}`,
@@ -163,5 +180,6 @@ export function diaryEntryText(document: string, day: number): string | undefine
 - `view.tsx` and `editor.tsx` - the day editor, preview and gallery.
 - `account.ts` - Diary's account-scoped replica and durable outbox.
 - `links.ts` - the Diary provider used by the editor and the link service.
-- `standalone.ts` and `app.tsx` - standalone account selection, signed sync,
-  window and service entrypoint.
+- `standalone.ts` and `journal.tsx` - shared account selection, signed sync,
+  migration service and journal view.
+- `app.tsx` and `embedded.tsx` - standalone and embedded entry points.

@@ -1,4 +1,5 @@
 import { parseJson, signal } from "ziran";
+import type { Signal } from "ziran";
 import { isObject } from "ziran/json/json";
 import { generate, publicKey, sign, verify } from "ziran/mldsa44/keys";
 import { readRecovery } from "ziran/mesh/recovery";
@@ -10,7 +11,7 @@ import { profileStore } from "waozi/entity/profile";
 import { accountSync } from "ziran/mesh/inbe-sync";
 import type { AccountSync } from "ziran/mesh/inbe-sync";
 import { createLinkService, installedLinksEndpoints } from "waozi/habits/links";
-import type { LinkRead, LinkServiceSession } from "waozi/habits/links";
+import type { LinkProvider, LinkRead, LinkServiceSession } from "waozi/habits/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
 import type { DiaryJournal } from "./account";
 import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
@@ -28,11 +29,28 @@ interface SelectedDiary extends LinkServiceSession {
   changed: () => void;
 }
 
+export interface DiaryRuntime {
+  status: Signal<string>;
+  dates: Signal<number[]>;
+  error: Signal<string>;
+  syncError: Signal<boolean>;
+  scopeRevision: Signal<number>;
+  links: LinkProvider;
+  frame: () => boolean;
+  open: (day: number) => void;
+  retry: () => void;
+  service: (request: string) => string;
+  serviceFrame: () => boolean;
+}
+
 function localStorageScope(user: string): AccountScope {
   return { owner: user, node: "local:breeze" };
 }
 
-export function startDiary(onOpen: () => void) {
+export function startDiary(
+  onOpen: () => void,
+  selectedScope: (() => DiaryScope | undefined) | undefined
+): DiaryRuntime {
   const identity = documents("entity"),
     storage = documents("diary");
   let device: DocumentStorage | undefined;
@@ -70,6 +88,8 @@ export function startDiary(onOpen: () => void) {
   }
 
   function select() {
+    const requested =
+      selectedScope === undefined ? undefined : diaryScope(selectedScope());
     signedOut = false;
     if (!identity.ready() || !storage.ready()) {
       checkedDocument = undefined;
@@ -83,6 +103,21 @@ export function startDiary(onOpen: () => void) {
       checkedKeys = undefined;
       signedOut = selection.ok;
       const previous = active;
+      if (signedOut && selectedScope !== undefined) {
+        const user = requested?.localUser;
+        if (requested === undefined || user === undefined) {
+          clear("guest");
+        } else if (!localStorage().ready()) {
+          clear(localStorage().failed() ? "failed" : "pending");
+        } else if (
+          previous === undefined ||
+          !sameDiaryScope(previous.selection, requested)
+        ) {
+          clear("pending");
+          connectLocal(requested, user);
+        }
+        return;
+      }
       if (
         !signedOut ||
         previous === undefined ||
@@ -104,6 +139,14 @@ export function startDiary(onOpen: () => void) {
       clear("failed");
       return;
     }
+    const scope = { owner, node };
+    if (
+      selectedScope !== undefined &&
+      (requested === undefined || !sameDiaryScope(requested, scope))
+    ) {
+      clear("guest");
+      return;
+    }
     const previous = active;
     if (
       previous !== undefined &&
@@ -114,7 +157,7 @@ export function startDiary(onOpen: () => void) {
       return;
     }
     clear("pending");
-    connect({ owner, node }, selection.text, keys);
+    connect(scope, selection.text, keys);
   }
 
   function clear(next: string) {
@@ -280,7 +323,11 @@ export function startDiary(onOpen: () => void) {
       result: journal.importResult,
       write: (key, rows, syncEnabled) => {
         select();
-        if (user === undefined ? active !== current : !signedOut) {
+        if (
+          user === undefined || selectedScope !== undefined
+            ? active !== current
+            : !signedOut
+        ) {
           return "retry";
         }
         return journal.importRows(key, rows, syncEnabled);
@@ -321,6 +368,12 @@ export function startDiary(onOpen: () => void) {
       return '{"status":"unavailable"}';
     }
     select();
+    if (selectedScope !== undefined) {
+      const selected = active;
+      if (selected === undefined || !sameDiaryScope(selected.selection, scope)) {
+        return '{"status":"unavailable"}';
+      }
+    }
     const endpoint = envelope.endpoint;
     if (endpoint === importEndpoint || endpoint === importResultEndpoint) {
       return JSON.stringify({
@@ -369,18 +422,37 @@ export function startDiary(onOpen: () => void) {
   }
 
   function open(day: number) {
-    select();
-    const open = active === undefined ? undefined : active.provider.open;
-    error.value =
-      open === undefined
-        ? "unavailable"
-        : open({
-            app: "diary",
-            source: diarySource,
-            id: diaryId,
-            local_date: day
-          });
+    const openLink = scopedLinks.open;
+    if (openLink !== undefined) {
+      error.value = openLink({
+        app: "diary",
+        source: diarySource,
+        id: diaryId,
+        local_date: day
+      });
+    }
   }
+
+  const scopedLinks: LinkProvider = {
+    id: "diary",
+    source: diarySource,
+    read: () => {
+      select();
+      const selected = active;
+      return selected === undefined
+        ? { status: "unavailable" }
+        : selected.provider.read();
+    },
+    open: (link) => {
+      if (link.app !== undefined && link.app !== "diary") {
+        return "invalid";
+      }
+      select();
+      const selected = active;
+      const openLink = selected === undefined ? undefined : selected.provider.open;
+      return openLink === undefined ? "unavailable" : openLink(link);
+    }
+  };
 
   function retry() {
     select();
@@ -397,7 +469,8 @@ export function startDiary(onOpen: () => void) {
     const before = status.value,
       days = dates.value,
       issue = error.value,
-      syncIssue = syncError.value;
+      syncIssue = syncError.value,
+      scope = scopeRevision.value;
     select();
     importer.frame();
     const current = active;
@@ -410,7 +483,8 @@ export function startDiary(onOpen: () => void) {
       before !== status.value ||
       days !== dates.value ||
       issue !== error.value ||
-      syncIssue !== syncError.value
+      syncIssue !== syncError.value ||
+      scope !== scopeRevision.value
     );
   }
 
@@ -420,6 +494,7 @@ export function startDiary(onOpen: () => void) {
     error,
     syncError,
     scopeRevision,
+    links: scopedLinks,
     frame,
     open,
     retry,

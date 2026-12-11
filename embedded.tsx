@@ -10,11 +10,35 @@ import {
   installedLinksEndpoints
 } from "waozi/habits/links";
 import type { LinkTarget } from "waozi/habits/links";
+import { DiaryEditor } from "./editor";
+import { createJournalSession, JournalView } from "./journal";
+import type { DiarySession } from "./journal";
 import { t } from "./locale";
 import { diaryScope, sameDiaryScope } from "./scope";
 import type { DiaryScope } from "./scope";
 
 export type { DiaryScope } from "./scope";
+
+export type EmbeddedDiarySession = DiarySession;
+
+export function createEmbeddedDiary(
+  selectedScope: () => DiaryScope | undefined,
+  onOpen: () => void
+): EmbeddedDiarySession {
+  return createJournalSession(onOpen, selectedScope);
+}
+
+export function EmbeddedDiary(props: {
+  session: EmbeddedDiarySession;
+  locale: () => number;
+}) {
+  return (
+    <section>
+      <JournalView session={props.session} locale={props.locale} />
+      <DiaryEditor locale={props.locale} />
+    </section>
+  );
+}
 
 const diary = "diary";
 const refreshInterval = 2000;

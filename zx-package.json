@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "waozi/diary",
-  "description": "Diary day list and links to the installed Diary editor.",
+  "description": "Diary journal, migration service, and installed provider links.",
   "entries": {
     "embedded": {
       "source": "embedded.tsx",
@@ -9,12 +9,22 @@
     }
   },
   "dependencies": {
+    "waozi/entity": "latest",
     "waozi/habits": "latest",
     "ziran/app": "latest",
+    "ziran/bytes": "latest",
+    "ziran/crypto": "latest",
+    "ziran/graphics": "latest",
+    "ziran/http": "latest",
     "ziran/i18n": "latest",
     "ziran/json": "latest",
+    "ziran/mesh": "latest",
+    "ziran/mldsa44": "latest",
     "ziran/rpc": "latest",
     "ziran/storage": "latest",
-    "ziran/time": "latest"
+    "ziran/sync": "latest",
+    "ziran/text": "latest",
+    "ziran/time": "latest",
+    "ziran/ui": "latest"
   }
 }
