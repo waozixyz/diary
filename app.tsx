@@ -2,6 +2,7 @@ import { readData, signal } from "ziran";
 import { languageCodes, languageDirections } from "ziran/i18n/languages";
 import { systemTheme } from "ziran/mui/system";
 import {
+  cancelAccount,
   ProfilePicture,
   ProfileScreen,
   profilePicture,
@@ -81,6 +82,10 @@ function frame(time: number): boolean {
   return uiChanged || diaryChanged;
 }
 
+function closeProfile() {
+  accountPage.value = false;
+}
+
 function Diary() {
   const locale = language.value;
   return (
@@ -90,14 +95,20 @@ function Diary() {
       lang={languageCodes[locale]}
       dir={languageDirections[locale]}
       onFrame={frame}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !accountPage.value) {
+          return false;
+        }
+        cancelAccount();
+        closeProfile();
+        return true;
+      }}
     >
       {accountPage.value ? (
         <ProfileScreen
           active={() => accountPage.value}
           locale={() => language.value}
-          onBack={() => {
-            accountPage.value = false;
-          }}
+          onBack={closeProfile}
           unlocked={() => false}
         />
       ) : (
