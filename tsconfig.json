@@ -4,6 +4,11 @@
     "jsx": "preserve", "strict": true, "noEmit": true, "skipLibCheck": false,
     "lib": ["ES2022"], "types": [],
     "paths": {
+      "waozi/entity/profile": ["../entity/profile/api.ts"],
+      "ziran/mesh/account-request": ["../../../modules/mesh/account-request.ts"],
+      "ziran/mesh/blob": ["../../../modules/mesh/blob.ts"],
+      "ziran/mesh/inbe-sync": ["../../../modules/mesh/inbe-sync.ts"],
+      "ziran/ui/rich-editor": ["../../../modules/ui/rich-editor.tsx"],
       "ziran/*": ["./modules/ziran/*.zx.d.ts", "./modules/ziran/*"],
       "waozi/*": ["./modules/waozi/*.zx.d.ts", "./modules/waozi/*"]
     }

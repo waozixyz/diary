@@ -2,7 +2,9 @@ import { readData, signal } from "ziran";
 import { languageCodes, languageDirections } from "ziran/i18n/languages";
 import { systemTheme } from "ziran/mui/system";
 import {
+  ProfilePicture,
   ProfileScreen,
+  profilePicture,
   profileLanguage,
   startStandaloneAccounts
 } from "waozi/entity/profile";
@@ -18,6 +20,8 @@ import "ziran/mui/progress.css";
 import "ziran/mui/accordion.css";
 import "ziran/mui/platform.css";
 import { createJournalSession, JournalView } from "./journal";
+import { t } from "./locale";
+import "./standalone.css";
 
 const accountPage = signal(false);
 const diary = createJournalSession(() => {
@@ -97,13 +101,27 @@ function Diary() {
           unlocked={() => false}
         />
       ) : (
-        <JournalView
-          session={diary}
-          locale={() => language.value}
-          onAccount={() => {
-            accountPage.value = true;
-          }}
-        />
+        <div className="diary-standalone">
+          <header className="diary-profile-bar">
+            <h1>Diary</h1>
+            <button
+              id="diary-account"
+              aria-label={t(locale, "diary_account")}
+              title={t(locale, "diary_account")}
+              onClick={() => {
+                accountPage.value = true;
+              }}
+            >
+              <ProfilePicture
+                choice={() => profilePicture("entity")}
+                size={40}
+                label={() => t(language.value, "diary_account")}
+                avatar={true}
+              />
+            </button>
+          </header>
+          <JournalView session={diary} locale={() => language.value} />
+        </div>
       )}
     </main>
   );

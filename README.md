@@ -1,7 +1,10 @@
 # Diary
 
-Diary opens and edits the original Breeze version 1 day records. The app
-selects its own Entity account and preferred node, then signs its own sync.
+Diary opens today’s editor without requiring sign-in. While signed out it saves
+entries in a device-local journal, separate from each account. Signing out
+returns to that journal. Tap the profile picture at the top right to manage your
+account. Diary opens and edits the original Breeze version 1 day records.
+Signed-in Diary uses its Entity account and preferred node for sync.
 On Android, restore the matching Entity account in Diary before opening an
 entry from Habits. The selected owner and node must match in both apps.
 

@@ -78,11 +78,7 @@ export function createJournalSession(
   };
 }
 
-export function JournalView(props: {
-  session: DiarySession;
-  locale: () => number;
-  onAccount?: () => void;
-}) {
+export function JournalView(props: { session: DiarySession; locale: () => number }) {
   const { diary, dateInput, invalidDate, dayPage, openDate } = props.session;
   const locale = props.locale();
   const state = diary.status.value;
@@ -99,21 +95,6 @@ export function JournalView(props: {
   }
   return (
     <section className="diary-journal">
-      <header className="diary-toolbar" when={props.onAccount !== undefined}>
-        <h1>Diary</h1>
-        <button
-          id="diary-account"
-          className="mui-text"
-          onClick={() => {
-            const openAccount = props.onAccount;
-            if (openAccount !== undefined) {
-              openAccount();
-            }
-          }}
-        >
-          {t(locale, "diary_account")}
-        </button>
-      </header>
       <p role="status" when={state === "guest"}>
         {t(locale, "diary_sign_in")}
       </p>

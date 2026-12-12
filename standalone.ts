@@ -109,28 +109,28 @@ export function startDiary(
       checkedDocument = undefined;
       checkedKeys = undefined;
       signedOut = selection.ok;
-      const previous = active;
-      if (signedOut && selectedScope !== undefined) {
-        const user = requested?.localUser;
-        if (requested === undefined || user === undefined) {
-          clear("guest");
-        } else if (!localStorage().ready()) {
-          clear(localStorage().failed() ? "failed" : "pending");
-        } else if (
-          previous === undefined ||
-          !sameDiaryScope(previous.selection, requested)
-        ) {
-          clear("pending");
-          connectLocal(requested, user);
-        }
+      if (!signedOut) {
+        clear("failed");
         return;
       }
-      if (
-        !signedOut ||
-        previous === undefined ||
-        previous.selection.localUser === undefined
-      ) {
-        clear(signedOut ? "guest" : "failed");
+      // Standalone opens the same guest journal as Breeze. Keep an explicit
+      // local journal selected by an installed link until the account changes.
+      const previous = active;
+      let local = requested;
+      if (selectedScope === undefined) {
+        if (previous !== undefined && previous.selection.localUser !== undefined) {
+          return;
+        }
+        local = { owner: "", node: "", localUser: "breeze.guest" };
+      }
+      const user = local?.localUser;
+      if (local === undefined || user === undefined) {
+        clear("guest");
+      } else if (!localStorage().ready()) {
+        clear(localStorage().failed() ? "failed" : "pending");
+      } else if (previous === undefined || !sameDiaryScope(previous.selection, local)) {
+        clear("pending");
+        connectLocal(local, user);
       }
       return;
     }

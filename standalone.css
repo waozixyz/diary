@@ -1,0 +1,49 @@
+.diary-standalone {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 672px;
+  height: 100vh;
+  margin: 0 auto;
+}
+
+.diary-standalone .diary-journal {
+  flex: 1;
+  min-height: 0;
+}
+
+.diary-profile-bar {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-height: 50px;
+  margin: 0 16px;
+  border-bottom: 1px solid var(--mui-divider);
+}
+
+.diary-profile-bar h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--mui-font-22);
+  font-weight: 700;
+}
+
+#diary-account,
+#diary-account:enabled:hover,
+#diary-account:enabled:active {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 2px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  box-shadow: none;
+}
