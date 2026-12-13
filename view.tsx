@@ -150,14 +150,19 @@ export function diaryDayOpen(): boolean {
   return date.value !== 0;
 }
 
+export function diaryDaySaved(): boolean {
+  return pendingSave === undefined && (date.value === 0 || text.value === savedText);
+}
+
 export function openDiaryDay(
   day: number,
   document: string,
   save: SaveDay,
   show?: OpenPhoto,
-  list?: ListDayPhotos
+  list?: ListDayPhotos,
+  refresh = false
 ): boolean {
-  if (day === date.value) {
+  if (!refresh && day === date.value) {
     return day !== 0;
   }
   if (saving.value || (date.value !== 0 && text.value !== savedText)) {

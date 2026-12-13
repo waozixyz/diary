@@ -22,7 +22,7 @@ import {
   writeDiaryDay
 } from "./changes";
 import { diaryFileNameValid } from "./embeds";
-import { diaryDayPhotos } from "./gallery";
+import { diaryDayPhotos, diaryEntryMarkdown } from "./gallery";
 import type { DiaryGalleryItem } from "./gallery";
 import {
   bindPhotoReader,
@@ -250,7 +250,8 @@ function replicaRow(value: unknown): Cell | undefined {
 export function diaryAccount(
   storage: DocumentStorage,
   scope: AccountScope,
-  privateKey?: string
+  privateKey?: string,
+  canApply?: () => boolean
 ): DiaryJournal {
   const scoped = accountDocuments(storage, scope);
   const local = privateKey === undefined;
@@ -323,7 +324,7 @@ export function diaryAccount(
     return projected;
   }
 
-  function publish(source: Record<string, Cell>) {
+  function dayFiles(source: Record<string, Cell>): Record<string, string> {
     const keys = Object.keys(source),
       documents: Record<string, string> = {};
     for (let i = 0; i < keys.length; i++) {
@@ -332,6 +333,11 @@ export function diaryAccount(
         documents[item.row.id] = item.value;
       }
     }
+    return documents;
+  }
+
+  function publish(source: Record<string, Cell>) {
+    const documents = dayFiles(source);
     qualified = diaryDays(documents, (hash) => {
       const entity = source[indexKey(photoCollection, hash)];
       const legacy = source[indexKey(mediaCollection, legacyPhotoPrefix + hash)];
@@ -382,19 +388,13 @@ export function diaryAccount(
         }
       }
     }
-    if (text !== replicaText || outbox !== projectedOutbox) {
+    // A missing replica is a new local journal. Only a failed read blocks edits.
+    if (generation === 0 || text !== replicaText || outbox !== projectedOutbox) {
       const documents = project(restored, pending.value);
       if (documents === undefined) {
         return false;
       }
-      if (!local && text === undefined && outbox === undefined) {
-        files = {};
-        visibleRows = {};
-        qualified = [];
-        generation = 0;
-      } else {
-        publish(documents);
-      }
+      publish(documents);
       rows = restored;
       server = version;
       replicaText = text;
@@ -417,7 +417,7 @@ export function diaryAccount(
     if (storageFailed) {
       return { status: "failed" };
     }
-    if (released || (!local && generation === 0)) {
+    if (released) {
       return { status: "unavailable" };
     }
     return {
@@ -480,21 +480,17 @@ export function diaryAccount(
   }
 
   function day(date: number): { status: Status; document: string } {
-    if (storageFailed || released || (!local && generation === 0)) {
+    if (storageFailed || released) {
       return { status: storageFailed ? "failed" : "unavailable", document: "" };
     }
-    const result = readDay(files, date);
-    // An upgraded install may have an outbox before its first replica.
-    return result.status === "missing" && !local && replicaText === undefined
-      ? { status: "unavailable", document: "" }
-      : result;
+    return readDay(files, date);
   }
 
   function photoDownload(
     destination: string,
     preview: boolean
   ): PhotoDownload | undefined {
-    if (released || (!local && generation === 0)) {
+    if (released) {
       return undefined;
     }
     const records = {
@@ -516,7 +512,7 @@ export function diaryAccount(
   }
 
   function dayPhotos(date: number, text: string): DiaryGalleryItem[] {
-    if (released || (!local && generation === 0)) {
+    if (released) {
       return [];
     }
     const media: RemoteWrite[] = [];
@@ -593,7 +589,7 @@ export function diaryAccount(
         return (result as () => WriteStatus)();
       };
     }
-    if (released || (!local && generation === 0)) {
+    if (released) {
       return "unavailable";
     }
     const saved = loadPending();
@@ -603,9 +599,6 @@ export function diaryAccount(
     }
     const pending = saved.value;
     const before = readDay(files, date);
-    if (before.status === "missing" && !local && replicaText === undefined) {
-      return "unavailable";
-    }
     if (before.status !== "ok" && before.status !== "missing") {
       return before.status;
     }
@@ -623,6 +616,30 @@ export function diaryAccount(
       return "ok";
     }
     const previous = visibleRows[indexKey(diaryCollection, diaryFileKey(date))];
+    const next = queueDay(pending, edits, previous);
+    if (next !== undefined && !local && replicaText === undefined) {
+      // Import batches have their own conflict policy. Only reconcile days
+      // actually authored here before this account's first download.
+      const drafts = isObject(pending.drafts) ? copyObject(pending.drafts) : {};
+      drafts[diaryFileKey(date)] = date;
+      next.drafts = drafts;
+    }
+    const documents = next === undefined ? undefined : project(rows, next);
+    if (next === undefined || documents === undefined) {
+      return "failed";
+    }
+    const content = JSON.stringify(next);
+    return writeDocument(outboxFile, content, saved.expected, () => {
+      projectedOutbox = content;
+      publish(documents);
+    });
+  }
+
+  function queueDay(
+    pending: Outbox,
+    edits: { key: string; value: string }[],
+    previous: Cell | undefined
+  ): Outbox | undefined {
     let updated = Math.max(
       now(),
       previous === undefined ? 1 : Math.floor(previous.row.updated_at / 1000) + 1
@@ -630,12 +647,12 @@ export function diaryAccount(
     for (let i = 0; i < pending.writes.length; i++) {
       const queued = pendingRow(pending.writes[i]);
       if (queued === undefined) {
-        return "failed";
+        return undefined;
       }
       updated = Math.max(updated, Math.floor(queued.updated_at / 1000) + 1);
     }
     if (updated > 253402300799) {
-      return "failed";
+      return undefined;
     }
     const writes: Write[] = [],
       updatedAt = formatUtc(updated * 1000);
@@ -663,12 +680,71 @@ export function diaryAccount(
         });
       }
     }
-    const next = enqueue(pending, writes);
-    const documents = next === undefined ? undefined : project(rows, next);
-    if (next === undefined || documents === undefined) {
+    return enqueue(pending, writes);
+  }
+
+  // The first pull can reveal an existing entry after an offline save. Keep
+  // both texts, including legacy attachments, even if the node's clock wins.
+  // Persist the reconciled outbox before the snapshot. Replaying a pull after
+  // interruption cannot append a second copy of the same draft.
+  function reconcileDrafts(
+    saved: SavedOutbox,
+    remote: Record<string, Cell>
+  ): DiaryWrite {
+    const drafts = saved.value.drafts;
+    if (!isObject(drafts)) {
+      return "ok";
+    }
+    const keys = Object.keys(drafts);
+    if (keys.length === 0) {
+      return "ok";
+    }
+    const incoming = dayFiles(remote);
+    let pending = saved.value;
+    for (let index = 0; index < keys.length; index++) {
+      const key = keys[index],
+        date = drafts[key];
+      if (typeof date !== "number" || diaryFileKey(date) !== key) {
+        return "failed";
+      }
+      const previous = remote[indexKey(diaryCollection, key)];
+      if (previous === undefined) {
+        continue;
+      }
+      const draft = readDay(files, date),
+        existing = readDay(incoming, date);
+      const entry = diaryDayEntry(draft.document, date);
+      if (entry === undefined || existing.status === "failed") {
+        return "failed";
+      }
+      const localText = diaryEntryMarkdown(entry.text, entry.photos);
+      let text = localText;
+      if (existing.status === "ok") {
+        const other = diaryDayEntry(existing.document, date);
+        if (other === undefined) {
+          return "failed";
+        }
+        const original = diaryEntryMarkdown(other.text, other.photos);
+        if (original !== "" && original !== localText) {
+          text = localText === "" ? original : original + "\n\n" + localText;
+        }
+      }
+      const edits = writeDiaryDay(date, existing.document, text);
+      if (edits === undefined) {
+        return "failed";
+      }
+      const next = queueDay(pending, edits, previous);
+      if (next === undefined) {
+        return "failed";
+      }
+      pending = next;
+    }
+    pending.drafts = {};
+    const content = JSON.stringify(pending);
+    const documents = project(rows, pending);
+    if (documents === undefined) {
       return "failed";
     }
-    const content = JSON.stringify(next);
     return writeDocument(outboxFile, content, saved.expected, () => {
       projectedOutbox = content;
       publish(documents);
@@ -831,6 +907,7 @@ export function diaryAccount(
     const staged = inbox;
     let finished = false,
       first = true;
+    let pendingDrafts: (() => WriteStatus) | undefined;
     let pendingReplica: (() => WriteStatus) | undefined;
     let pendingAck: (() => WriteStatus) | undefined;
     let replicaCommitted = false;
@@ -863,7 +940,7 @@ export function diaryAccount(
       first = false;
       return "ok";
     }
-    function saveReplica(): DiaryWrite {
+    function saveReplica(): DiaryWrite | "pending" {
       const progress = staged.progress();
       if (!progress.complete || server !== since || replicaText !== baseline) {
         return "conflict";
@@ -902,6 +979,18 @@ export function diaryAccount(
       const pending = loadPending();
       if (pending === undefined) {
         return "failed";
+      }
+      if (
+        baseline === undefined &&
+        isObject(pending.value.drafts) &&
+        Object.keys(pending.value.drafts).length > 0
+      ) {
+        const result = reconcileDrafts(pending, updated);
+        if (typeof result === "string") {
+          return result === "ok" ? saveReplica() : (result as Status);
+        }
+        pendingDrafts = result as () => WriteStatus;
+        return "pending";
       }
       const documents = project(updated, pending.value);
       if (documents === undefined) {
@@ -955,6 +1044,18 @@ export function diaryAccount(
         return pendingAck();
       }
       if (!replicaCommitted) {
+        if (pendingDrafts !== undefined) {
+          const outcome = pendingDrafts();
+          if (outcome !== "ok") {
+            return outcome as WriteStatus;
+          }
+          pendingDrafts = undefined;
+        }
+        // Let the editor commit a draft before projecting an incoming day.
+        // Always finish an already-started storage write so saves cannot deadlock.
+        if (pendingReplica === undefined && canApply !== undefined && !canApply()) {
+          return "pending";
+        }
         // A crash after saving the snapshot leaves safe, replayable outbox
         // entries. Acknowledging first could lose the only local copy.
         const result =

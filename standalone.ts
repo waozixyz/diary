@@ -24,7 +24,7 @@ import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
 import { diaryLinkProvider } from "./links";
 import { diaryScope, sameDiaryScope } from "./scope";
 import type { DiaryScope } from "./scope";
-import { closeDiaryDay, diaryPhotoFrame } from "./view";
+import { closeDiaryDay, diaryDaySaved, diaryPhotoFrame } from "./view";
 
 interface SelectedDiary extends LinkServiceSession {
   selection: DiaryScope;
@@ -39,7 +39,6 @@ export interface DiaryRuntime {
   status: Signal<string>;
   dates: Signal<number[]>;
   error: Signal<string>;
-  syncError: Signal<boolean>;
   scopeRevision: Signal<number>;
   links: LinkProvider;
   frame: () => boolean;
@@ -64,7 +63,6 @@ export function startDiary(
   const status = signal("pending"),
     dates = signal<number[]>([]),
     error = signal(""),
-    syncError = signal(false),
     scopeRevision = signal(0);
   let active: SelectedDiary | undefined;
   let checkedDocument: string | undefined, checkedKeys: AccountKeys | undefined;
@@ -176,18 +174,15 @@ export function startDiary(
       previous.journal.release();
       dates.value = [];
       error.value = "";
-      syncError.value = false;
       revision = "";
       scopeRevision.value++;
     }
     status.value = next;
   }
 
-  function show(result: LinkRead, failed: boolean, loading: boolean) {
+  function show(result: LinkRead) {
     const data = result.data;
-    status.value =
-      loading && result.status === "unavailable" ? "pending" : result.status;
-    syncError.value = failed;
+    status.value = result.status;
     if (data === undefined && revision !== "") {
       dates.value = [];
       revision = "";
@@ -212,7 +207,7 @@ export function startDiary(
   function connectLocal(selection: DiaryScope, user: string) {
     const scope = localStorageScope(user),
       journal = diaryAccount(localStorage(), scope);
-    const refresh = () => show(journal.read(), false, false);
+    const refresh = () => show(journal.read());
     const provider = diaryLinkProvider(
       journal,
       () => {
@@ -236,9 +231,8 @@ export function startDiary(
   }
 
   function connect(scope: AccountScope, accountDocument: string, keys: AccountKeys) {
-    const journal = diaryAccount(storage, scope, keys.privateKey);
-    let failed = false,
-      reading = false,
+    const journal = diaryAccount(storage, scope, keys.privateKey, diaryDaySaved);
+    let reading = false,
       uploading = false,
       initialSync = true;
     const current = () => active !== undefined && active.provider === provider;
@@ -257,20 +251,15 @@ export function startDiary(
       () => sync.session(),
       opened
     );
-    function read(): LinkRead {
-      const result = journal.read();
-      return failed && result.data === undefined ? { status: "failed" } : result;
-    }
     provider.read = () => {
-      const result = read();
-      if (!reading && (initialSync || result.status === "unavailable")) {
+      if (!reading && initialSync) {
         reading = true;
         sync.request();
       }
-      return result;
+      return journal.read();
     };
     function refresh() {
-      show(read(), failed, true);
+      show(journal.read());
     }
     const sync = accountSync(
       scope.node,
@@ -279,11 +268,15 @@ export function startDiary(
       journal.store,
       current,
       (failure) => {
-        failed = failure;
         reading = false;
-        if (!failure) {
-          initialSync = false;
+        // Mesh schedules its own retries. A network failure says nothing about
+        // the local journal and must not replace it with an error screen.
+        if (failure) {
+          uploading = false;
+          return;
         }
+        initialSync = false;
+        provider.refreshOpen();
         const outbox = journal.store.uploads(1);
         if (outbox.status === "ok") {
           uploading = outbox.writes.length > 0;
@@ -432,7 +425,7 @@ export function startDiary(
 
   function open(day: number, reveal = true): Status {
     openingDefault = !reveal;
-    let result: Status;
+    let result: Status = "unavailable";
     try {
       result = openLink({
         app: "diary",
@@ -474,12 +467,10 @@ export function startDiary(
 
   function retry() {
     select();
-    if (active?.sync !== undefined) {
-      syncError.value = false;
-      if (status.value === "failed") {
-        status.value = "pending";
-      }
-      active.sync.request();
+    const selected = active;
+    if (selected !== undefined) {
+      selected.journal.reload();
+      selected.changed();
     }
   }
 
@@ -487,7 +478,6 @@ export function startDiary(
     const before = status.value,
       days = dates.value,
       issue = error.value,
-      syncIssue = syncError.value,
       scope = scopeRevision.value;
     select();
     importer.frame();
@@ -501,7 +491,6 @@ export function startDiary(
       before !== status.value ||
       days !== dates.value ||
       issue !== error.value ||
-      syncIssue !== syncError.value ||
       scope !== scopeRevision.value
     );
   }
@@ -510,7 +499,6 @@ export function startDiary(
     status,
     dates,
     error,
-    syncError,
     scopeRevision,
     links: scopedLinks,
     frame,

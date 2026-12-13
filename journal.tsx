@@ -51,7 +51,6 @@ export function createJournalSession(
       startupPending = false;
       return changed;
     }
-    // A journal restored from its outbox can list days before the replica arrives.
     startupPending = diary.open(today(), false) === "unavailable";
     return changed || !startupPending;
   }
@@ -101,11 +100,9 @@ export function JournalView(props: { session: DiarySession; locale: () => number
       <p role="status" when={state === "pending"}>
         {t(locale, "diary_loading")}
       </p>
-      <div className="diary-toolbar" when={state === "failed" || diary.syncError.value}>
-        <p role="alert">
-          {t(locale, diary.syncError.value ? "diary_sync_error" : "diary_load_error")}
-        </p>
-        <button className="mui-text" when={diary.syncError.value} onClick={diary.retry}>
+      <div className="diary-toolbar" when={state === "failed"}>
+        <p role="alert">{t(locale, "diary_load_error")}</p>
+        <button className="mui-text" onClick={diary.retry}>
           {t(locale, "diary_retry")}
         </button>
       </div>

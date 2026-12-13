@@ -23,8 +23,9 @@ export function diaryLinkProvider(
   request: () => void,
   session?: () => BoundSession | undefined,
   onOpen?: () => void
-): LinkProvider {
-  function open(link: LinkOpen): Status {
+): LinkProvider & { refreshOpen: () => void } {
+  let refreshOpen = () => {};
+  function open(link: LinkOpen, refresh: boolean): Status {
     if (!current()) {
       return "unavailable";
     }
@@ -74,16 +75,34 @@ export function diaryLinkProvider(
       openPhoto,
       openPhoto === undefined || list === undefined
         ? undefined
-        : (text) => (current() ? list(link.local_date, text) : [])
+        : (text) => (current() ? list(link.local_date, text) : []),
+      refresh
     );
     if (!opened) {
       return "failed";
     }
-    if (onOpen !== undefined) {
+    // Rebind the save callback to the downloaded document as well as updating
+    // the displayed text. An unchanged day keeps its cursor and undo history.
+    refreshOpen = () => {
+      const next = journal.day(link.local_date);
+      if (
+        (next.status === "ok" || next.status === "missing") &&
+        next.document !== base
+      ) {
+        open(link, true);
+      }
+    };
+    if (!refresh && onOpen !== undefined) {
       onOpen();
     }
     return "ok";
   }
 
-  return { id: "diary", source: diarySource, read: journal.read, open };
+  return {
+    id: "diary",
+    source: diarySource,
+    read: journal.read,
+    open: (link) => open(link, false),
+    refreshOpen: () => refreshOpen()
+  };
 }

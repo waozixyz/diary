@@ -15,10 +15,11 @@ and mismatched account scopes receive `unavailable`. While signed out, a
 caller can read and open the journal of the historical Breeze user it supplies.
 Each device-local journal has its own storage and never syncs.
 
-Diary owns its replica, outbox, editor and photo handling. The first sync
-loads the selected account's diary. The local replica and unsent edits remain
-available on later launches, including while the node is offline. Changing the
-account or preferred node closes the editor and loads that scope's diary.
+Diary opens the selected account’s local journal immediately, even before its
+first download. Edits persist in the account’s outbox across restarts. Diary
+retries sync in the background while open and downloads the node’s records
+before uploading local edits. Changing the account or preferred node closes
+the editor and loads that scope’s journal.
 The journal opens the current local date directly in the page at startup in
 standalone Diary and Breeze. Saving keeps the entry open. Use Today, enter an
 ISO date, or pick an existing entry from the day list. Startup preserves an

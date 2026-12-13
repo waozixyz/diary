@@ -7,6 +7,7 @@ import { dayName } from "./changes";
 import {
   DIARY_EMBED_ALT_MAX,
   DIARY_EMBED_NAME_MAX,
+  embedAt,
   diaryFileNameValid,
   diaryLibraryPathValid
 } from "./embeds";
@@ -262,6 +263,49 @@ export function diaryEmbedLine(destination: string, name: string): string | unde
     at += width;
   }
   return "![" + alt + "](" + destination + ")";
+}
+
+// The original editor shows older attachments as embeds in memory. Opening
+// a day must not write that conversion back until the user makes an edit.
+export function diaryEntryMarkdown(
+  source: string,
+  attached: DiaryPhotoReference[]
+): string {
+  let result = source;
+  for (let index = 0; index < attached.length; index++) {
+    const item = attached[index];
+    const existing = diaryPhotoReferences(result, []);
+    let embedded = false;
+    for (let position = 0; position < existing.length; position++) {
+      embedded = embedded || existing[position].destination === item.destination;
+    }
+    if (embedded) {
+      continue;
+    }
+    const line = diaryEmbedLine(item.destination, item.name);
+    if (line === undefined) {
+      continue;
+    }
+    if (result !== "") {
+      const end = result.endsWith("\n") ? result.length - 1 : result.length;
+      let start = end;
+      while (start > 0 && result.charAt(start - 1) !== "\n") {
+        start--;
+      }
+      const bytes = encodeUtf8(result.slice(start, end));
+      const embed = embedAt(bytes, 0);
+      const afterPhoto = embed.valid && embed.end === bytes.length;
+      if (result.endsWith("\n")) {
+        if (!afterPhoto && !result.endsWith("\n\n")) {
+          result += "\n";
+        }
+      } else {
+        result += afterPhoto ? "\n" : "\n\n";
+      }
+    }
+    result += line;
+  }
+  return result;
 }
 
 // UTF-16 equivalents of the released edit's byte offsets. At LF, consume the
