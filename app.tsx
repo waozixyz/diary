@@ -1,4 +1,4 @@
-import { readData, signal } from "ziran";
+import { readData, signal, type Element } from "ziran";
 import { languageCodes, languageDirections } from "ziran/i18n/languages";
 import { systemTheme } from "ziran/mui/system";
 import {
@@ -24,10 +24,8 @@ import { createJournalSession, JournalView } from "./journal";
 import { t } from "./locale";
 import "./standalone.css";
 
-const accountPage = signal(false);
-const diary = createJournalSession(() => {
-  accountPage.value = false;
-}, undefined);
+const accountPage = signal<Element | undefined>(undefined);
+const diary = createJournalSession(closeProfile, undefined);
 const language = signal(0),
   style = signal("visibility:hidden"),
   themeClass = signal("mui");
@@ -83,7 +81,19 @@ function frame(time: number): boolean {
 }
 
 function closeProfile() {
-  accountPage.value = false;
+  accountPage.value = undefined;
+}
+
+function openProfile() {
+  // Keep the same dialog state across journal and account refreshes for this visit.
+  accountPage.value = (
+    <ProfileScreen
+      active={() => accountPage.value !== undefined}
+      locale={() => language.value}
+      onBack={closeProfile}
+      unlocked={() => false}
+    />
+  );
 }
 
 function Diary() {
@@ -104,14 +114,7 @@ function Diary() {
         return true;
       }}
     >
-      {accountPage.value ? (
-        <ProfileScreen
-          active={() => accountPage.value}
-          locale={() => language.value}
-          onBack={closeProfile}
-          unlocked={() => false}
-        />
-      ) : (
+      {accountPage.value ?? (
         <div className="diary-standalone">
           <header className="diary-profile-bar">
             <h1>Diary</h1>
@@ -119,9 +122,7 @@ function Diary() {
               id="diary-account"
               aria-label={t(locale, "diary_account")}
               title={t(locale, "diary_account")}
-              onClick={() => {
-                accountPage.value = true;
-              }}
+              onClick={openProfile}
             >
               <ProfilePicture
                 choice={() => profilePicture("entity")}
