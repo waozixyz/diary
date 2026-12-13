@@ -121,19 +121,21 @@ function nibbleValue(code: number): number {
   return -1;
 }
 
-// The bytes a chunk's hex record holds, or undefined. The original's
-// HexToBytes accepts upper and lower case digits and needs an exact length.
-function hexToBytes(hex: number[]): number[] | undefined {
-  const bytes: number[] = [];
+// A hex digit is one ASCII code unit. Validate and append directly, without
+// allocating a UTF-8 copy and a second byte array for each stored chunk.
+function appendHex(hex: string, bytes: number[]): boolean {
+  if (hex.length === 0 || hex.length % 2 !== 0 || hex.length > DIARY_CHUNK_BYTES * 2) {
+    return false;
+  }
   for (let at = 0; at < hex.length; at += 2) {
-    const high = nibbleValue(hex[at]);
-    const low = nibbleValue(hex[at + 1]);
+    const high = nibbleValue(hex.charCodeAt(at));
+    const low = nibbleValue(hex.charCodeAt(at + 1));
     if (high < 0 || low < 0) {
-      return undefined;
+      return false;
     }
     bytes.push(high * 16 + low);
   }
-  return bytes;
+  return true;
 }
 
 // DateValid of the original: years 1-9999 with real months and days.
@@ -197,20 +199,8 @@ function readRecord(name: string, files: Record<string, string>): number[] | und
   const document: number[] = [];
   for (let index = 0; index < parts.value; index++) {
     const chunk = files[DIARY_CHUNK_PREFIX + hash + "." + index];
-    if (chunk === undefined) {
+    if (chunk === undefined || !appendHex(chunk, document)) {
       return undefined;
-    }
-    const hex = encodeUtf8(chunk);
-    const count = Math.floor(hex.length / 2);
-    if (hex.length === 0 || hex.length % 2 !== 0 || count > DIARY_CHUNK_BYTES) {
-      return undefined;
-    }
-    const bytes = hexToBytes(hex);
-    if (bytes === undefined) {
-      return undefined;
-    }
-    for (let at = 0; at < bytes.length; at++) {
-      document.push(bytes[at]);
     }
   }
   // The original compares the assembled length against size truncated to

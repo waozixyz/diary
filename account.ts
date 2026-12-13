@@ -106,7 +106,9 @@ function cell(row: RemoteWrite): Cell | undefined {
     parsed.value.key !== row.id ||
     typeof parsed.value.value !== "string" ||
     !parsed.value.value ||
-    byteLength(parsed.value.value) >= 65536
+    // Each UTF-16 unit occupies at most three UTF-8 bytes. Ordinary 1 KiB
+    // chunks fit without walking the hex payload again during restore.
+    (parsed.value.value.length * 3 >= 65536 && byteLength(parsed.value.value) >= 65536)
   ) {
     return undefined;
   }
@@ -181,7 +183,7 @@ export function diaryImportRows(
       (row.deleted_at !== 0 &&
         (row.deleted_at !== Math.floor(row.updated_at / 1000) ||
           row.document !== "")) ||
-      byteLength(row.document) > 131056 ||
+      (row.document.length * 3 > 131056 && byteLength(row.document) > 131056) ||
       (syncEnabled && row.deleted_at === 0 && row.document.charAt(0) !== "{")
     ) {
       return undefined;

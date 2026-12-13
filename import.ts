@@ -49,7 +49,7 @@ export function diaryImporter(
     scope: DiaryScope,
     text: string
   ): DiaryImportStatus {
-    if (byteLength(text) > 256 * 1024) {
+    if (text.length * 3 > 256 * 1024 && byteLength(text) > 256 * 1024) {
       return "invalid";
     }
     const parsed = parseJson(text),
