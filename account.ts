@@ -50,6 +50,8 @@ export type DiaryImportStatus =
 type SavedOutbox = { value: Outbox; expected: DocumentVersion };
 
 export interface DiaryJournal {
+  achievementDays: () =>
+    { revision: string; days: number[]; photos: number } | undefined;
   store: AccountSyncStore;
   openRecord: (
     value: Record<string, unknown>
@@ -273,6 +275,7 @@ export function diaryAccount(
     visibleRows: Record<string, Cell> = {},
     files: Record<string, string> = {};
   let qualified: number[] = [];
+  let photosCount = 0;
 
   function loadPending(): SavedOutbox | undefined {
     const loaded = scoped.read(outboxFile);
@@ -338,15 +341,21 @@ export function diaryAccount(
 
   function publish(source: Record<string, Cell>) {
     const documents = dayFiles(source);
-    qualified = diaryDays(documents, (hash) => {
-      const entity = source[indexKey(photoCollection, hash)];
-      const legacy = source[indexKey(mediaCollection, legacyPhotoPrefix + hash)];
-      return photoAvailable(
-        hash,
-        entity === undefined ? undefined : entity.row,
-        legacy === undefined || legacy.row.deleted_at !== 0 ? undefined : legacy.value
-      );
-    });
+    const photoDays: number[] = [];
+    qualified = diaryDays(
+      documents,
+      (hash) => {
+        const entity = source[indexKey(photoCollection, hash)];
+        const legacy = source[indexKey(mediaCollection, legacyPhotoPrefix + hash)];
+        return photoAvailable(
+          hash,
+          entity === undefined ? undefined : entity.row,
+          legacy === undefined || legacy.row.deleted_at !== 0 ? undefined : legacy.value
+        );
+      },
+      photoDays
+    );
+    photosCount = photoDays.length;
     files = documents;
     visibleRows = source;
     generation++;
@@ -1099,6 +1108,10 @@ export function diaryAccount(
   const store: AccountSyncStore = { startSync, uploads };
   return {
     store,
+    achievementDays: () =>
+      released || storageFailed || generation === 0
+        ? undefined
+        : { revision: String(generation), days: qualified, photos: photosCount },
     openRecord,
     read,
     day,

@@ -404,7 +404,8 @@ function diaryEntryOf(
 // not qualify are left out; broken or missing media does not qualify.
 export function diaryDays(
   files: Record<string, string>,
-  mediaExists: (hash: string) => boolean
+  mediaExists: (hash: string) => boolean,
+  photoDays?: number[]
 ): number[] {
   const days: number[] = [];
   const keys = Object.keys(files);
@@ -418,6 +419,9 @@ export function diaryDays(
     const entry = diaryEntryOf(nameBytes, readRecord(name, files), files, mediaExists);
     if (entry.qualified) {
       days.push(entry.day);
+      if (entry.photo) {
+        photoDays?.push(entry.day);
+      }
     }
   }
   // Insertion sort, oldest first: the Ziran checker has no Array.sort.

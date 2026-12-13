@@ -36,6 +36,7 @@ interface SelectedDiary extends LinkServiceSession {
 }
 
 export interface DiaryRuntime {
+  achievementDays: DiaryJournal["achievementDays"];
   status: Signal<string>;
   dates: Signal<number[]>;
   error: Signal<string>;
@@ -500,6 +501,17 @@ export function startDiary(
     dates,
     error,
     scopeRevision,
+    achievementDays: () => {
+      select();
+      const selected = active;
+      if (selected === undefined) {
+        return undefined;
+      }
+      const data = selected.journal.achievementDays();
+      return data === undefined
+        ? undefined
+        : { ...data, revision: String(scopeRevision.value) + "/" + data.revision };
+    },
     links: scopedLinks,
     frame,
     open,
