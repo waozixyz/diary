@@ -1,6 +1,6 @@
 import { readData, signal, type Element } from "ziran";
 import { languageCodes, languageDirections } from "ziran/i18n/languages";
-import { systemTheme } from "ziran/mui/system";
+import { profileTheme } from "waozi/entity/profile";
 import {
   cancelAccount,
   ProfilePicture,
@@ -32,7 +32,7 @@ const language = signal(0),
 let frameUi: ((time: number) => boolean) | undefined;
 
 function startUi() {
-  const appearance = systemTheme();
+  const appearance = profileTheme();
   const frameAccounts = startStandaloneAccounts();
   const storedLocale = readData<number>("entity", "language", 0);
   const deviceLocale = languageCodes[storedLocale] === undefined ? 0 : storedLocale;
