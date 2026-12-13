@@ -536,16 +536,58 @@ export function diaryDayEntry(
   return content === undefined ? undefined : { text: content, photos: references };
 }
 
+export function sameDiaryEntry(before: string, after: string, day: number): boolean {
+  const previous = diaryDayEntry(before, day);
+  const next = diaryDayEntry(after, day);
+  if (
+    previous === undefined ||
+    next === undefined ||
+    previous.text !== next.text ||
+    previous.photos.length !== next.photos.length
+  ) {
+    return false;
+  }
+  for (let i = 0; i < previous.photos.length; i++) {
+    const a = previous.photos[i];
+    const b = next.photos[i];
+    if (a.destination !== b.destination || a.name !== b.name) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function diaryEntryText(document: string, day: number): string | undefined {
   const entry = diaryDayEntry(document, day);
   return entry === undefined ? undefined : entry.text;
+}
+
+// Embeds are line-local. Preserve each candidate line verbatim, including
+// backslashes before the marker, so escaping and byte limits stay unchanged.
+export function diaryPhotoLines(content: string): string {
+  let marker = content.indexOf("![");
+  if (marker < 0) {
+    return "";
+  }
+  const lines: string[] = [];
+  while (marker >= 0) {
+    const start = content.lastIndexOf("\n", marker) + 1;
+    const end = content.indexOf("\n", marker);
+    lines.push(content.slice(start, end < 0 ? content.length : end));
+    if (end < 0) {
+      break;
+    }
+    marker = content.indexOf("![", end + 1);
+  }
+  return lines.join("\n");
 }
 
 export function diaryPhotoReferences(
   content: string,
   saved: DiaryPhotoReference[]
 ): DiaryPhotoReference[] {
-  const bytes = encodeUtf8(content);
+  const candidates = diaryPhotoLines(content);
+  const bytes = candidates === "" ? [] : encodeUtf8(candidates);
   const references: DiaryPhotoReference[] = [];
   const seen: Record<string, boolean> = {};
   for (let i = 0; i < bytes.length; i++) {

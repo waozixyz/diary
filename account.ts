@@ -32,7 +32,7 @@ import {
   photoCollection,
   photoHash
 } from "./library";
-import { diaryDay, diaryDayEntry, diaryDays } from "./records";
+import { diaryDay, diaryDayEntry, diaryDays, diaryPhotoLines } from "./records";
 import { validCursor } from "ziran/mesh/inbe-cursor";
 import type { AccountSyncStore, Exchange, Request, Upload } from "ziran/mesh/inbe-sync";
 import type { Status } from "ziran/rpc/reply";
@@ -278,6 +278,8 @@ export function diaryAccount(
     files: Record<string, string> = {};
   let qualified: number[] = [];
   let photosCount = 0;
+  let gallery:
+    { date: number; markdown: string; items: DiaryGalleryItem[] } | undefined;
 
   function loadPending(): SavedOutbox | undefined {
     const loaded = scoped.read(outboxFile);
@@ -360,6 +362,7 @@ export function diaryAccount(
     photosCount = photoDays.length;
     files = documents;
     visibleRows = source;
+    gallery = undefined;
     generation++;
   }
 
@@ -526,6 +529,16 @@ export function diaryAccount(
     if (released) {
       return [];
     }
+    // The toolbar asks on every input and selection. Ordinary prose cannot
+    // change the gallery. Only embeds and a newly published journal can.
+    const markdown = diaryPhotoLines(text);
+    if (
+      gallery !== undefined &&
+      gallery.date === date &&
+      gallery.markdown === markdown
+    ) {
+      return gallery.items;
+    }
     const media: RemoteWrite[] = [];
     const keys = Object.keys(visibleRows);
     for (let i = 0; i < keys.length; i++) {
@@ -536,13 +549,15 @@ export function diaryAccount(
     }
     const document = diaryDay(files, date);
     const entry = document === undefined ? undefined : diaryDayEntry(document, date);
-    return diaryDayPhotos(
+    const items = diaryDayPhotos(
       date,
-      text,
+      markdown,
       entry === undefined ? [] : entry.photos,
       media,
       (destination) => photoDownload(destination, false)
     );
+    gallery = { date, markdown, items };
+    return items;
   }
 
   function writeDocument(
@@ -1101,6 +1116,7 @@ export function diaryAccount(
     files = {};
     rows = {};
     visibleRows = {};
+    gallery = undefined;
     qualified = [];
   }
   function reload() {

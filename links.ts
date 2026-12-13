@@ -2,6 +2,7 @@ import type { PhotoDownload } from "./attachments";
 import type { DiaryGalleryItem } from "./gallery";
 import { startDiaryPhoto } from "./photo";
 import { openDiaryDay } from "./view";
+import { sameDiaryEntry } from "./records";
 import { diaryId, diarySource } from "./account";
 import type { DiaryWrite } from "./account";
 import type { BoundSession } from "ziran/mesh/login";
@@ -89,7 +90,13 @@ export function diaryLinkProvider(
         (next.status === "ok" || next.status === "missing") &&
         next.document !== base
       ) {
-        open(link, true);
+        // A sync acknowledgement may rewrite metadata without changing the
+        // editor. Advance the save base without disturbing composition or undo.
+        if (sameDiaryEntry(base, next.document, link.local_date)) {
+          base = next.document;
+        } else {
+          open(link, true);
+        }
       }
     };
     if (!refresh && onOpen !== undefined) {
