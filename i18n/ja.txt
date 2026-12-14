@@ -21,3 +21,17 @@ diary_open_date|日付を開く
 diary_invalid_date|YYYY-MM-DD 形式で有効な日付を入力してください。
 diary_empty|日記の記録はまだありません。
 diary_conflict|この記録は変更されました。閉じる前に編集内容をコピーしてから、記録を開き直してください。
+diary_check_spelling|スペルを修正
+diary_spelling_title|AI で誤字を修正しますか？
+diary_spelling_send|星のアイコンをタップすると、Inner Breeze はこの日記の本文を api.waozi.xyz に送り、Z.ai の GLM が誤字を修正します。写真はチェックの対象外です。
+diary_spelling_usage|チェックごとにアカウントの 1 日の無料 AI 利用枠を消費します。修正は元に戻せます。拒否すると AI はオフのままです。
+diary_spelling_decline|拒否する
+diary_spelling_agree|同意してチェック
+diary_spelling_wait|チェック中…
+diary_spelling_empty|先に文章を入力してください。
+diary_spelling_account|スペルを修正するにはアカウントにサインインしてください。
+diary_spelling_limit|本日のオンライン利用枠を使い切りました。明日もう一度お試しください。
+diary_spelling_error|今はスペルを確認できません。後でもう一度お試しください。
+diary_spelling_too_long|この日記は長すぎるため、一度に確認できません。
+diary_spelling_none|スペルの間違いは見つかりませんでした。
+diary_spelling_ok|OK

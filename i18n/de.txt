@@ -21,3 +21,17 @@ diary_open_date|Datum öffnen
 diary_invalid_date|Gib ein gültiges Datum im Format JJJJ-MM-TT ein.
 diary_empty|Noch keine Tagebucheinträge.
 diary_conflict|Dieser Eintrag wurde geändert. Kopiere deine Änderungen vor dem Schließen und öffne ihn erneut.
+diary_check_spelling|Rechtschreibung korrigieren
+diary_spelling_title|Rechtschreibung mit KI korrigieren?
+diary_spelling_send|Wenn du auf die Sterne tippst, sendet Inner Breeze den Text dieses Eintrags zur Rechtschreibkorrektur mit GLM von Z.ai an api.waozi.xyz. Fotos werden nicht zur Prüfung gesendet.
+diary_spelling_usage|Jede Prüfung zählt zum kostenlosen täglichen KI-Kontingent deines Kontos. Änderungen kannst du rückgängig machen. Bei Ablehnung bleibt die KI aus.
+diary_spelling_decline|Ablehnen
+diary_spelling_agree|Zustimmen und prüfen
+diary_spelling_wait|Rechtschreibung wird geprüft…
+diary_spelling_empty|Schreibe zuerst etwas.
+diary_spelling_account|Melde dich bei einem Konto an, um die Rechtschreibung zu korrigieren.
+diary_spelling_limit|Dein Online-Kontingent für heute ist aufgebraucht. Versuche es morgen noch einmal.
+diary_spelling_error|Die Rechtschreibung kann gerade nicht geprüft werden. Versuche es später noch einmal.
+diary_spelling_too_long|Dieser Eintrag ist zu lang, um ihn auf einmal zu prüfen.
+diary_spelling_none|Keine Rechtschreibfehler gefunden.
+diary_spelling_ok|OK

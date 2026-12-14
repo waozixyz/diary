@@ -21,3 +21,17 @@ diary_open_date|Abrir data
 diary_invalid_date|Insira uma data válida no formato AAAA-MM-DD.
 diary_empty|Ainda não há entradas no diário.
 diary_conflict|Esta entrada foi alterada. Copie suas alterações antes de fechar e depois abra-a novamente.
+diary_check_spelling|Corrigir ortografia
+diary_spelling_title|Corrigir a ortografia com IA?
+diary_spelling_send|Ao tocar nas estrelas, o Inner Breeze envia o texto desta entrada para api.waozi.xyz para correção ortográfica pelo GLM da Z.ai. A revisão não inclui fotos.
+diary_spelling_usage|Cada revisão usa parte da cota diária gratuita de IA da sua conta. Você pode desfazer as alterações. Se recusar, a IA continuará desativada.
+diary_spelling_decline|Recusar
+diary_spelling_agree|Aceitar e revisar
+diary_spelling_wait|Verificando a ortografia…
+diary_spelling_empty|Escreva algo primeiro.
+diary_spelling_account|Entre em uma conta para corrigir a ortografia.
+diary_spelling_limit|Você usou sua cota on-line de hoje. Tente novamente amanhã.
+diary_spelling_error|Não foi possível verificar a ortografia agora. Tente novamente mais tarde.
+diary_spelling_too_long|Esta entrada é longa demais para ser verificada de uma vez.
+diary_spelling_none|Nenhum erro de ortografia encontrado.
+diary_spelling_ok|OK

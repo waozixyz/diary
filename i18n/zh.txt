@@ -21,3 +21,17 @@ diary_open_date|打开日期
 diary_invalid_date|请输入 YYYY-MM-DD 格式的有效日期。
 diary_empty|还没有日记条目。
 diary_conflict|此条目已更改。请先复制你的修改，再关闭并重新打开。
+diary_check_spelling|纠正拼写
+diary_spelling_title|使用 AI 纠正拼写？
+diary_spelling_send|点击星光图标时，Inner Breeze 会将本篇日记的文字发送至 api.waozi.xyz，由 Z.ai 的 GLM 纠正拼写。检查时不会发送照片。
+diary_spelling_usage|每次检查都会使用你账户的每日免费 AI 额度。你可以撤销修改。拒绝后 AI 将保持关闭。
+diary_spelling_decline|拒绝
+diary_spelling_agree|同意并检查
+diary_spelling_wait|正在检查拼写…
+diary_spelling_empty|请先输入文字。
+diary_spelling_account|登录账户后即可纠正拼写。
+diary_spelling_limit|今天的在线使用额度已用完，请明天再试。
+diary_spelling_error|现在无法检查拼写，请稍后再试。
+diary_spelling_too_long|这篇日记太长，无法一次检查。
+diary_spelling_none|未发现拼写错误。
+diary_spelling_ok|确定

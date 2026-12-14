@@ -21,3 +21,17 @@ diary_open_date|날짜 열기
 diary_invalid_date|YYYY-MM-DD 형식으로 올바른 날짜를 입력하세요.
 diary_empty|아직 일기 항목이 없습니다.
 diary_conflict|이 항목이 변경되었습니다. 닫기 전에 수정 내용을 복사한 다음 다시 여세요.
+diary_check_spelling|맞춤법 고치기
+diary_spelling_title|AI로 맞춤법을 교정할까요?
+diary_spelling_send|반짝이 아이콘을 누르면 Inner Breeze가 이 일기의 글을 api.waozi.xyz로 보내고 Z.ai의 GLM이 맞춤법을 교정합니다. 맞춤법 검사에 사진은 전송되지 않습니다.
+diary_spelling_usage|검사할 때마다 계정의 일일 무료 AI 사용량이 차감됩니다. 교정을 실행 취소할 수 있습니다. 거절하면 AI는 꺼진 상태로 유지됩니다.
+diary_spelling_decline|거절
+diary_spelling_agree|동의하고 검사
+diary_spelling_wait|맞춤법 검사 중…
+diary_spelling_empty|먼저 글을 작성하세요.
+diary_spelling_account|맞춤법을 고치려면 계정에 로그인하세요.
+diary_spelling_limit|오늘의 온라인 사용 한도를 모두 사용했어요. 내일 다시 시도해 주세요.
+diary_spelling_error|지금은 맞춤법을 확인할 수 없어요. 나중에 다시 시도해 주세요.
+diary_spelling_too_long|이 일기는 너무 길어서 한 번에 확인할 수 없어요.
+diary_spelling_none|맞춤법 오류를 찾지 못했어요.
+diary_spelling_ok|확인

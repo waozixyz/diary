@@ -21,3 +21,17 @@ diary_open_date|Open date
 diary_invalid_date|Enter a valid date in YYYY-MM-DD format.
 diary_empty|No diary entries yet.
 diary_conflict|This entry has changed. Copy your edits before closing, then reopen it.
+diary_check_spelling|Correct spelling
+diary_spelling_title|Use AI to correct spelling?
+diary_spelling_send|When you tap the sparkles, Inner Breeze sends this entry’s text to api.waozi.xyz for spelling correction by Z.ai’s GLM. Photos are excluded from the check.
+diary_spelling_usage|Each check uses your account’s free daily AI allowance. You can undo changes. Declining keeps AI off.
+diary_spelling_decline|Decline
+diary_spelling_agree|Agree and check
+diary_spelling_wait|Checking spelling…
+diary_spelling_empty|Write some text first.
+diary_spelling_account|Sign in to an account to correct spelling.
+diary_spelling_limit|You’ve used today’s online allowance. Try again tomorrow.
+diary_spelling_error|Could not check spelling right now. Try again later.
+diary_spelling_too_long|This entry is too long to check at once.
+diary_spelling_none|No spelling mistakes found.
+diary_spelling_ok|OK

@@ -1,3 +1,4 @@
+import { spellingAccount, spellingOrigin } from "./spelling";
 import { parseJson, signal } from "ziran";
 import type { Signal } from "ziran";
 import { isObject } from "ziran/json/json";
@@ -170,6 +171,7 @@ export function startDiary(
     const previous = active;
     if (previous !== undefined) {
       active = undefined;
+      spellingAccount(undefined);
       previous.sync?.stop();
       closeDiaryDay();
       previous.journal.release();
@@ -286,6 +288,17 @@ export function startDiary(
       },
       { accepts: acceptsDiary, open: journal.openRecord }
     );
+    if (scope.node === spellingOrigin) {
+      spellingAccount({
+        keys,
+        storage,
+        session: () => sync.session(),
+        current: () => {
+          select();
+          return current();
+        }
+      });
+    }
     active = {
       scope,
       selection: scope,
