@@ -9,8 +9,8 @@ import { documents } from "ziran/storage/documents";
 import type { AccountScope } from "ziran/storage/accounts";
 import type { DocumentStorage } from "ziran/storage/documents";
 import { profileStore } from "waozi/entity/profile";
-import { accountSync } from "ziran/mesh/inbe-sync";
-import type { AccountSync } from "ziran/mesh/inbe-sync";
+import { accountSync } from "waozi/entity/inbe-sync";
+import type { AccountSync } from "waozi/entity/inbe-sync";
 import type { Status } from "ziran/rpc/reply";
 import { createLinkService, installedLinksEndpoints } from "waozi/habits/links";
 import type {
@@ -40,6 +40,7 @@ export interface DiaryRuntime {
   achievementDays: DiaryJournal["achievementDays"];
   status: Signal<string>;
   dates: Signal<number[]>;
+  initialProgress: Signal<number | undefined>;
   error: Signal<string>;
   scopeRevision: Signal<number>;
   links: LinkProvider;
@@ -64,6 +65,7 @@ export function startDiary(
   const keyProvider = { generate, publicKey, sign, verify };
   const status = signal("pending"),
     dates = signal<number[]>([]),
+    initialProgress = signal<number | undefined>(undefined),
     error = signal(""),
     scopeRevision = signal(0);
   let active: SelectedDiary | undefined;
@@ -168,6 +170,7 @@ export function startDiary(
   }
 
   function clear(next: string) {
+    initialProgress.value = undefined;
     const previous = active;
     if (previous !== undefined) {
       active = undefined;
@@ -264,6 +267,7 @@ export function startDiary(
     function refresh() {
       show(journal.read());
     }
+    initialProgress.value = -1;
     const sync = accountSync(
       scope.node,
       keys,
@@ -272,6 +276,7 @@ export function startDiary(
       current,
       (failure) => {
         reading = false;
+        initialProgress.value = undefined;
         // Mesh schedules its own retries. A network failure says nothing about
         // the local journal and must not replace it with an error screen.
         if (failure) {
@@ -286,7 +291,10 @@ export function startDiary(
         }
         refresh();
       },
-      { accepts: acceptsDiary, open: journal.openRecord }
+      { accepts: acceptsDiary, open: journal.openRecord,
+        progress: (percent) => {
+          if (initialSync) initialProgress.value = percent;
+        } }
     );
     if (scope.node === spellingOrigin) {
       spellingAccount({
@@ -490,6 +498,7 @@ export function startDiary(
 
   function frame(): boolean {
     const before = status.value,
+      progress = initialProgress.value,
       days = dates.value,
       issue = error.value,
       scope = scopeRevision.value;
@@ -503,6 +512,7 @@ export function startDiary(
     return (
       changed ||
       before !== status.value ||
+      progress !== initialProgress.value ||
       days !== dates.value ||
       issue !== error.value ||
       scope !== scopeRevision.value
@@ -511,6 +521,7 @@ export function startDiary(
 
   return {
     status,
+    initialProgress,
     dates,
     error,
     scopeRevision,

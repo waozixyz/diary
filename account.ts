@@ -1,3 +1,4 @@
+import { downloadPageLimit } from "waozi/entity/inbe-wire";
 import { parseJson } from "ziran";
 import { decodeHex } from "ziran/bytes/hex";
 import { copyObject, isObject } from "ziran/json/json";
@@ -33,8 +34,8 @@ import {
   photoHash
 } from "./library";
 import { diaryDay, diaryDayEntry, diaryDays, diaryPhotoLines } from "./records";
-import { validCursor } from "ziran/mesh/inbe-cursor";
-import type { AccountSyncStore, Exchange, Request, Upload } from "ziran/mesh/inbe-sync";
+import { validCursor } from "waozi/entity/inbe-cursor";
+import type { AccountSyncStore, Exchange, Request, Upload } from "waozi/entity/inbe-sync";
 import type { Status } from "ziran/rpc/reply";
 import type { LinkRead } from "waozi/habits/links";
 
@@ -951,7 +952,7 @@ export function diaryAccount(
         finished ||
         released ||
         !validCursor(page.cursor, since) ||
-        page.records.length > 16
+        page.records.length > downloadPageLimit
       ) {
         return "invalid";
       }

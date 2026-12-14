@@ -150,8 +150,17 @@ export function diaryDayOpen(): boolean {
   return date.value !== 0;
 }
 
+export function diaryDayDate(): number {
+  return date.value;
+}
+
 export function diaryDaySaved(): boolean {
   return pendingSave === undefined && (date.value === 0 || text.value === savedText);
+}
+
+export function saveDiaryDay(): boolean {
+  persist();
+  return diaryDaySaved();
 }
 
 export function openDiaryDay(

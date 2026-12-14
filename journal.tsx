@@ -1,5 +1,7 @@
 import { signal } from "ziran";
-import type { Signal } from "ziran";
+import { LinearProgress } from "ziran/mui/linear-progress";
+import { calendarDate, dayOrdinal } from "ziran/time/calendar";
+import type { PointerEvent, Signal } from "ziran";
 import { dateText, today } from "ziran/time/time";
 import type { LinkProvider } from "waozi/habits/links";
 import { dayName } from "./changes";
@@ -8,12 +10,13 @@ import { t } from "./locale";
 import type { DiaryScope } from "./scope";
 import { startDiary } from "./standalone";
 import type { DiaryRuntime } from "./standalone";
-import { diaryDayOpen } from "./view";
+import { diaryDayDate, diaryDayOpen, diaryDaySaved, saveDiaryDay } from "./view";
 
 const pageSize = 20;
 
 export interface DiarySession {
   diary: DiaryRuntime;
+  swipe: { begin: (event: PointerEvent) => void; end: (event: PointerEvent) => boolean; cancel: () => void };
   links: LinkProvider;
   dateInput: Signal<string>;
   invalidDate: Signal<boolean>;
@@ -32,6 +35,48 @@ export function createJournalSession(
   const dateInput = signal("");
   const invalidDate = signal(false);
   const dayPage = signal(0);
+  let requestedDay = 0;
+
+  function finishNavigation(): boolean {
+    if (requestedDay === 0 || !diaryDaySaved()) {
+      return false;
+    }
+    if (diary.open(requestedDay) !== "ok") {
+      requestedDay = 0;
+      return true;
+    }
+    requestedDay = 0;
+    return true;
+  }
+
+  function openDay(date: number) {
+    if (date < 10101 || date > today()) {
+      return;
+    }
+    requestedDay = date;
+    saveDiaryDay();
+    finishNavigation();
+  }
+
+  let touch: { x: number; y: number; day: number; scope: number } | undefined;
+  const swipe = {
+    begin(event: PointerEvent) {
+      touch = diary.status.value !== "ok" ? undefined : {
+        x: event.clientX, y: event.clientY, day: diaryDayDate() || today(), scope: diary.scopeRevision.value
+      };
+    },
+    cancel() { touch = undefined; },
+    end(event: PointerEvent): boolean {
+      const start = touch;
+      touch = undefined;
+      if (!start || start.scope !== diary.scopeRevision.value || start.day !== (diaryDayDate() || today())) return false;
+      const dx = event.clientX - start.x, dy = event.clientY - start.y;
+      if (Math.abs(dx) < 36 || Math.abs(dx) < 1.5 * Math.abs(dy)) return false;
+      openDay(calendarDate(dayOrdinal(start.day) + (dx < 0 ? 1 : -1)));
+      return true;
+    }
+  };
+
   let shownScope = diary.scopeRevision.value;
   let startupPending = true;
 
@@ -42,10 +87,12 @@ export function createJournalSession(
       dayPage.value = 0;
       dateInput.value = "";
       invalidDate.value = false;
+      requestedDay = 0;
       startupPending = true;
     }
+    const navigated = finishNavigation();
     if (!startupPending || diary.status.value !== "ok") {
-      return changed;
+      return changed || navigated;
     }
     if (diaryDayOpen()) {
       startupPending = false;
@@ -66,6 +113,7 @@ export function createJournalSession(
 
   return {
     diary,
+    swipe,
     links: diary.links,
     dateInput,
     invalidDate,
@@ -93,13 +141,19 @@ export function JournalView(props: { session: DiarySession; locale: () => number
     visible.push(dates[i]);
   }
   return (
-    <section className="diary-journal">
+    <section className="diary-journal" onPointerDown={props.session.swipe.begin}
+      onPointerUp={props.session.swipe.end} onPointerCancel={props.session.swipe.cancel}>
       <p role="status" when={state === "guest"}>
         {t(locale, "diary_sign_in")}
       </p>
-      <p role="status" when={state === "pending"}>
-        {t(locale, "diary_loading")}
-      </p>
+      <div when={state === "pending" || diary.initialProgress.value !== undefined}>
+        <p role="status">{t(locale, "diary_loading")} {(diary.initialProgress.value ?? -1) >= 0 ? `${diary.initialProgress.value}%` : ""}</p>
+        {(diary.initialProgress.value ?? -1) < 0 ? (
+          <LinearProgress id="diary-start" label={() => t(locale, "diary_loading")} />
+        ) : (
+          <LinearProgress id="diary-download" label={() => t(locale, "diary_loading")} value={() => diary.initialProgress.value ?? 0} max={100} />
+        )}
+      </div>
       <div className="diary-toolbar" when={state === "failed"}>
         <p role="alert">{t(locale, "diary_load_error")}</p>
         <button className="mui-text" onClick={diary.retry}>
