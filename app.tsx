@@ -33,7 +33,12 @@ let frameUi: ((time: number) => boolean) | undefined;
 
 function startUi() {
   const appearance = profileTheme();
-  const frameAccounts = startStandaloneAccounts();
+  const frameAccounts = startStandaloneAccounts(
+    undefined,
+    undefined,
+    undefined,
+    "diary"
+  );
   const storedLocale = readData<number>("entity", "language", 0);
   const deviceLocale = languageCodes[storedLocale] === undefined ? 0 : storedLocale;
   language.value = deviceLocale;
