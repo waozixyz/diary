@@ -47,4 +47,4 @@ xyz.waozi.habits.links = 1
 "waozi/entity" = "../entity"
 "waozi/habits" = "../habits"
 "waozi/lumi" = "../lumi"
-"ziran/mesh" = "../../../modules/mesh"
+"ziran/mesh" = "../../ziran/modules/mesh"
