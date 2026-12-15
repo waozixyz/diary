@@ -285,3 +285,10 @@
     width: 20%;
   }
 }
+
+/* Browser gesture arbitration stops at the innermost scroll container. */
+.diary-editor-scroll,
+.diary-entry-editor .ziran-rich-editor,
+.diary-journal .ziran-rich-field {
+  touch-action: pan-y pinch-zoom;
+}
