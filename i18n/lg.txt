@@ -11,3 +11,29 @@ diary_preview|Okulaba
 diary_gallery|Ebifaananyi eby’okulaga
 diary_gallery_insert|Teekamu ekifaananyi
 diary_gallery_empty|Tewali bifaananyi bya lunaku luno.
+focus_calendar|Kalenda
+month_1|Omwezi gwokutaano %d
+month_2|Omwezi ogw’okubiri %d
+month_3|Omwezi gwokusatu %d
+month_4|Omwezi ogw’okuna %d
+month_5|Omwezi gw’okutaano %d
+month_6|Jjuuni %d
+month_7|Jjulaayi %d
+month_8|Omwezi ogw’omunaana %d
+month_9|Ssebutemba %d
+month_10|Okitobba %d
+month_11|Omwenda %d
+month_12|Ddesemba %d
+day_mon|Mmande
+day_tue|Lwakubiri
+day_wed|Lwakusatu
+day_thu|Lwakuna
+day_fri|Lwakutaano
+day_sat|Lwamukaaga
+day_sun|Enjuba
+diary_undo|Ddayo emabega
+diary_redo|Kola nate
+diary_check_spelling|Kebera empandiika
+diary_insert_time|Yongerako essaawa
+diary_attach_photo|Yongerako ekifaananyi
+diary_photo_unavailable|Ekifaananyi tekiriiwo

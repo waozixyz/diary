@@ -11,3 +11,29 @@ diary_preview|Forhåndsvisning
 diary_gallery|Fotogalleri
 diary_gallery_insert|Indsæt foto
 diary_gallery_empty|Ingen fotos for denne dag
+focus_calendar|Kalender
+month_1|januar %d
+month_2|februar %d
+month_3|marts %d
+month_4|april %d
+month_5|maj %d
+month_6|juni %d
+month_7|juli %d
+month_8|august %d
+month_9|september %d
+month_10|oktober %d
+month_11|november %d
+month_12|december %d
+day_mon|man
+day_tue|Tir
+day_wed|Ons
+day_thu|Tors
+day_fri|fre
+day_sat|Lør
+day_sun|søn
+diary_undo|Fortryd
+diary_redo|Gentag
+diary_check_spelling|Kontrollér stavning
+diary_insert_time|Indsæt tidspunkt
+diary_attach_photo|Vedhæft foto
+diary_photo_unavailable|Foto er ikke tilgængeligt

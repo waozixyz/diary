@@ -11,3 +11,29 @@ diary_preview|Eelvaade
 diary_gallery|Fotogalerii
 diary_gallery_insert|Lisa foto
 diary_gallery_empty|Selle päeva kohta pole fotosid
+focus_calendar|Kalender
+month_1|jaanuar %d
+month_2|veebruar %d
+month_3|märts %d
+month_4|aprill %d
+month_5|mai %d
+month_6|juuni %d
+month_7|juuli %d
+month_8|august %d
+month_9|September %d
+month_10|oktoober %d
+month_11|november %d
+month_12|detsember %d
+day_mon|Esmasp
+day_tue|Teis
+day_wed|K
+day_thu|Neljap
+day_fri|P
+day_sat|laup
+day_sun|Pühap
+diary_undo|Võta tagasi
+diary_redo|Tee uuesti
+diary_check_spelling|Kontrolli õigekirja
+diary_insert_time|Lisa kellaaeg
+diary_attach_photo|Lisa foto
+diary_photo_unavailable|Foto pole saadaval

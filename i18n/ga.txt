@@ -11,3 +11,29 @@ diary_preview|Réamhamharc
 diary_gallery|Gailearaí grianghraf
 diary_gallery_insert|Cuir grianghraf isteach
 diary_gallery_empty|Níl aon ghrianghraf ann don lá seo
+focus_calendar|Féilire
+month_1|Eanáir %d
+month_2|Feabhra %d
+month_3|Márta %d
+month_4|Aibreán %d
+month_5|Bealtaine %d
+month_6|Meitheamh %d
+month_7|Iúil %d
+month_8|Lúnasa %d
+month_9|Meán Fómhair %d
+month_10|Deireadh Fómhair %d
+month_11|Samhain %d
+month_12|Nollaig %d
+day_mon|Mon
+day_tue|Máirt
+day_wed|C
+day_thu|Thu
+day_fri|Fri
+day_sat|Sath
+day_sun|Grian
+diary_undo|Cealaigh
+diary_redo|Athdhéan
+diary_check_spelling|Seiceáil litriú
+diary_insert_time|Cuir am isteach
+diary_attach_photo|Ceangail grianghraf
+diary_photo_unavailable|Níl an grianghraf ar fáil

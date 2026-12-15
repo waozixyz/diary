@@ -11,3 +11,29 @@ diary_preview|Նախադիտում
 diary_gallery|Լուսանկարների պատկերասրահ
 diary_gallery_insert|Տեղադրել լուսանկար
 diary_gallery_empty|Այս օրվա համար լուսանկարներ չկան
+focus_calendar|Օրացույց
+month_1|հունվար %d
+month_2|փետրվար %d
+month_3|Մարտ %d
+month_4|ապրիլ %d
+month_5|մայիս %d
+month_6|հունիս %d
+month_7|հուլիս %d
+month_8|օգոստոս %d
+month_9|սեպտեմբեր %d
+month_10|հոկտեմբեր %d
+month_11|նոյեմբեր %d
+month_12|դեկտեմբեր %d
+day_mon|Երկ
+day_tue|Երք
+day_wed|Չրք
+day_thu|Հինգ
+day_fri|Ուրբ
+day_sat|Շաբ
+day_sun|Կիր
+diary_undo|Հետարկել
+diary_redo|Կրկնել
+diary_check_spelling|Ստուգել ուղղագրությունը
+diary_insert_time|Տեղադրել ժամը
+diary_attach_photo|Կցել լուսանկար
+diary_photo_unavailable|Լուսանկարը հասանելի չէ

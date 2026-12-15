@@ -11,3 +11,29 @@ diary_preview|Алдан бақъув
 diary_gallery|Фотогалерея
 diary_gallery_insert|Фотоны къоймакъ
 diary_gallery_empty|Бу куньге фоторесимлер ёкъ.
+focus_calendar|Такъвим акъкъында .
+month_1|Январь %d
+month_2|Февраль %d
+month_3|Март айында %d
+month_4|Апрельнинъ %d
+month_5|Майыс %d
+month_6|Июнь %d
+month_7|Июльнинъ %d
+month_8|Август %d
+month_9|Сентябрь %d
+month_10|Октябрьнинъ %d
+month_11|Ноябрь айында %d
+month_12|Декабрь %d
+day_mon|Пн.
+day_tue|Ср.
+day_wed|Чр.
+day_thu|Чт.
+day_fri|Джума
+day_sat|Шм.
+day_sun|Кунеш .
+diary_undo|Keri al
+diary_redo|Tekrarla
+diary_check_spelling|İmlânı teşker
+diary_insert_time|Vaqıt qoş
+diary_attach_photo|Foto qoş
+diary_photo_unavailable|Foto yoq

@@ -11,3 +11,29 @@ diary_preview|Komona yambo
 diary_gallery|Galerie ya bafɔtɔ́
 diary_gallery_insert|Tyá fɔtɔ́ moko
 diary_gallery_empty|Bafɔtɔ́ pona mokolo oyo eza te.
+focus_calendar|Manáka ya mokolo
+month_1|Yanuali %d
+month_2|Febwali %d
+month_3|Mársi %d
+month_4|sanza ya minei %d
+month_5|Mai %d
+month_6|Yuni %d
+month_7|sanza ya nsambo %d
+month_8|sanza ya mwambe %d
+month_9|Sɛtɛ́mbɛ %d
+month_10|Ɔkɔtɔbɛ %d
+month_11|sanza ya zomi na moko %d
+month_12|Desɛmbɛ %d
+day_mon|Mokolo ya mibale
+day_tue|Mokolo ya mibale
+day_wed|Mokolo ya misato
+day_thu|Mokolo ya minei
+day_fri|Mokolo ya mitano
+day_sat|Mokolo ya Samedi
+day_sun|Moi ya moi
+diary_undo|Zongisa nsima
+diary_redo|Sala lisusu
+diary_check_spelling|Tala bokomi
+diary_insert_time|Bakisa ngonga
+diary_attach_photo|Bakisa fɔtɔ
+diary_photo_unavailable|Fɔtɔ ezali te

@@ -5,6 +5,7 @@ import { memberText, objectMembers } from "ziran/json/members";
 import { concat } from "ziran/text/concat";
 import { encodeUtf8 } from "ziran/text/utf8";
 import { calendarDate, dayOrdinal } from "ziran/time/calendar";
+import { diaryDayEntry, diaryPhotoReferences } from "./records";
 
 export const diaryCollection = "private.inbe.v1.cells";
 export const diaryFilePrefix = "cell.diary.file.";
@@ -44,6 +45,20 @@ export interface DiaryFile {
   value: string;
 }
 
+// Older readers use this list; the current editor keeps photos in Markdown.
+// Regenerate the mirror on a real edit so removed embeds stay removed.
+function photoMirror(text: string): { file: string; name: string }[] {
+  const references = diaryPhotoReferences(text, []);
+  const photos: { file: string; name: string }[] = [];
+  for (let index = 0; index < references.length; index++) {
+    const photo = references[index];
+    if (photo.destination.slice(0, 6) === "diary:") {
+      photos.push({ file: photo.destination.slice(6), name: photo.name });
+    }
+  }
+  return photos;
+}
+
 // Use the original day format and upload ordering. A replacement manifest is
 // published after every content-addressed chunk it names is present.
 export function writeDiaryDay(
@@ -55,8 +70,13 @@ export function writeDiaryDay(
   if (date === "") {
     return undefined;
   }
-  let document = JSON.stringify({ version: 1, date, text, photos: [] });
+  const photos = photoMirror(text);
+  let document = JSON.stringify({ version: 1, date, text, photos });
   if (previous !== "") {
+    const entry = diaryDayEntry(previous, day);
+    if (entry === undefined) {
+      return undefined;
+    }
     const members = objectMembers(previous);
     if (members === undefined) {
       return undefined;
@@ -67,23 +87,36 @@ export function writeDiaryDay(
     if (version !== 1 || savedDate !== date || typeof savedText !== "string") {
       return undefined;
     }
-    if (savedText === text) {
+    let samePhotos = entry.photos.length === photos.length;
+    for (let index = 0; samePhotos && index < photos.length; index++) {
+      samePhotos =
+        entry.photos[index].destination === "diary:" + photos[index].file &&
+        entry.photos[index].name === photos[index].name;
+    }
+    if (savedText === text && samePhotos) {
       return [];
     }
     const parts = ["{"];
     let replaced: boolean = false;
+    let mirrored = false;
     for (let i = 0; i < members.length; i++) {
       const member = members[i];
       const replace: boolean = !replaced && member.name === "text";
+      const mirror: boolean = !mirrored && member.name === "photos";
       if (i > 0) {
         parts.push(",");
       }
       parts.push(
         JSON.stringify(member.name) +
           ":" +
-          (replace ? JSON.stringify(text) : member.text)
+          (replace
+            ? JSON.stringify(text)
+            : mirror
+              ? JSON.stringify(photos)
+              : member.text)
       );
       replaced = replaced || replace;
+      mirrored = mirrored || mirror;
     }
     parts.push("}");
     document = concat(parts);

@@ -11,3 +11,29 @@ diary_preview|پیش نمایش
 diary_gallery|گالری عکس
 diary_gallery_insert|درج عکس
 diary_gallery_empty|عکسی برای این روز وجود ندارد
+focus_calendar|تقویم
+month_1|ژانویه %d
+month_2|فوریه %d
+month_3|مارس %d
+month_4|آوریل %d
+month_5|می %d
+month_6|ژوئن %d
+month_7|ژوئیه %d
+month_8|اوت %d
+month_9|سپتامبر %d
+month_10|اکتبر %d
+month_11|نوامبر %d
+month_12|دسامبر %d
+day_mon|دوشنبه
+day_tue|سه شنبه
+day_wed|چهارشنبه
+day_thu|پنجشنبه
+day_fri|جمعه
+day_sat|شنبه
+day_sun|یکشنبه
+diary_undo|واگرد
+diary_redo|انجام دوباره
+diary_check_spelling|بررسی املا
+diary_insert_time|درج زمان
+diary_attach_photo|پیوست عکس
+diary_photo_unavailable|عکس در دسترس نیست

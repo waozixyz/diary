@@ -11,3 +11,29 @@ diary_preview|Fo
 diary_gallery|Mfonirii
 diary_gallery_insert|Kɛ mfoniri afata he
 diary_gallery_empty|Mfoniri ko bɛ kɛha gbi nɛɛ.
+focus_calendar|Kalanda lɛ nɔ
+month_1|Aharabata %d
+month_2|Oflɔŋ %d
+month_3|Otsokirikiri %d
+month_4|Abɛibe %d
+month_5|Manyawale %d
+month_6|Otukwajaŋ %d
+month_7|Maawɛɛ %d
+month_8|Manyawale %d
+month_9|Alemle %d
+month_10|Alemle %d
+month_11|Alemle %d
+month_12|Alemle %d
+day_mon|Hɔɔ
+day_tue|Hɔɔ
+day_wed|Shɔ
+day_thu|Hɔɔ
+day_fri|Jufɔ
+day_sat|Hɔgbaa
+day_sun|Hulu
+diary_undo|Koo sɛɛ
+diary_redo|Feemɔ ekoŋŋ
+diary_check_spelling|Kwɛmɔ ŋmalɛ
+diary_insert_time|Tsɔɔ be
+diary_attach_photo|Kɛ mfoniri afata he
+diary_photo_unavailable|Mfoniri bɛ

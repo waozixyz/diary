@@ -20,14 +20,27 @@ first download. Edits persist in the account’s outbox across restarts. Diary
 retries sync in the background while open and downloads the node’s records
 before uploading local edits. Changing the account or preferred node closes
 the editor and loads that scope’s journal.
-The journal opens the current local date directly in the page at startup in
-standalone Diary and Breeze. Saving keeps the entry open. Use Today, enter an
-ISO date, or pick an existing entry from the day list. Startup preserves an
-already open entry or draft, including entries opened through a link.
-Preview renders Markdown and inline photo controls. Gallery lists the day's account photos
-and attachments. Inserting a photo puts its Markdown at the caret and saves
-through the account outbox. The editor releases photos on close or account
-change.
+The journal opens the current local date in a full-height editor at startup in
+standalone Diary and Breeze. Previous/next day buttons, Today and the monthly
+calendar navigate entries. On wide screens the calendar opens beside the editor.
+The calendar starts on Monday and marks written
+days; future dates are disabled. Startup preserves an already open entry or
+draft, including entries opened through a link.
+
+Tap a line to edit its original Markdown, including the markers for headings,
+lists and styled text. The rest of the entry stays formatted. Moving to another
+line or leaving the editor restores the formatting. The clock inserts a bold
+timestamp at the caret. Undo and redo are beside the date controls.
+
+Text saves after 750 ms of idle time and before day navigation. Typing
+continues during pending writes. Navigation waits for those edits to save.
+A failed save keeps the current entry and offers Retry.
+
+Photos appear inline. The gallery is available on days with photos or
+attachments. Choosing a photo inserts its Markdown at the retained caret and
+saves through the account outbox. Photos outside the viewport release their
+display handles. The editor shows older attachment lists as embeds in memory
+and leaves the stored document unchanged when opening them.
 
 ## Embedded Diary
 
@@ -133,7 +146,8 @@ unchanged; released versions keep reading the same records.
 - A day document is `{"version":1,"date":"YYYY-MM-DD","text":"...",
   "photos":[{"file":"...","name":"..."}]}`. The text is the entry, in
   Markdown, and the only source of truth; `photos` lists the Diary files
-  older versions show below the entry.
+  older versions show below the entry. A real edit refreshes this compatibility
+  list from the remaining Diary-file embeds, so deleting a photo stays deleted.
 
 ## API (`records.ts`)
 
@@ -184,7 +198,7 @@ export function diaryEntryText(document: string, day: number): string | undefine
 - `attachments.ts` - download and replica plans for original photo records.
 - `photo.ts` - scoped download, verification and display lifecycle.
 - `preview.ts` - the paginated Markdown and photo presentation.
-- `view.tsx` and `editor.tsx` - the day editor, preview and gallery.
+- `view.tsx` and `editor.tsx` - the day editor, autosave and gallery.
 - `account.ts` - Diary's account-scoped replica and durable outbox.
 - `links.ts` - the Diary provider used by the editor and the link service.
 - `standalone.ts` and `journal.tsx` - shared account selection, signed sync,

@@ -11,3 +11,29 @@ diary_preview|Алдан қарау
 diary_gallery|Фотогалерея
 diary_gallery_insert|Фото индереү
 diary_gallery_empty|Был көнгә фотолар юҡ.
+focus_calendar|Календарь
+month_1|Ғинуар %d
+month_2|февраль %d
+month_3|Март %d
+month_4|Апрель %d
+month_5|Май %d
+month_6|Июнь %d
+month_7|Июль %d
+month_8|Август %d
+month_9|Сентябрь %d
+month_10|Октябрь %d
+month_11|Ноябрь %d
+month_12|Декабрь %d
+day_mon|дүшәмбе
+day_tue|вт
+day_wed|Ср
+day_thu|Чт
+day_fri|йома
+day_sat|шәмбе
+day_sun|Ҡояш
+diary_undo|Кире алырға
+diary_redo|Ҡабатларға
+diary_check_spelling|Дөрөҫ яҙылышты тикшерергә
+diary_insert_time|Ваҡыт өҫтәргә
+diary_attach_photo|Фото өҫтәргә
+diary_photo_unavailable|Фото юҡ

@@ -11,3 +11,29 @@ diary_preview|Малтан курни
 diary_gallery|Сӑнӳкерчӗксен галерейи
 diary_gallery_insert|Сӑнӳкерчӗк ларт
 diary_gallery_empty|Ҫак кун валли сӑнӳкерчӗксем ҫук.
+focus_calendar|Календарь
+month_1|Январь %d
+month_2|Февраль %d
+month_3|Март %d
+month_4|Апрель %d
+month_5|Май %d
+month_6|Июнь %d
+month_7|Юпа уйӑхӗ %d
+month_8|Август %d
+month_9|Сентябрь %d
+month_10|Октябрь %d
+month_11|Ноябрь %d
+month_12|Декабрь %d
+day_mon|пон
+day_tue|Вт
+day_wed|юн
+day_thu|Кӗҫнерникун
+day_fri|эрнекун
+day_sat|Сб
+day_sun|Хӗвел
+diary_undo|Каялла тавӑр
+diary_redo|Тепӗр хут ту
+diary_check_spelling|Тӗрӗс ҫырнине тӗрӗсле
+diary_insert_time|Вӑхӑт хуш
+diary_attach_photo|Сӑн ӳкерчӗк хуш
+diary_photo_unavailable|Сӑн ӳкерчӗк ҫук

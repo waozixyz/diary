@@ -1,26 +1,37 @@
-import { signal } from "ziran";
+import { DiaryIcon } from "./icon";
+import { signal, viewport } from "ziran";
 import { LinearProgress } from "ziran/mui/linear-progress";
-import { calendarDate, dayOrdinal } from "ziran/time/calendar";
 import type { PointerEvent, Signal } from "ziran";
-import { dateText, today } from "ziran/time/time";
+import { today } from "ziran/time/time";
 import type { LinkProvider } from "waozi/habits/links";
 import { dayName } from "./changes";
-import { DiaryEditor } from "./editor";
+import { adjacentDay, dateTitle, DiaryCalendar, firstOfMonth } from "./calendar";
+import { DiaryEditor, DiaryTools } from "./editor";
 import { t } from "./locale";
 import type { DiaryScope } from "./scope";
 import { startDiary } from "./standalone";
 import type { DiaryRuntime } from "./standalone";
 import { diaryDayDate, diaryDayOpen, diaryDaySaved, saveDiaryDay } from "./view";
 
-const pageSize = 20;
+function wideJournal(): boolean {
+  return viewport().width >= 900;
+}
 
 export interface DiarySession {
   diary: DiaryRuntime;
-  swipe: { begin: (event: PointerEvent) => void; end: (event: PointerEvent) => boolean; cancel: () => void };
+  swipe: {
+    begin: (event: PointerEvent) => boolean;
+    end: (event: PointerEvent) => boolean;
+    cancel: () => void;
+  };
   links: LinkProvider;
   dateInput: Signal<string>;
   invalidDate: Signal<boolean>;
   dayPage: Signal<number>;
+  calendarOpen: Signal<boolean>;
+  calendarMonth: Signal<number>;
+  openDay: (date: number) => void;
+  toggleCalendar: () => void;
   openDate: () => void;
   frame: () => boolean;
   service: (request: string) => string;
@@ -35,6 +46,10 @@ export function createJournalSession(
   const dateInput = signal("");
   const invalidDate = signal(false);
   const dayPage = signal(0);
+  const calendarOpen = signal(false);
+  const calendarMonth = signal(firstOfMonth(today()));
+  let shownScope = diary.scopeRevision.value;
+  let startupPending = true;
   let requestedDay = 0;
 
   function finishNavigation(): boolean {
@@ -45,6 +60,8 @@ export function createJournalSession(
       requestedDay = 0;
       return true;
     }
+    calendarMonth.value = firstOfMonth(requestedDay);
+    if (!wideJournal()) calendarOpen.value = false;
     requestedDay = 0;
     return true;
   }
@@ -61,24 +78,47 @@ export function createJournalSession(
   let touch: { x: number; y: number; day: number; scope: number } | undefined;
   const swipe = {
     begin(event: PointerEvent) {
-      touch = diary.status.value !== "ok" ? undefined : {
-        x: event.clientX, y: event.clientY, day: diaryDayDate() || today(), scope: diary.scopeRevision.value
-      };
+      touch =
+        event.pointerType !== "touch" ||
+        calendarOpen.value ||
+        diary.status.value !== "ok"
+          ? undefined
+          : {
+              x: event.clientX,
+              y: event.clientY,
+              day: diaryDayDate() || today(),
+              scope: diary.scopeRevision.value
+            };
+      // Observe the gesture without capturing clicks or preventing editor focus.
+      return false;
     },
-    cancel() { touch = undefined; },
+    cancel() {
+      touch = undefined;
+    },
     end(event: PointerEvent): boolean {
       const start = touch;
       touch = undefined;
-      if (!start || start.scope !== diary.scopeRevision.value || start.day !== (diaryDayDate() || today())) return false;
-      const dx = event.clientX - start.x, dy = event.clientY - start.y;
+      if (
+        !start ||
+        calendarOpen.value ||
+        start.scope !== diary.scopeRevision.value ||
+        start.day !== (diaryDayDate() || today())
+      )
+        return false;
+      const dx = event.clientX - start.x,
+        dy = event.clientY - start.y;
       if (Math.abs(dx) < 36 || Math.abs(dx) < 1.5 * Math.abs(dy)) return false;
-      openDay(calendarDate(dayOrdinal(start.day) + (dx < 0 ? 1 : -1)));
+      openDay(adjacentDay(start.day, dx < 0 ? 1 : -1));
       return true;
     }
   };
 
-  let shownScope = diary.scopeRevision.value;
-  let startupPending = true;
+  function toggleCalendar() {
+    calendarOpen.value = !calendarOpen.value;
+    if (calendarOpen.value) {
+      calendarMonth.value = firstOfMonth(diaryDayDate() || today());
+    }
+  }
 
   function frame(): boolean {
     const changed = diary.frame();
@@ -87,8 +127,9 @@ export function createJournalSession(
       dayPage.value = 0;
       dateInput.value = "";
       invalidDate.value = false;
-      requestedDay = 0;
       startupPending = true;
+      requestedDay = 0;
+      calendarOpen.value = false;
     }
     const navigated = finishNavigation();
     if (!startupPending || diary.status.value !== "ok") {
@@ -107,7 +148,7 @@ export function createJournalSession(
     const day = Number(value.slice(0, 4) + value.slice(5, 7) + value.slice(8));
     invalidDate.value = value === "" || dayName(day) !== value;
     if (!invalidDate.value) {
-      diary.open(day);
+      openDay(day);
     }
   }
 
@@ -118,6 +159,10 @@ export function createJournalSession(
     dateInput,
     invalidDate,
     dayPage,
+    calendarOpen,
+    calendarMonth,
+    openDay,
+    toggleCalendar,
     openDate,
     frame,
     service: diary.service,
@@ -126,32 +171,37 @@ export function createJournalSession(
 }
 
 export function JournalView(props: { session: DiarySession; locale: () => number }) {
-  const { diary, dateInput, invalidDate, dayPage, openDate } = props.session;
+  const { diary, calendarOpen, calendarMonth, openDay, toggleCalendar } = props.session;
   const locale = props.locale();
   const state = diary.status.value;
-  const dates = diary.dates.value;
-  const last = Math.max(0, Math.ceil(dates.length / pageSize) - 1);
-  const page = Math.min(last, dayPage.value);
-  const visible: number[] = [];
-  for (
-    let i = page * pageSize;
-    i < Math.min(dates.length, (page + 1) * pageSize);
-    i++
-  ) {
-    visible.push(dates[i]);
-  }
+  const selected = diaryDayDate() || today();
+  const split = calendarOpen.value && wideJournal();
   return (
-    <section className="diary-journal" onPointerDown={props.session.swipe.begin}
-      onPointerUp={props.session.swipe.end} onPointerCancel={props.session.swipe.cancel}>
+    <section
+      className="diary-journal"
+      onPointerDown={props.session.swipe.begin}
+      onPointerUp={props.session.swipe.end}
+      onPointerCancel={props.session.swipe.cancel}
+    >
       <p role="status" when={state === "guest"}>
         {t(locale, "diary_sign_in")}
       </p>
       <div when={state === "pending" || diary.initialProgress.value !== undefined}>
-        <p role="status">{t(locale, "diary_loading")} {(diary.initialProgress.value ?? -1) >= 0 ? `${diary.initialProgress.value}%` : ""}</p>
+        <p role="status">
+          {t(locale, "diary_loading")}{" "}
+          {(diary.initialProgress.value ?? -1) >= 0
+            ? `${diary.initialProgress.value}%`
+            : ""}
+        </p>
         {(diary.initialProgress.value ?? -1) < 0 ? (
           <LinearProgress id="diary-start" label={() => t(locale, "diary_loading")} />
         ) : (
-          <LinearProgress id="diary-download" label={() => t(locale, "diary_loading")} value={() => diary.initialProgress.value ?? 0} max={100} />
+          <LinearProgress
+            id="diary-download"
+            label={() => t(locale, "diary_loading")}
+            value={() => diary.initialProgress.value ?? 0}
+            max={100}
+          />
         )}
       </div>
       <div className="diary-toolbar" when={state === "failed"}>
@@ -160,90 +210,73 @@ export function JournalView(props: { session: DiarySession; locale: () => number
           {t(locale, "diary_retry")}
         </button>
       </div>
-      <div when={state === "ok"}>
-        <div className="diary-toolbar">
+      <div className="diary-workspace" when={state === "ok"}>
+        <header className="diary-date-heading">
           <button
-            id="diary-open-today"
-            className="mui-filled"
-            onClick={() => {
-              invalidDate.value = false;
-              diary.open(today());
-            }}
+            id="diary-previous-day"
+            className="mui-text diary-icon-button"
+            aria-label={t(locale, "back_button")}
+            disabled={selected <= 10101}
+            onClick={() => openDay(adjacentDay(selected, -1))}
           >
-            {t(locale, "today_label")}
+            <DiaryIcon name="previous" />
           </button>
-          <input
-            id="diary-date"
-            className="diary-date"
-            type="text"
-            dir="ltr"
-            aria-label={t(locale, "diary_open_date")}
-            placeholder="YYYY-MM-DD"
-            maxLength={10}
-            value={dateInput.value}
-            onInput={(value) => {
-              dateInput.value = value;
-              invalidDate.value = false;
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                openDate();
-                return true;
-              }
-            }}
-          />
-          <button id="diary-open-date" className="mui-text" onClick={openDate}>
-            {t(locale, "diary_open_date")}
+          <h1>{dateTitle(selected, locale)}</h1>
+          <button
+            id="diary-next-day"
+            className="mui-text diary-icon-button"
+            aria-label={t(locale, "next_button")}
+            disabled={selected >= today()}
+            onClick={() => openDay(adjacentDay(selected, 1))}
+          >
+            <DiaryIcon name="next" />
           </button>
+        </header>
+        <div className="diary-navigation">
+          <div className="diary-date-tools">
+            <button
+              id="diary-open-today"
+              className="mui-button"
+              onClick={() => openDay(today())}
+            >
+              {t(locale, "today_label")}
+            </button>
+            <button
+              id="diary-calendar-toggle"
+              className="mui-text diary-icon-button"
+              aria-label={t(locale, "focus_calendar")}
+              aria-expanded={calendarOpen.value}
+              aria-pressed={calendarOpen.value}
+              onClick={toggleCalendar}
+            >
+              <DiaryIcon name="calendar" />
+            </button>
+          </div>
+          {calendarOpen.value && !split ? undefined : (
+            <DiaryTools locale={props.locale} />
+          )}
         </div>
-        <p
-          role="alert"
-          when={
-            invalidDate.value ||
-            (diary.error.value !== "" && diary.error.value !== "ok")
-          }
-        >
-          {t(locale, invalidDate.value ? "diary_invalid_date" : "diary_load_error")}
+        <p role="alert" when={diary.error.value !== "" && diary.error.value !== "ok"}>
+          {t(locale, "diary_load_error")}
         </p>
-        <DiaryEditor locale={props.locale} />
-        <p id="diary-empty" role="status" when={dates.length === 0 && !diaryDayOpen()}>
-          {t(locale, "diary_empty")}
-        </p>
-        <ul className="diary-days" when={dates.length > 0}>
-          {visible.map((date) => (
-            <li key={String(date)}>
-              <button
-                id={"diary-day-" + date}
-                className="mui-text"
-                onClick={() => {
-                  invalidDate.value = false;
-                  diary.open(date);
-                }}
-              >
-                {dateText(date)}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="diary-toolbar" when={last > 0}>
-          <button
-            className="mui-text"
-            disabled={page === 0}
-            onClick={() => {
-              dayPage.value = page - 1;
-            }}
-          >
-            {t(locale, "back_button")}
-          </button>
-          <button
-            className="mui-text"
-            disabled={page === last}
-            onClick={() => {
-              dayPage.value = page + 1;
-            }}
-          >
-            {t(locale, "next_button")}
-          </button>
+        <div className={split ? "diary-panes diary-split" : "diary-panes"}>
+          {calendarOpen.value ? (
+            <DiaryCalendar
+              month={calendarMonth.value}
+              selected={selected}
+              dates={diary.dates.value}
+              locale={locale}
+              onMonth={(month) => {
+                calendarMonth.value = month;
+              }}
+              onDay={openDay}
+              back={t(locale, "back_button")}
+              next={t(locale, "next_button")}
+            />
+          ) : undefined}
+          {!calendarOpen.value || split ? (
+            <DiaryEditor locale={props.locale} />
+          ) : undefined}
         </div>
       </div>
     </section>

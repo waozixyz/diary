@@ -11,3 +11,29 @@ diary_preview|Ka ɲɛ ye
 diary_gallery|Fotow lajɛyɔrɔ
 diary_gallery_insert|Aw bɛ foto dɔ don a kɔnɔ
 diary_gallery_empty|Foto si tɛ yen nin don in na.
+focus_calendar|Kalandriya
+month_1|Zanwuyekalo %d
+month_2|Feburuyekalo %d
+month_3|Marisikalo %d
+month_4|Awirilikalo %d
+month_5|Mɛkalo %d
+month_6|Zuwɛnkalo %d
+month_7|Zuluyekalo %d
+month_8|Awirilikalo %d
+month_9|Sɛtanburukalo %d
+month_10|Ɔkutɔburukalo %d
+month_11|Nowanburukalo %d
+month_12|Desanburukalo %d
+day_mon|Lundi
+day_tue|Tarata 10nan na
+day_wed|Karidon
+day_thu|Lafiɲɛbɔ
+day_fri|Jumadon
+day_sat|Sibiridon tile 15
+day_sun|Tile
+diary_undo|Segin kɔfɛ
+diary_redo|A kɛ tugun
+diary_check_spelling|Sɛbɛnni lajɛ
+diary_insert_time|Waati fara a kan
+diary_attach_photo|Ja fara a kan
+diary_photo_unavailable|Ja tɛ sɔrɔ

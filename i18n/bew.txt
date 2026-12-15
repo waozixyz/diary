@@ -11,3 +11,29 @@ diary_preview|Liat dulu
 diary_gallery|Galeri foto
 diary_gallery_insert|Masukin foto
 diary_gallery_empty|Gak ada foto buat hari ini.
+focus_calendar|Kalender
+month_1|Januari %d
+month_2|Februari %d
+month_3|Maret %d
+month_4|April %d
+month_5|Mei %d
+month_6|Juni %d
+month_7|Juli %d
+month_8|Agustus %d
+month_9|September %d
+month_10|Oktober %d
+month_11|November %d
+month_12|Desember %d
+day_mon|Sen
+day_tue|Selasa
+day_wed|Rabu
+day_thu|Kamis
+day_fri|Jumat
+day_sat|Sabtu
+day_sun|Matahari
+diary_undo|Balikin
+diary_redo|Ulangin
+diary_check_spelling|Periksa ejaan
+diary_insert_time|Tambahin waktu
+diary_attach_photo|Tambahin foto
+diary_photo_unavailable|Fotonya kagak ada

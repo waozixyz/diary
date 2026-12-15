@@ -11,3 +11,29 @@ diary_preview|ເບິ່ງກ່ອນ
 diary_gallery|ຄັງຮູບພາບ
 diary_gallery_insert|ແຊກຮູບຖ່າຍ
 diary_gallery_empty|ບໍ່ມີຮູບຖ່າຍສຳລັບມື້ນີ້
+focus_calendar|ປະຕິທິນ
+month_1|ມັງກອນ %d
+month_2|ກຸມພາ %d
+month_3|ເດືອນມີນາ %d
+month_4|ເມສາ %d
+month_5|ພຶດສະພາ %d
+month_6|ເດືອນມິຖຸນາ %d
+month_7|ກໍລະກົດ %d
+month_8|ສິງຫາ %d
+month_9|ກັນຍາ %d
+month_10|ຕຸລາ %d
+month_11|ເດືອນພະຈິກ %d
+month_12|ເດືອນທັນວາ %d
+day_mon|ຈັນ
+day_tue|ອັງຄານ
+day_wed|ພ
+day_thu|ພະຫັດ
+day_fri|ສຸກ
+day_sat|ເສົາ
+day_sun|Sun
+diary_undo|ຍົກເລີກ
+diary_redo|ເຮັດຄືນ
+diary_check_spelling|ກວດການສະກົດຄຳ
+diary_insert_time|ໃສ່ເວລາ
+diary_attach_photo|ແນບຮູບ
+diary_photo_unavailable|ຮູບບໍ່ພ້ອມໃຊ້

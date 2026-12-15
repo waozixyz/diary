@@ -11,3 +11,29 @@ diary_preview|Anteprimma
 diary_gallery|Galleria de fòto
 diary_gallery_insert|Inserî unna fòto
 diary_gallery_empty|No gh'é de fòto pe sto giorno.
+focus_calendar|Lunäio
+month_1|Zenâ %d
+month_2|de frevâ %d
+month_3|Marzo %d
+month_4|d'arvî %d
+month_5|Mazzo %d
+month_6|Zugno %d
+month_7|Luggio %d
+month_8|Agosto %d
+month_9|Settembre %d
+month_10|Ottobre %d
+month_11|Novembre %d
+month_12|Dexembre %d
+day_mon|Lun
+day_tue|Mar
+day_wed|Merc
+day_thu|Giovedì
+day_fri|Ven
+day_sat|Sab.
+day_sun|Sô
+diary_undo|Anulla
+diary_redo|Repiggia
+diary_check_spelling|Controlla a grafia
+diary_insert_time|Azonzi l'oa
+diary_attach_photo|Azonzi na föto
+diary_photo_unavailable|Föto no disponibile

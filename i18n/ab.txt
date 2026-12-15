@@ -11,3 +11,29 @@ diary_preview|Актәи аҭара
 diary_gallery|Афотогалереиа
 diary_gallery_insert|Апатреҭ ҭаргылатәуп
 diary_gallery_empty|Ари амш азы афотосахьақәа ыҟаӡам.
+focus_calendar|Амзар
+month_1|Ҭырқәтәыла %d
+month_2|Февраль %d
+month_3|Март %d
+month_4|Апрель %d
+month_5|Маи %d
+month_6|Иуни %d
+month_7|Июль %d
+month_8|Август %d
+month_9|Сентиабр %d
+month_10|Ҵабрзән %d
+month_11|Ноиабр %d
+month_12|Декабрь %d
+day_mon|Аҩаша
+day_tue|Аҩаша
+day_wed|Аҩаша
+day_thu|Ахаша
+day_fri|Ахәаша
+day_sat|Саб
+day_sun|Амра
+diary_undo|Архынҳәра
+diary_redo|Еиҭах аҟаҵара
+diary_check_spelling|Аҩышьа
+diary_insert_time|Аамҭа ацыҵара
+diary_attach_photo|Афото ацыҵара
+diary_photo_unavailable|Афото аарԥшра ауам

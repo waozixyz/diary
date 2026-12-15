@@ -11,3 +11,29 @@ diary_preview|Luk bifo
 diary_gallery|Fɔto gallery
 diary_gallery_insert|Put wan foto insay
 diary_gallery_empty|No foto nɔ de fɔ dis de.
+focus_calendar|Kalɛnda fɔ di wok
+month_1|Janwari %d
+month_2|Fɛbwari %d
+month_3|Mach %d
+month_4|Epril %d
+month_5|May %d
+month_6|Jun %d
+month_7|Julay %d
+month_8|Ɔgɔst %d
+month_9|Sɛptɛmba %d
+month_10|Ɔktoba %d
+month_11|Novɛmba %d
+month_12|Disɛmba %d
+day_mon|Mɔn
+day_tue|Tɛstamɛnt
+day_wed|Wed
+day_thu|Tɔs
+day_fri|Fri
+day_sat|Sat
+day_sun|San
+diary_undo|Tek am bak
+diary_redo|Du am bak
+diary_check_spelling|Chɛk d spelin
+diary_insert_time|Put d tɛm
+diary_attach_photo|Put foto
+diary_photo_unavailable|Foto nɔ de

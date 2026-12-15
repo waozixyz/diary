@@ -11,3 +11,29 @@ diary_preview|Peukalön
 diary_gallery|Galeri foto
 diary_gallery_insert|Peutamong saboh foto
 diary_gallery_empty|Hana foto keu uroe nyoe.
+focus_calendar|Almanak .
+month_1|buleuen Januari %d .
+month_2|Buleuen Peuet %d .
+month_3|buleuen Maret %d .
+month_4|Buleuen Peuet %d .
+month_5|Buleuen Mei %d .
+month_6|buleuen Juni %d .
+month_7|buleuen Juli %d .
+month_8|Buleuen Agustus %d .
+month_9|buleuen Siplôh %d .
+month_10|buleuen Oktober %d .
+month_11|Buleuen Sa %d .
+month_12|Buleuen Desember %d .
+day_mon|Senin
+day_tue|Seulasa
+day_wed|Rabu
+day_thu|Hameh
+day_fri|Jeumeu'at
+day_sat|Sabtu
+day_sun|Mata Uroe
+diary_undo|Peubateu
+diary_redo|Peugot lom
+diary_check_spelling|Ejaan
+diary_insert_time|Tamah watee
+diary_attach_photo|Tamah foto
+diary_photo_unavailable|Foto hana teumèe

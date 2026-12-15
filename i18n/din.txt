@@ -11,3 +11,29 @@ diary_preview|Nhïm
 diary_gallery|Thuraa ke thura
 diary_gallery_insert|Tääu ë thura
 diary_gallery_empty|Acïn thuraa ke ye köölë.
+focus_calendar|Akölköl
+month_1|Pɛɛi tök %d
+month_2|Pɛɛi de Rou %d
+month_3|Pɛɛi Diäk %d
+month_4|Pɛɛi de ŋuan %d
+month_5|Pɛɛi Dhiëc %d
+month_6|Pɛɛi Dhetem %d
+month_7|Pɛɛi Dhorou %d
+month_8|Pɛɛi Bɛ̈t %d
+month_9|Pɛɛi Dhoŋuan %d
+month_10|Pɛɛi Dhiëc %d
+month_11|Pɛɛi Thiäärku Tök %d
+month_12|Pɛɛi Dhiëc %d
+day_mon|Tök
+day_tue|Aköl de Reu
+day_wed|Aköl de Diäk
+day_thu|Aköl
+day_fri|Aköl Dhiëc
+day_sat|Aköl
+day_sun|Akɔ̈l
+diary_undo|Dhuɔ̈k ciëën
+diary_redo|Looi bɛ̈n
+diary_check_spelling|Tïŋ gät
+diary_insert_time|Mɛ̈t thää
+diary_attach_photo|Mɛ̈t mac
+diary_photo_unavailable|Mac acïn

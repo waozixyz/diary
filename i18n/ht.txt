@@ -11,3 +11,29 @@ diary_preview|Apèsi
 diary_gallery|Galri foto
 diary_gallery_insert|Mete yon foto
 diary_gallery_empty|Pa gen foto pou jou sa a
+focus_calendar|Kalandriye
+month_1|janvye %d
+month_2|fevriye %d
+month_3|Mas %d
+month_4|avril %d
+month_5|Me %d
+month_6|jen %d
+month_7|Jiyè %d
+month_8|Out %d
+month_9|Septanm %d
+month_10|Oktòb %d
+month_11|Novanm %d
+month_12|Desanm %d
+day_mon|Mon
+day_tue|Mar
+day_wed|Mer
+day_thu|Jeu
+day_fri|Vendredi
+day_sat|Sam
+day_sun|Solèy
+diary_undo|Defèt
+diary_redo|Refè
+diary_check_spelling|Verifye òtograf
+diary_insert_time|Mete lè a
+diary_attach_photo|Ajoute foto
+diary_photo_unavailable|Foto pa disponib

@@ -11,3 +11,29 @@ diary_preview|پێشبینین
 diary_gallery|گەلەری وێنەکان
 diary_gallery_insert|وێنەیەک دابنێ
 diary_gallery_empty|هیچ وێنەیەک بۆ ئەم ڕۆژە نییە.
+focus_calendar|ساڵنامە
+month_1|مانگی یەک %d
+month_2|شوبات %d
+month_3|ئازار %d
+month_4|نیسان %d
+month_5|ئایار %d
+month_6|حوزەیران %d
+month_7|تەمموز %d
+month_8|ئاب %d
+month_9|ئەیلول %d
+month_10|تشرینی یەکەم %d
+month_11|تشرینی دووەم %d
+month_12|کانوونی دووەم %d
+day_mon|دووشەممە
+day_tue|سێشەممە
+day_wed|چوارشەممە
+day_thu|پێنجشەممە
+day_fri|هەینی
+day_sat|شەممە
+day_sun|خۆر
+diary_undo|پاشگەزبوونەوە
+diary_redo|دووبارەکردنەوە
+diary_check_spelling|پشکنینی ڕێنووس
+diary_insert_time|زیادکردنی کات
+diary_attach_photo|هاوپێچکردنی وێنە
+diary_photo_unavailable|وێنە بەردەست نییە

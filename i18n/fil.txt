@@ -11,3 +11,29 @@ diary_preview|I-preview
 diary_gallery|Galeriya ng mga larawan
 diary_gallery_insert|Magsingit ng larawan
 diary_gallery_empty|Walang mga larawan para sa araw na ito
+focus_calendar|Kalendaryo
+month_1|Enero %d
+month_2|Pebrero %d
+month_3|Marso %d
+month_4|Abril %d
+month_5|Mayo %d
+month_6|Hunyo %d
+month_7|Hulyo %d
+month_8|Agosto %d
+month_9|Setyembre %d
+month_10|Oktubre %d
+month_11|Nobyembre %d
+month_12|Disyembre %d
+day_mon|Lun
+day_tue|Mar
+day_wed|Miy
+day_thu|Huwebes
+day_fri|Biy
+day_sat|Sab
+day_sun|Araw
+diary_undo|I-undo
+diary_redo|Ulitin
+diary_check_spelling|Suriin ang baybay
+diary_insert_time|Ilagay ang oras
+diary_attach_photo|Maglakip ng larawan
+diary_photo_unavailable|Hindi magamit ang larawan

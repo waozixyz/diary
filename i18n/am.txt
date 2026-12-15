@@ -11,3 +11,29 @@ diary_preview|ቅድመ እይታ
 diary_gallery|የፎቶ ማዕከለ-ስዕላት
 diary_gallery_insert|ፎቶ አስገባ
 diary_gallery_empty|ለዚህ ቀን ምንም ፎቶዎች የሉም።
+focus_calendar|የቀን መቁጠሪያ
+month_1|ጥር %d
+month_2|የካቲት %d
+month_3|መጋቢት %d
+month_4|ኤፕሪል %d
+month_5|ሜይ %d
+month_6|ሰኔ %d
+month_7|ጁላይ %d
+month_8|ኦገስት %d
+month_9|ሴፕቴምበር %d
+month_10|ኦክቶበር %d
+month_11|ህዳር %d
+month_12|ዲሴምበር %d
+day_mon|ሰኞ
+day_tue|ማክሰኞ
+day_wed|ረቡዕ
+day_thu|እ.ኤ.አ
+day_fri|ዓርብ
+day_sat|ቅዳሜ
+day_sun|ፀሐይ
+diary_undo|ቀልብስ
+diary_redo|ድገም
+diary_check_spelling|ፊደል አራረም
+diary_insert_time|ሰዓት አስገባ
+diary_attach_photo|ፎቶ አያይዝ
+diary_photo_unavailable|ፎቶው አይገኝም

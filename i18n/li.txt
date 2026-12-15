@@ -11,3 +11,29 @@ diary_preview|Veurkiek
 diary_gallery|Fotogalerie
 diary_gallery_insert|Voeg un foto in
 diary_gallery_empty|D’r zien gein foto’s veur deze daag.
+focus_calendar|Agenda
+month_1|Jannewarie %d
+month_2|Februari %d
+month_3|Maart %d
+month_4|April %d
+month_5|Mei %d
+month_6|juni %d
+month_7|Juli %d
+month_8|augustus %d
+month_9|September %d
+month_10|Oktober %d
+month_11|November %d
+month_12|December %d
+day_mon|ma
+day_tue|dins
+day_wed|Wo
+day_thu|Do
+day_fri|vr
+day_sat|Za
+day_sun|Zon
+diary_undo|Ongedaon make
+diary_redo|Opnuuj doon
+diary_check_spelling|Spelling controlere
+diary_insert_time|Tied inveuge
+diary_attach_photo|Foto bieveuge
+diary_photo_unavailable|Foto neet besjikbaar

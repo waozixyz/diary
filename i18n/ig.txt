@@ -11,3 +11,29 @@ diary_preview|Lee anya
 diary_gallery|Ebe ngosi foto
 diary_gallery_insert|Tinye foto
 diary_gallery_empty|Enweghị foto maka ụbọchị a.
+focus_calendar|kalenda
+month_1|Jenụarị %d
+month_2|Febụwarị %d
+month_3|Maachị %d
+month_4|Eprel %d
+month_5|Mee %d
+month_6|Jun %d
+month_7|Julaị %d
+month_8|Ọgọst %d
+month_9|Septemba %d
+month_10|Ọktoba %d
+month_11|Nọvemba %d
+month_12|Disemba %d
+day_mon|Mọnde
+day_tue|Tuz
+day_wed|Wed
+day_thu|Taa
+day_fri|Fraịde
+day_sat|Sat
+day_sun|Anyanwụ
+diary_undo|Weghachite
+diary_redo|Mee ọzọ
+diary_check_spelling|Lelee mkpoputa
+diary_insert_time|Tinye oge
+diary_attach_photo|Tinye foto
+diary_photo_unavailable|Foto adịghị

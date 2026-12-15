@@ -11,3 +11,29 @@ diary_preview|Алдын ала көру
 diary_gallery|Фотогалерея
 diary_gallery_insert|Фотосурет енгізу
 diary_gallery_empty|Бұл күнге арналған фотосуреттер жоқ
+focus_calendar|Күнтізбе
+month_1|қаңтар %d
+month_2|ақпан %d
+month_3|наурыз %d
+month_4|сәуір %d
+month_5|мамыр %d
+month_6|маусым %d
+month_7|шілде %d
+month_8|тамыз %d
+month_9|қыркүйек %d
+month_10|қазан %d
+month_11|қараша %d
+month_12|желтоқсан %d
+day_mon|дүйсенб
+day_tue|Сейс
+day_wed|Сәр
+day_thu|Бсен
+day_fri|жұма
+day_sat|сенб
+day_sun|Күн
+diary_undo|Болдырмау
+diary_redo|Қайталау
+diary_check_spelling|Емлені тексеру
+diary_insert_time|Уақытты енгізу
+diary_attach_photo|Фото тіркеу
+diary_photo_unavailable|Фото қолжетімсіз

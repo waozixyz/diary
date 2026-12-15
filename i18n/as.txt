@@ -11,3 +11,29 @@ diary_preview|পূৰ্বদৰ্শন
 diary_gallery|ফটো গেলেৰী
 diary_gallery_insert|ফটো এখন সন্নিবিষ্ট কৰক
 diary_gallery_empty|আজিৰ দিনটোৰ বাবে কোনো ফটো নাই।
+focus_calendar|কেলেণ্ডাৰ
+month_1|জানুৱাৰী %d
+month_2|ফেব্ৰুৱাৰী %d
+month_3|মাৰ্চ %d
+month_4|এপ্ৰিল %d
+month_5|মে' %d
+month_6|জুন %d
+month_7|জুলাই %d
+month_8|আগষ্ট %d
+month_9|ছেপ্টেম্বৰ %d
+month_10|অক্টোবৰ %d
+month_11|নৱেম্বৰ %d
+month_12|ডিচেম্বৰ %d
+day_mon|সোম
+day_tue|মঙলবাৰ
+day_wed|বুধ
+day_thu|বৃহস্পতিবাৰ
+day_fri|শুক্ৰবাৰ
+day_sat|শনিবাৰ
+day_sun|সূৰ্য্য
+diary_undo|পূৰ্বৰ অৱস্থালৈ নিয়ক
+diary_redo|পুনৰ কৰক
+diary_check_spelling|বানান পৰীক্ষা কৰক
+diary_insert_time|সময় সুমুৱাওক
+diary_attach_photo|ফটো সংলগ্ন কৰক
+diary_photo_unavailable|ফটো উপলব্ধ নহয়

@@ -11,3 +11,29 @@ diary_preview|Kpɔ
 diary_gallery|Fotowo ƒe ƒuƒoƒo
 diary_gallery_insert|De foto aɖe eme
 diary_gallery_empty|Foto aɖeke meli na ŋkeke sia o.
+focus_calendar|Ɣletigbalẽ
+month_1|Dzove %d
+month_2|February %d ƒe ɣleti gbãtɔ.
+month_3|March %d ƒe xexlẽme.
+month_4|April %d ƒe ɣleti gbãtɔ.
+month_5|May %d ƒe ɣeyiɣia me.
+month_6|June %d ƒe ɣleti gbãtɔ.
+month_7|Dzomegbe %d
+month_8|Afɔfiɛ %d
+month_9|September %d ƒe ɣleti gbãtɔ.
+month_10|October %d ƒe ɣleti gbãtɔ.
+month_11|November %d ƒe ɣleti gbãtɔ.
+month_12|December %d ƒe ɣleti gbãtɔ.
+day_mon|Memleɖagbe
+day_tue|Kuɖagbe
+day_wed|Kuɖagbe
+day_thu|Yawoɖagbe
+day_fri|Dzoɖagbe
+day_sat|Memleɖagbe
+day_sun|Ɣe
+diary_undo|Trɔ yi megbe
+diary_redo|Wɔ ake
+diary_check_spelling|Kpɔ ŋɔŋlɔa ɖa
+diary_insert_time|Tsɔ ɣeyiɣi kpe ɖe eŋu
+diary_attach_photo|Tsɔ foto kpe ɖe eŋu
+diary_photo_unavailable|Fotoa mele o

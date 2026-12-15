@@ -21,7 +21,32 @@ diary_open_date|打开日期
 diary_invalid_date|请输入 YYYY-MM-DD 格式的有效日期。
 diary_empty|还没有日记条目。
 diary_conflict|此条目已更改。请先复制你的修改，再关闭并重新打开。
+focus_calendar|日历
+month_1|%d年1月
+month_2|%d年2月
+month_3|%d年3月
+month_4|%d年4月
+month_5|%d年5月
+month_6|%d年6月
+month_7|%d年7月
+month_8|%d年8月
+month_9|%d年9月
+month_10|%d年10月
+month_11|%d年11月
+month_12|%d年12月
+day_mon|周一
+day_tue|周二
+day_wed|周三
+day_thu|周四
+day_fri|周五
+day_sat|周六
+day_sun|周日
+diary_undo|撤销
+diary_redo|重做
 diary_check_spelling|纠正拼写
+diary_insert_time|插入时间
+diary_attach_photo|添加照片
+diary_photo_unavailable|这张照片不在此设备上。它保存在存放照片的设备或节点上。
 diary_spelling_title|使用 AI 纠正拼写？
 diary_spelling_send|点击星光图标时，Inner Breeze 会将本篇日记的文字发送至 api.waozi.xyz，由 Z.ai 的 GLM 纠正拼写。检查时不会发送照片。
 diary_spelling_usage|每次检查都会使用你账户的每日免费 AI 额度。你可以撤销修改。拒绝后 AI 将保持关闭。

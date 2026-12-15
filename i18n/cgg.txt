@@ -11,3 +11,29 @@ diary_preview|Reeba
 diary_gallery|Ekishengye ky'ebishushani
 diary_gallery_insert|Tamu ekishushani
 diary_gallery_empty|Tihariho bishushani by'ekiro eki.
+focus_calendar|Kalenda
+month_1|Okwamwenda %d
+month_2|Okwakabiri %d
+month_3|Okwakashatu %d
+month_4|Okwakana %d
+month_5|Okwakataano %d
+month_6|Okwamukaaga %d
+month_7|Okwamushanju %d
+month_8|Okwamunaana %d
+month_9|Okwamwenda %d
+month_10|Okwaikumi %d
+month_11|Okwaikumi n'abiri %d
+month_12|Okwaikumi n'abiri %d
+day_mon|Orwokubanza
+day_tue|Orwakabiri
+day_wed|Orwakashatu
+day_thu|Orwakana
+day_fri|Orwakataano
+day_sat|Orwamukaaga
+day_sun|Eizooba
+diary_undo|Garura enyima
+diary_redo|Kora ogundi murundi
+diary_check_spelling|Kebera empandiika
+diary_insert_time|Yongeraho eshaaha
+diary_attach_photo|Yongeraho ekishushani
+diary_photo_unavailable|Ekishushani tikiriho

@@ -11,3 +11,29 @@ diary_preview|Pratinjau
 diary_gallery|Galeri foto
 diary_gallery_insert|Sisipake foto
 diary_gallery_empty|Ora ana foto ing tanggal iki
+focus_calendar|Tanggalan
+month_1|Januari %d
+month_2|Februari %d
+month_3|Maret %d
+month_4|April %d
+month_5|Mei %d
+month_6|Juni %d
+month_7|Juli %d
+month_8|Agustus %d
+month_9|September %d
+month_10|Oktober %d
+month_11|Nopember %d
+month_12|Desember %d
+day_mon|Mon
+day_tue|Sel
+day_wed|Rebo
+day_thu|Kam
+day_fri|Jum
+day_sat|Sab
+day_sun|Srengenge
+diary_undo|Batalake
+diary_redo|Baleni
+diary_check_spelling|Priksa ejaan
+diary_insert_time|Lebokake wektu
+diary_attach_photo|Lampirake foto
+diary_photo_unavailable|Foto ora kasedhiya

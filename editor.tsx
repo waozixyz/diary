@@ -1,26 +1,32 @@
 import { t } from "./locale";
-import { DiaryDayView } from "./view";
+import { DiaryDayTools, DiaryDayView } from "./view";
+import type { DiaryLabels } from "./view";
+
+function editorLabels(locale: number): DiaryLabels {
+  return {
+    locale,
+    entry: t(locale, "habit_link_diary"),
+    undo: t(locale, "diary_undo"),
+    redo: t(locale, "diary_redo"),
+    spelling: t(locale, "diary_check_spelling"),
+    time: t(locale, "diary_insert_time"),
+    attachment: t(locale, "diary_attach_photo"),
+    gallery: t(locale, "diary_gallery"),
+    insertPhoto: t(locale, "diary_gallery_insert"),
+    emptyGallery: t(locale, "diary_gallery_empty"),
+    back: t(locale, "back_button"),
+    next: t(locale, "next_button"),
+    retry: t(locale, "diary_retry"),
+    unavailable: t(locale, "diary_photo_unavailable"),
+    error: (status: string) =>
+      t(locale, status === "conflict" ? "diary_conflict" : "results_write_failed")
+  };
+}
+
+export function DiaryTools(props: { locale: () => number }) {
+  return <DiaryDayTools labels={editorLabels(props.locale())} />;
+}
 
 export function DiaryEditor(props: { locale: () => number }) {
-  return (
-    <DiaryDayView
-      label={() => t(props.locale(), "habit_link_diary")}
-      save={() => t(props.locale(), "save_button")}
-      cancel={() => t(props.locale(), "cancel_button")}
-      preview={() => t(props.locale(), "diary_preview")}
-      gallery={() => t(props.locale(), "diary_gallery")}
-      insertPhoto={() => t(props.locale(), "diary_gallery_insert")}
-      emptyGallery={() => t(props.locale(), "diary_gallery_empty")}
-      keepEditing={() => t(props.locale(), "keep_editing")}
-      back={() => t(props.locale(), "back_button")}
-      next={() => t(props.locale(), "next_button")}
-      error={(status) =>
-        t(
-          props.locale(),
-          status === "conflict" ? "diary_conflict" : "results_write_failed"
-        )
-      }
-      unavailable={() => t(props.locale(), "links_unavailable")}
-    />
-  );
+  return <DiaryDayView labels={editorLabels(props.locale())} />;
 }

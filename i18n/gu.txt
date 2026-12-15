@@ -11,3 +11,29 @@ diary_preview|પૂર્વદર્શન
 diary_gallery|ફોટો ગેલેરી
 diary_gallery_insert|ફોટો ઉમેરો
 diary_gallery_empty|આ દિવસ માટે કોઈ ફોટા નથી
+focus_calendar|કેલેન્ડર
+month_1|જાન્યુઆરી %d
+month_2|ફેબ્રુઆરી %d
+month_3|માર્ચ %d
+month_4|એપ્રિલ %d
+month_5|મે %d
+month_6|જૂન %d
+month_7|જુલાઈ %d
+month_8|ઓગસ્ટ %d
+month_9|સપ્ટેમ્બર %d
+month_10|ઓક્ટોબર %d
+month_11|નવેમ્બર %d
+month_12|ડિસેમ્બર %d
+day_mon|સોમ
+day_tue|મંગળ
+day_wed|બુધ
+day_thu|ગુરૂ
+day_fri|શુક્ર
+day_sat|શનિ
+day_sun|સૂર્ય
+diary_undo|પૂર્વવત્ કરો
+diary_redo|ફરી કરો
+diary_check_spelling|જોડણી તપાસો
+diary_insert_time|સમય ઉમેરો
+diary_attach_photo|ફોટો જોડો
+diary_photo_unavailable|ફોટો ઉપલબ્ધ નથી

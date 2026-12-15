@@ -11,3 +11,29 @@ diary_preview|Voorskou
 diary_gallery|Fotogalery
 diary_gallery_insert|Voeg ’n foto in
 diary_gallery_empty|Geen foto’s vir hierdie dag nie
+focus_calendar|Kalender
+month_1|Januarie %d
+month_2|Februarie %d
+month_3|Maart %d
+month_4|April %d
+month_5|Mei %d
+month_6|Junie %d
+month_7|Julie %d
+month_8|Augustus %d
+month_9|September %d
+month_10|Oktober %d
+month_11|November %d
+month_12|Desember %d
+day_mon|Ma
+day_tue|Di
+day_wed|Wo
+day_thu|Do
+day_fri|Vr
+day_sat|Sa
+day_sun|So
+diary_undo|Ontdoen
+diary_redo|Herdoen
+diary_check_spelling|Gaan spelling na
+diary_insert_time|Voeg tyd in
+diary_attach_photo|Heg foto aan
+diary_photo_unavailable|Foto nie beskikbaar nie

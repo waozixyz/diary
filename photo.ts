@@ -9,6 +9,7 @@ import {
   pollImage
 } from "ziran/graphics/image";
 import { cancel, pollBytes, readBytes, startBytes } from "ziran/http/text";
+import type { BlobReadAuthorizationOperation } from "ziran/mesh/blob";
 import type { BoundSession } from "ziran/mesh/login";
 import type { PhotoDownload } from "./attachments";
 
@@ -21,14 +22,25 @@ export interface DiaryPhoto {
   close: () => void;
 }
 
+export interface PhotoAccess {
+  session: () => BoundSession | undefined;
+  authorizeBlob: (
+    namespace: "entity" | "inbe",
+    address: string
+  ) => BlobReadAuthorizationOperation | undefined;
+}
+
 export function startDiaryPhoto(
   plan: PhotoDownload,
-  access: () => BoundSession | undefined,
+  access: PhotoAccess | undefined,
   current: () => boolean,
   edge = 0
 ): DiaryPhoto | undefined {
   const replica = plan.replica;
-  if (!current() || (replica === undefined && !plan.chunks.length)) {
+  if (
+    !current() ||
+    (replica === undefined && (access === undefined || !plan.chunks.length))
+  ) {
     return undefined;
   }
   const image = beginImage(
@@ -43,6 +55,7 @@ export function startDiaryPhoto(
   }
   const target = image;
   let bound: BoundSession | undefined;
+  let authorization: BlobReadAuthorizationOperation | undefined;
   let state: PhotoState = "fetching";
   let index = 0,
     transfer = 0,
@@ -50,6 +63,8 @@ export function startDiaryPhoto(
     receiving = false;
 
   function close() {
+    authorization?.cancel();
+    authorization = undefined;
     if (transfer) {
       cancel(transfer);
       transfer = 0;
@@ -101,7 +116,7 @@ export function startDiaryPhoto(
       }
       return index === replica.count ? finish() : false;
     }
-    const active = access();
+    const active = access?.session();
     if (active === undefined) {
       return false;
     }
@@ -113,13 +128,29 @@ export function startDiaryPhoto(
     }
     const chunk = plan.chunks[index];
     if (transfer === 0) {
+      const operation = authorization ?? access?.authorizeBlob(plan.app, chunk.address);
+      if (operation === undefined) {
+        return failed();
+      }
       bound = active;
+      authorization = operation;
+      const prepared = operation.poll();
+      if (prepared.state === "pending") {
+        return false;
+      }
+      authorization = undefined;
+      // Account sync signs as Inbe for both blob namespaces.
+      if (
+        prepared.state !== "ready" ||
+        prepared.scope.origin !== active.origin ||
+        prepared.scope.accountId !== active.accountId ||
+        prepared.scope.appId !== "inbe"
+      ) {
+        return failed();
+      }
       const request = startBytes({
-        url: active.origin + "/api/v1/blobs/" + plan.app + "/" + chunk.address,
-        headers: [
-          { name: "Authorization", value: "Bearer " + active.value.token },
-          { name: "Accept", value: "application/octet-stream" }
-        ],
+        url: prepared.url,
+        headers: prepared.headers,
         timeout: 45000,
         maxBytes: chunk.size
       });

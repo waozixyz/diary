@@ -11,3 +11,29 @@ diary_preview|Nayraqata uñnaqaña
 diary_gallery|Foto galería
 diary_gallery_insert|Mä foto uchaña
 diary_gallery_empty|Aka urutakix janiw kuna fotonakas utjkiti.
+focus_calendar|Calendario ukat juk’ampinaka
+month_1|Jallu qallta phaxsin %d
+month_2|Febrero phaxsin %d
+month_3|Marzo phaxsin %d
+month_4|Abril phaxsin %d
+month_5|Maya %d
+month_6|Junio phaxsin %d
+month_7|Julio phaxsin %d
+month_8|Agosto phaxsin %d
+month_9|Taqpach sata qallta phaxsin %d
+month_10|Octubre phaxsin %d
+month_11|Noviembre phaxsin %d
+month_12|Diciembre phaxsin %d
+day_mon|Lun
+day_tue|Martes ukat juk’ampinaka
+day_wed|Miércoles ukat juk’ampinaka
+day_thu|Jueves ukat juk’ampinaka
+day_fri|Viernes uru
+day_sat|Sáb
+day_sun|Inti jalsu tuqina
+diary_undo|Kutt'ayaña
+diary_redo|Wasitat luraña
+diary_check_spelling|Qillqa uñakipaña
+diary_insert_time|Pacha yapxataña
+diary_attach_photo|Foto yapxataña
+diary_photo_unavailable|Jamuqax janiw utjkiti

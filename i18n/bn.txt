@@ -11,3 +11,29 @@ diary_preview|প্রিভিউ
 diary_gallery|ছবির গ্যালারি
 diary_gallery_insert|ছবি যোগ করুন
 diary_gallery_empty|এই দিনের কোনো ছবি নেই
+focus_calendar|ক্যালেন্ডার
+month_1|জানুয়ারি %d
+month_2|ফেব্রুয়ারি %d
+month_3|মার্চ %d
+month_4|এপ্রিল %d
+month_5|মে %d
+month_6|জুন %d
+month_7|জুলাই %d
+month_8|আগস্ট %d
+month_9|সেপ্টেম্বর %d
+month_10|অক্টোবর %d
+month_11|নভেম্বর %d
+month_12|ডিসেম্বর %d
+day_mon|সোম
+day_tue|মঙ্গলবার
+day_wed|বুধ
+day_thu|বৃহ
+day_fri|শুক্র
+day_sat|শনি
+day_sun|সূর্য
+diary_undo|পূর্বাবস্থায় ফেরান
+diary_redo|পুনরায় করুন
+diary_check_spelling|বানান পরীক্ষা করুন
+diary_insert_time|সময় যোগ করুন
+diary_attach_photo|ছবি সংযুক্ত করুন
+diary_photo_unavailable|ছবি পাওয়া যাচ্ছে না

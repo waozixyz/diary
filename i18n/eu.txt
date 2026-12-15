@@ -11,3 +11,29 @@ diary_preview|Aurrebista
 diary_gallery|Argazki-galeria
 diary_gallery_insert|Txertatu argazkia
 diary_gallery_empty|Ez dago argazkirik egun honetarako
+focus_calendar|Egutegia
+month_1|urtarrila %d
+month_2|otsaila %d
+month_3|martxoa %d
+month_4|apirila %d
+month_5|maiatza %d
+month_6|ekaina %d
+month_7|uztaila %d
+month_8|abuztua %d
+month_9|iraila %d
+month_10|Urria %d
+month_11|azaroa %d
+month_12|abendua %d
+day_mon|astelehena
+day_tue|mar
+day_wed|az
+day_thu|og
+day_fri|ots
+day_sat|Lar
+day_sun|Eguzkia
+diary_undo|Desegin
+diary_redo|Berregin
+diary_check_spelling|Zuzendu ortografia
+diary_insert_time|Txertatu ordua
+diary_attach_photo|Erantsi argazkia
+diary_photo_unavailable|Argazkia ez dago erabilgarri

@@ -21,7 +21,32 @@ diary_open_date|Open date
 diary_invalid_date|Enter a valid date in YYYY-MM-DD format.
 diary_empty|No diary entries yet.
 diary_conflict|This entry has changed. Copy your edits before closing, then reopen it.
+focus_calendar|Calendar
+month_1|January %d
+month_2|February %d
+month_3|March %d
+month_4|April %d
+month_5|May %d
+month_6|June %d
+month_7|July %d
+month_8|August %d
+month_9|September %d
+month_10|October %d
+month_11|November %d
+month_12|December %d
+day_mon|Mon
+day_tue|Tue
+day_wed|Wed
+day_thu|Thu
+day_fri|Fri
+day_sat|Sat
+day_sun|Sun
+diary_undo|Undo
+diary_redo|Redo
 diary_check_spelling|Correct spelling
+diary_insert_time|Insert time
+diary_attach_photo|Attach photo
+diary_photo_unavailable|This photo is not on this device. It stays on the device or node that keeps photos.
 diary_spelling_title|Use AI to correct spelling?
 diary_spelling_send|When you tap the sparkles, Inner Breeze sends this entry’s text to api.waozi.xyz for spelling correction by Z.ai’s GLM. Photos are excluded from the check.
 diary_spelling_usage|Each check uses your account’s free daily AI allowance. You can undo changes. Declining keeps AI off.

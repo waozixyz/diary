@@ -11,3 +11,29 @@ diary_preview|წინასწარი გადახედვა
 diary_gallery|ფოტოგალერეა
 diary_gallery_insert|ფოტოს ჩასმა
 diary_gallery_empty|ამ დღის ფოტოები არ არის
+focus_calendar|კალენდარი
+month_1|იანვარი %d
+month_2|თებერვალი %d
+month_3|მარტი %d
+month_4|აპრილი %d
+month_5|მაისი %d
+month_6|ივნისი %d
+month_7|ივლისი %d
+month_8|აგვისტო %d
+month_9|სექტემბერი %d
+month_10|ოქტომბერი %d
+month_11|ნოემბერი %d
+month_12|დეკემბერი %d
+day_mon|ორშ
+day_tue|სამ
+day_wed|ოთხ
+day_thu|ხუთ
+day_fri|პარას
+day_sat|შ
+day_sun|მზე
+diary_undo|გაუქმება
+diary_redo|გამეორება
+diary_check_spelling|მართლწერის შემოწმება
+diary_insert_time|დროის ჩასმა
+diary_attach_photo|ფოტოს მიმაგრება
+diary_photo_unavailable|ფოტო მიუწვდომელია

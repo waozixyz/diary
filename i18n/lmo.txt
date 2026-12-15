@@ -11,3 +11,29 @@ diary_preview|Anteprima
 diary_gallery|Galeria de foto
 diary_gallery_insert|Inseriss ona foto
 diary_gallery_empty|Gh’è nissuna foto per quest dì.
+focus_calendar|Lunari
+month_1|genar %d
+month_2|Febrari %d
+month_3|Marz %d
+month_4|april %d
+month_5|Magg %d
+month_6|Giugn %d
+month_7|Lugl %d
+month_8|agost %d
+month_9|Setember %d
+month_10|Ottober %d
+month_11|nuvember %d
+month_12|Dicember %d
+day_mon|Lun
+day_tue|Mar
+day_wed|Merc
+day_thu|Gio
+day_fri|ven
+day_sat|Sab
+day_sun|Sol
+diary_undo|Anula
+diary_redo|Rifà
+diary_check_spelling|Controla l'ortografia
+diary_insert_time|Met dent l'ora
+diary_attach_photo|Tacà ona foto
+diary_photo_unavailable|Foto minga disponibile

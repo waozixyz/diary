@@ -11,3 +11,29 @@ diary_preview|Előnézet
 diary_gallery|Fotógaléria
 diary_gallery_insert|Fotó beszúrása
 diary_gallery_empty|Nincsenek fotók ehhez a naphoz
+focus_calendar|Naptár
+month_1|január %d
+month_2|február %d
+month_3|március %d
+month_4|április %d
+month_5|május %d
+month_6|június %d
+month_7|július %d
+month_8|augusztus %d
+month_9|szeptember %d
+month_10|október %d
+month_11|november %d
+month_12|december %d
+day_mon|Hétfő
+day_tue|Ked
+day_wed|Sze
+day_thu|Cs
+day_fri|P
+day_sat|Szo
+day_sun|V
+diary_undo|Visszavonás
+diary_redo|Újra
+diary_check_spelling|Helyesírás-ellenőrzés
+diary_insert_time|Idő beszúrása
+diary_attach_photo|Fénykép csatolása
+diary_photo_unavailable|A fénykép nem érhető el

@@ -11,3 +11,29 @@ diary_preview|Pratinjau
 diary_gallery|Galeri poto
 diary_gallery_insert|Masukkon sada poto
 diary_gallery_empty|Lang dong foto bani ari on.
+focus_calendar|Kalender
+month_1|Januari %d
+month_2|Pebruari %d
+month_3|Maret %d
+month_4|April %d
+month_5|Mei %d
+month_6|Juni %d
+month_7|Juli %d
+month_8|Agustus %d
+month_9|September %d
+month_10|Oktober %d
+month_11|Nopember %d
+month_12|Desember %d
+day_mon|Sen
+day_tue|Selasa
+day_wed|Rabu
+day_thu|Kamis
+day_fri|Jumat
+day_sat|Sabtu
+day_sun|Mataniari
+diary_undo|Paulak
+diary_redo|Bahen use
+diary_check_spelling|Pariksa ejaan
+diary_insert_time|Tambah panorang
+diary_attach_photo|Tambah foto
+diary_photo_unavailable|Foto lang adong

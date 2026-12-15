@@ -11,3 +11,29 @@ diary_preview|Nānā mua
 diary_gallery|Waihona kiʻi
 diary_gallery_insert|Hoʻokomo i kahi kiʻi
 diary_gallery_empty|ʻAʻohe kiʻi no kēia lā.
+focus_calendar|Kalena
+month_1|Ianuali %d
+month_2|Pepeluali %d
+month_3|Malaki %d
+month_4|ʻApelila %d
+month_5|Mei %d
+month_6|Iune %d
+month_7|Iulai %d
+month_8|ʻAukake %d
+month_9|Sepatemaba %d
+month_10|ʻOkakopa %d
+month_11|Nowemapa %d
+month_12|Kekemapa %d
+day_mon|Mon
+day_tue|Poalua
+day_wed|Poakolu
+day_thu|Poaha
+day_fri|Poalima
+day_sat|Poaono
+day_sun|Lā
+diary_undo|Hoʻihoʻi
+diary_redo|Hana hou
+diary_check_spelling|Nānā pela
+diary_insert_time|Hoʻokomo i ka manawa
+diary_attach_photo|Hoʻohui kiʻi
+diary_photo_unavailable|ʻAʻole loaʻa ke kiʻi

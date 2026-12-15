@@ -11,3 +11,29 @@ diary_preview|Ehecha raẽ
 diary_gallery|Ta’anga renda
 diary_gallery_insert|Emoinge peteĩ ta’anga
 diary_gallery_empty|Ndaipóri ta’anga ko árape guarã.
+focus_calendar|Arapapaha rehegua
+month_1|Jasyporundy %d
+month_2|Jasyporundy %d
+month_3|Marzo %d rehegua.
+month_4|Jasyporundy %d
+month_5|Jasypokõi %d
+month_6|Junio %d rehegua.
+month_7|Julio %d rehegua.
+month_8|Agosto %d rehegua.
+month_9|Jasypoteĩ %d
+month_10|Octubre %d rehegua.
+month_11|Noviembre %d rehegua.
+month_12|Diciembre %d rehegua.
+day_mon|Lun
+day_tue|Mar. 104§ Ñe’ẽpoty ha purahéi
+day_wed|Ara
+day_thu|Jue
+day_fri|Vie
+day_sat|Sáb
+day_sun|Kuarahy
+diary_undo|Emboguevi
+diary_redo|Ejapo jey
+diary_check_spelling|Ehecha jehai
+diary_insert_time|Emoĩ aravo
+diary_attach_photo|Emoĩ ta'anga
+diary_photo_unavailable|Ta'anga ndaipóri

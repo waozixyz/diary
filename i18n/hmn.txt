@@ -11,3 +11,29 @@ diary_preview|Saib ua ntej
 diary_gallery|Chaw saib duab
 diary_gallery_insert|Ntxig ib daim duab
 diary_gallery_empty|Tsis muaj duab rau hnub no.
+focus_calendar|ZPO
+month_1|Lub Ib Hlis Ntuj %d
+month_2|Lub Ob Hlis %d
+month_3|March %d
+month_4|Plaub Hlis Ntuj %d
+month_5|May %d
+month_6|Lub Rau Hli %d
+month_7|Lub Xya Hli Ntuj %d
+month_8|Aug %d
+month_9|Cuaj hlis %d
+month_10|Kaum Hli Ntuj %d
+month_11|Nov %d
+month_12|Kaum Ob Hlis Ntuj %d
+day_mon|1 ZPO
+day_tue|Tue
+day_wed|Wed
+day_thu|Thu
+day_fri|ZPO
+day_sat|Sat
+day_sun|Hnub
+diary_undo|Rov qab
+diary_redo|Ua dua
+diary_check_spelling|Kuaj kev sau ntawv
+diary_insert_time|Ntxiv sij hawm
+diary_attach_photo|Muab duab nrog
+diary_photo_unavailable|Tsis muaj daim duab

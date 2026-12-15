@@ -11,3 +11,29 @@ diary_preview|ކުރިން ބައްލަވާ
 diary_gallery|ފޮޓޯ ގެލެރީ
 diary_gallery_insert|ފޮޓޯއެއް ޖައްސާށެވެ
 diary_gallery_empty|މި ދުވަހަށް އެއްވެސް ފޮޓޯއެއް ނެތެވެ.
+focus_calendar|ކަލަންޑަރ
+month_1|ޖެނުއަރީ %d
+month_2|ފެބްރުއަރީ %d
+month_3|މާރޗް %d
+month_4|އޭޕްރީލް %d
+month_5|މެއި %d
+month_6|ޖޫން %d
+month_7|ޖުލައި %d
+month_8|އޮގަސްޓް %d
+month_9|ސެޕްޓެމްބަރ %d
+month_10|އޮކްޓޯބަރ %d
+month_11|ނޮވެމްބަރު %d
+month_12|ޑިސެމްބަރު %d
+day_mon|ހޯމަ
+day_tue|އަންގާރަ
+day_wed|ބުދަ ދުވަހު
+day_thu|ބުރާސްފަތި
+day_fri|ހުކުރު ދުވަހު
+day_sat|ހޮނިހިރު ދުވަހު
+day_sun|ސަން
+diary_undo|އަނބުރާލާ
+diary_redo|އަލުން ކުރޭ
+diary_check_spelling|އިމްލާ ބަލާ
+diary_insert_time|ވަގުތު އިތުރުކުރޭ
+diary_attach_photo|ފޮޓޯ އިތުރުކުރޭ
+diary_photo_unavailable|ފޮޓޯ ނުލިބޭ

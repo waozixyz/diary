@@ -11,3 +11,29 @@ diary_preview|Yiyde
 diary_gallery|Galle fotooje
 diary_gallery_insert|Naatnu foto
 diary_gallery_empty|Alaa fotooje ngam ñalngu nguu.
+focus_calendar|Limlebbi
+month_1|lewru Yarkoma %d
+month_2|lewru feebariyee %d
+month_3|lewru marse %d
+month_4|Abriil %d
+month_5|lewru mee %d
+month_6|lewru juko %d
+month_7|lewru Siilo %d
+month_8|lewru ut %d
+month_9|lewru suwee %d
+month_10|Oktoobar %d
+month_11|Noowammbar %d
+month_12|Desammbar %d
+day_mon|Altine
+day_tue|Ñalnde talaata
+day_wed|Alarba
+day_thu|Aljumaa
+day_fri|Aljumaa
+day_sat|Ñalnde aset
+day_sun|Naange
+diary_undo|Artir
+diary_redo|Waɗtu
+diary_check_spelling|Ƴeewtu binndol
+diary_insert_time|Ɓeydu waktu
+diary_attach_photo|Ɓeydu natal
+diary_photo_unavailable|Natal alaa

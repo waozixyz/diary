@@ -21,7 +21,32 @@ diary_open_date|Datum öffnen
 diary_invalid_date|Gib ein gültiges Datum im Format JJJJ-MM-TT ein.
 diary_empty|Noch keine Tagebucheinträge.
 diary_conflict|Dieser Eintrag wurde geändert. Kopiere deine Änderungen vor dem Schließen und öffne ihn erneut.
+focus_calendar|Kalender
+month_1|Januar %d
+month_2|Februar %d
+month_3|März %d
+month_4|April %d
+month_5|Mai %d
+month_6|Juni %d
+month_7|Juli %d
+month_8|August %d
+month_9|September %d
+month_10|Oktober %d
+month_11|November %d
+month_12|Dezember %d
+day_mon|Mo
+day_tue|Di
+day_wed|Mi
+day_thu|Do
+day_fri|Fr
+day_sat|Sa
+day_sun|So
+diary_undo|Rückgängig
+diary_redo|Wiederholen
 diary_check_spelling|Rechtschreibung korrigieren
+diary_insert_time|Uhrzeit einfügen
+diary_attach_photo|Foto anhängen
+diary_photo_unavailable|Dieses Foto ist nicht auf diesem Gerät. Es bleibt auf dem Gerät oder Knoten, der Fotos speichert.
 diary_spelling_title|Rechtschreibung mit KI korrigieren?
 diary_spelling_send|Wenn du auf die Sterne tippst, sendet Inner Breeze den Text dieses Eintrags zur Rechtschreibkorrektur mit GLM von Z.ai an api.waozi.xyz. Fotos werden nicht zur Prüfung gesendet.
 diary_spelling_usage|Jede Prüfung zählt zum kostenlosen täglichen KI-Kontingent deines Kontos. Änderungen kannst du rückgängig machen. Bei Ablehnung bleibt die KI aus.

@@ -11,3 +11,29 @@ diary_preview|Foarbesjûging
 diary_gallery|Fotogalery
 diary_gallery_insert|Foto ynfoegje
 diary_gallery_empty|Gjin foto’s foar dizze dei
+focus_calendar|Kalinder
+month_1|Jannewaris %d
+month_2|febrewaris %d
+month_3|maart %d
+month_4|april %d
+month_5|mei %d
+month_6|juny %d
+month_7|july %d
+month_8|augustus %d
+month_9|septimber %d
+month_10|oktober %d
+month_11|novimber %d
+month_12|desimber %d
+day_mon|Mo
+day_tue|Di
+day_wed|Wo
+day_thu|Do
+day_fri|vr
+day_sat|Sa
+day_sun|Sne
+diary_undo|Ungedien meitsje
+diary_redo|Opnij dwaan
+diary_check_spelling|Stavering kontrolearje
+diary_insert_time|Tiid ynfoegje
+diary_attach_photo|Foto taheakje
+diary_photo_unavailable|Foto net beskikber

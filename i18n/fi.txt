@@ -11,3 +11,29 @@ diary_preview|Esikatselu
 diary_gallery|Kuvagalleria
 diary_gallery_insert|Lisää kuva
 diary_gallery_empty|Tälle päivälle ei ole kuvia
+focus_calendar|Kalenteri
+month_1|tammikuu %d
+month_2|Helmikuu %d
+month_3|maaliskuu %d
+month_4|huhtikuu %d
+month_5|toukokuu %d
+month_6|Kesäkuu %d
+month_7|Heinäkuu %d
+month_8|elokuu %d
+month_9|syyskuu %d
+month_10|lokakuu %d
+month_11|marraskuu %d
+month_12|joulukuu %d
+day_mon|Mon
+day_tue|Tue
+day_wed|Wed
+day_thu|to
+day_fri|pe
+day_sat|Sat
+day_sun|Su
+diary_undo|Kumoa
+diary_redo|Tee uudelleen
+diary_check_spelling|Tarkista oikeinkirjoitus
+diary_insert_time|Lisää kellonaika
+diary_attach_photo|Liitä kuva
+diary_photo_unavailable|Kuva ei ole saatavilla

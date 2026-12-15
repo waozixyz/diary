@@ -11,3 +11,29 @@ diary_preview|Furschaau
 diary_gallery|Fotogalerii
 diary_gallery_insert|Tuu een foto in richte
 diary_gallery_empty|Es kept khee fotos fer tiise taach.
+focus_calendar|Tas khalëner
+month_1|Yanuar %d
+month_2|Fepruar %d
+month_3|Mërts %d
+month_4|april %d
+month_5|Mërts %d
+month_6|Juuni %d
+month_7|Juli %d
+month_8|Augustus %d
+month_9|Septemper %d
+month_10|Oktooper %d
+month_11|Noofëmper %d
+month_12|Tesëmper %d
+day_mon|Moon
+day_tue|Tis
+day_wed|Mitwoch
+day_thu|Too
+day_fri|Frii
+day_sat|Samstach
+day_sun|Sontaach
+diary_undo|Rückgängig mache
+diary_redo|Widderhole
+diary_check_spelling|Rechtschreiwung prüfe
+diary_insert_time|Uhrzeit infühe
+diary_attach_photo|Foto anhänge
+diary_photo_unavailable|Foto net verfügbar

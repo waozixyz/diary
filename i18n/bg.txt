@@ -11,3 +11,29 @@ diary_preview|Преглед
 diary_gallery|Фотогалерия
 diary_gallery_insert|Вмъкване на снимка
 diary_gallery_empty|Няма снимки за този ден
+focus_calendar|Календар
+month_1|януари %d
+month_2|февруари %d
+month_3|март %d
+month_4|април %d
+month_5|май %d
+month_6|юни %d
+month_7|юли %d
+month_8|август %d
+month_9|септември %d
+month_10|октомври %d
+month_11|ноември %d
+month_12|декември %d
+day_mon|пн
+day_tue|вт
+day_wed|ср
+day_thu|чт
+day_fri|Пет
+day_sat|сб
+day_sun|Нед
+diary_undo|Отмяна
+diary_redo|Повторение
+diary_check_spelling|Проверка на правописа
+diary_insert_time|Вмъкване на час
+diary_attach_photo|Прикачване на снимка
+diary_photo_unavailable|Снимката е недостъпна

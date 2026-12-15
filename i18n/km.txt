@@ -11,3 +11,29 @@ diary_preview|មើលជាមុន
 diary_gallery|វិចិត្រសាលរូបថត
 diary_gallery_insert|បញ្ចូលរូបថត
 diary_gallery_empty|មិនមានរូបថតសម្រាប់ថ្ងៃនេះទេ
+focus_calendar|ប្រតិទិន
+month_1|ខែមករា %d
+month_2|ខែកុម្ភៈ %d
+month_3|ខែមីនា %d
+month_4|ខែមេសា %d
+month_5|ឧសភា %d
+month_6|ខែមិថុនា %d
+month_7|ខែកក្កដា %d
+month_8|ខែសីហា %d
+month_9|ខែកញ្ញា %d
+month_10|ខែតុលា %d
+month_11|ខែវិច្ឆិកា %d
+month_12|ខែធ្នូ %d
+day_mon|ច័ន្ទ
+day_tue|ថ្ងៃអង្គារ
+day_wed|ថ្ងៃពុធ
+day_thu|ធូ
+day_fri|ថ្ងៃសុក្រ
+day_sat|សៅរ៍
+day_sun|ព្រះអាទិត្យ
+diary_undo|មិនធ្វើវិញ
+diary_redo|ធ្វើវិញ
+diary_check_spelling|ពិនិត្យអក្ខរាវិរុទ្ធ
+diary_insert_time|បញ្ចូលពេលវេលា
+diary_attach_photo|ភ្ជាប់រូបថត
+diary_photo_unavailable|រូបថតមិនអាចប្រើបាន

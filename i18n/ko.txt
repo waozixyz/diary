@@ -21,7 +21,32 @@ diary_open_date|날짜 열기
 diary_invalid_date|YYYY-MM-DD 형식으로 올바른 날짜를 입력하세요.
 diary_empty|아직 일기 항목이 없습니다.
 diary_conflict|이 항목이 변경되었습니다. 닫기 전에 수정 내용을 복사한 다음 다시 여세요.
+focus_calendar|달력
+month_1|%d년 1월
+month_2|%d년 2월
+month_3|%d년 3월
+month_4|%d년 4월
+month_5|%d년 5월
+month_6|%d년 6월
+month_7|%d년 7월
+month_8|%d년 8월
+month_9|%d년 9월
+month_10|%d년 10월
+month_11|%d년 11월
+month_12|%d년 12월
+day_mon|월
+day_tue|화
+day_wed|수
+day_thu|목
+day_fri|금
+day_sat|토
+day_sun|일
+diary_undo|실행 취소
+diary_redo|다시 실행
 diary_check_spelling|맞춤법 고치기
+diary_insert_time|시간 삽입
+diary_attach_photo|사진 첨부
+diary_photo_unavailable|이 사진은 이 기기에 없습니다. 사진을 보관하는 기기나 노드에 남아 있습니다.
 diary_spelling_title|AI로 맞춤법을 교정할까요?
 diary_spelling_send|반짝이 아이콘을 누르면 Inner Breeze가 이 일기의 글을 api.waozi.xyz로 보내고 Z.ai의 GLM이 맞춤법을 교정합니다. 맞춤법 검사에 사진은 전송되지 않습니다.
 diary_spelling_usage|검사할 때마다 계정의 일일 무료 AI 사용량이 차감됩니다. 교정을 실행 취소할 수 있습니다. 거절하면 AI는 꺼진 상태로 유지됩니다.

@@ -11,3 +11,29 @@ diary_preview|Aperçu
 diary_gallery|Galerie
 diary_gallery_insert|Insérer une photo
 diary_gallery_empty|Aucune photo pour cette journée
+focus_calendar|Calendrier
+month_1|janvier %d
+month_2|février %d
+month_3|mars %d
+month_4|avril %d
+month_5|mai %d
+month_6|juin %d
+month_7|juillet %d
+month_8|août %d
+month_9|septembre %d
+month_10|octobre %d
+month_11|novembre %d
+month_12|décembre %d
+day_mon|Lun.
+day_tue|mar.
+day_wed|Mer
+day_thu|jeu.
+day_fri|vendredi
+day_sat|Sam
+day_sun|Soleil
+diary_undo|Annuler
+diary_redo|Rétablir
+diary_check_spelling|Corriger l’orthographe
+diary_insert_time|Insérer l’heure
+diary_attach_photo|Joindre une photo
+diary_photo_unavailable|Cette photo n’est pas sur cet appareil. Elle reste sur l’appareil ou le nœud qui garde les photos.

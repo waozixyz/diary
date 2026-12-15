@@ -11,3 +11,29 @@ diary_preview|Kitaen
 diary_gallery|Galeria ti ladawan
 diary_gallery_insert|Mangikabil iti retrato
 diary_gallery_empty|Awan dagiti retrato para iti daytoy nga aldaw.
+focus_calendar|Kalendario
+month_1|Enero %d
+month_2|Pebrero %d
+month_3|Marso %d
+month_4|Abril %d
+month_5|Mayo %d
+month_6|Hunio %d
+month_7|Hulio %d
+month_8|Agosto %d
+month_9|Septiembre %d
+month_10|Oktubre %d
+month_11|Nobiembre %d
+month_12|Disiembre %d
+day_mon|Lun
+day_tue|Martes nga Mar
+day_wed|Mier
+day_thu|Huebes
+day_fri|Biernes ti Biernes
+day_sat|Sabado
+day_sun|Init
+diary_undo|Ibabawi
+diary_redo|Uliten
+diary_check_spelling|Sukimaten ti ispeling
+diary_insert_time|Ikabil ti oras
+diary_attach_photo|Ikabil ti retrato
+diary_photo_unavailable|Awan ti retrato

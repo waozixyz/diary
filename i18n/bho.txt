@@ -11,3 +11,29 @@ diary_preview|पूर्वदर्शन
 diary_gallery|फोटो गैलरी
 diary_gallery_insert|एगो फोटो डाल दीं
 diary_gallery_empty|एह दिन खातिर कवनो फोटो नइखे।
+focus_calendar|कैलेंडर के बारे में बतावल गइल बा
+month_1|जनवरी %d के बा।
+month_2|फरवरी %d के बा।
+month_3|मार्च %d के बा।
+month_4|अप्रैल %d के बा।
+month_5|मई %d के बा।
+month_6|जून %d के बा।
+month_7|जुलाई %d के बा।
+month_8|अगस्त %d के बा।
+month_9|सितंबर %d के बा।
+month_10|अक्टूबर %d के बा।
+month_11|नवंबर %d के बा।
+month_12|दिसंबर %d के बा।
+day_mon|सोम के बा
+day_tue|मंगलवार के बा
+day_wed|बुधवार के बा
+day_thu|गुरु के बा
+day_fri|शुक्रवार के बा
+day_sat|शनिवार के बा
+day_sun|रवि के बा
+diary_undo|पहिले जइसन करीं
+diary_redo|फेर करीं
+diary_check_spelling|वर्तनी जाँचीं
+diary_insert_time|समय जोड़ीं
+diary_attach_photo|फोटो जोड़ीं
+diary_photo_unavailable|फोटो उपलब्ध नइखे

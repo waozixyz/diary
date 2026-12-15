@@ -11,3 +11,29 @@ diary_preview|Yang'anitsitsa
 diary_gallery|Busena bwazifwoto
 diary_gallery_insert|Bikka mufanikisyo
 diary_gallery_empty|Taakwe zifwoto zyabuzuba obu.
+focus_calendar|Kkalenda
+month_1|Mukubwekaangala %d
+month_2|Mukubwekaangala %d
+month_3|Mukubwekaangala %d
+month_4|Mukubwe Kaangala %d
+month_5|May %d
+month_6|June %d
+month_7|Mukubwekaangala %d
+month_8|Mwezi Mupya %d
+month_9|September %d
+month_10|Mukubwe Kaangala %d
+month_11|Mukubwekaangala %d
+month_12|Mukubwekaangala %d
+day_mon|Mon
+day_tue|Bwabili
+day_wed|Bwatatu
+day_thu|Thu
+day_fri|muli Bwasanu
+day_sat|Mujibelo
+day_sun|Zuba
+diary_undo|Chosani
+diary_redo|Chitaninso
+diary_check_spelling|Onani kalembedwe
+diary_insert_time|Ikani nthawi
+diary_attach_photo|Ikani chithunzi
+diary_photo_unavailable|Chithunzi palibe

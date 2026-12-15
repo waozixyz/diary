@@ -32,7 +32,7 @@ export function EmbeddedDiary(props: {
   locale: () => number;
 }) {
   return (
-    <section>
+    <section className="diary-embedded">
       <JournalView session={props.session} locale={props.locale} />
     </section>
   );

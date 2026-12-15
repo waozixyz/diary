@@ -11,3 +11,29 @@ diary_preview|En hmasa
 diary_gallery|Thlalak dahkhawmna
 diary_gallery_insert|Thlalak pakhat dah lut rawh
 diary_gallery_empty|Hemi ni atan hian thlalak a awm lo.
+focus_calendar|Calendar tih a ni
+month_1|January %d ah a awm a.
+month_2|February thla %d ah a awm.
+month_3|March thla %d
+month_4|April thlaa %d
+month_5|May %d ah a awm.
+month_6|June thlaa %d
+month_7|July thla %d
+month_8|August thla %d
+month_9|September thlaa %d
+month_10|October thla %d ah a awm.
+month_11|November thla %d
+month_12|December thla %d
+day_mon|Mon
+day_tue|Thawhlehni
+day_wed|Inrinni
+day_thu|Thu
+day_fri|Fri
+day_sat|Sat
+day_sun|Ni
+diary_undo|Hnuh let
+diary_redo|Ti leh
+diary_check_spelling|Hawrawp dikna enfiah
+diary_insert_time|Hun dah
+diary_attach_photo|Thlalak telh
+diary_photo_unavailable|Thlalak a awm lo

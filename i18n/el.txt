@@ -11,3 +11,29 @@ diary_preview|Προεπισκόπηση
 diary_gallery|Συλλογή φωτογραφιών
 diary_gallery_insert|Εισαγωγή φωτογραφίας
 diary_gallery_empty|Δεν υπάρχουν φωτογραφίες για αυτή την ημέρα
+focus_calendar|Ημερολόγιο
+month_1|Ιανουάριος %d
+month_2|Φεβρουάριος %d
+month_3|Μάρτιος %d
+month_4|Απρίλιος %d
+month_5|Μάιος %d
+month_6|Ιούνιος %d
+month_7|Ιούλιος %d
+month_8|Αύγουστος %d
+month_9|Σεπτέμβριος %d
+month_10|Οκτώβριος %d
+month_11|Νοέμβριος %d
+month_12|Δεκέμβριος %d
+day_mon|Δευτ
+day_tue|Τρ
+day_wed|Τετ
+day_thu|Πέμ
+day_fri|Παρ
+day_sat|Σάββ
+day_sun|Κυρ
+diary_undo|Αναίρεση
+diary_redo|Επανάληψη
+diary_check_spelling|Έλεγχος ορθογραφίας
+diary_insert_time|Εισαγωγή ώρας
+diary_attach_photo|Επισύναψη φωτογραφίας
+diary_photo_unavailable|Η φωτογραφία δεν είναι διαθέσιμη

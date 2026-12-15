@@ -11,3 +11,29 @@ diary_preview|תצוגה מקדימה
 diary_gallery|גלריית תמונות
 diary_gallery_insert|הוספת תמונה
 diary_gallery_empty|אין תמונות ליום זה
+focus_calendar|לוח שנה
+month_1|ינואר %d
+month_2|פברואר %d
+month_3|מרץ %d
+month_4|אפריל %d
+month_5|מאי %d
+month_6|יוני %d
+month_7|יולי %d
+month_8|אוגוסט %d
+month_9|ספטמבר %d
+month_10|אוקטובר %d
+month_11|נובמבר %d
+month_12|דצמבר %d
+day_mon|שני
+day_tue|ג'
+day_wed|רביעי
+day_thu|ה'
+day_fri|שישי
+day_sat|שבת
+day_sun|ראשון
+diary_undo|ביטול
+diary_redo|ביצוע חוזר
+diary_check_spelling|בדיקת איות
+diary_insert_time|הוספת שעה
+diary_attach_photo|צירוף תמונה
+diary_photo_unavailable|התמונה אינה זמינה

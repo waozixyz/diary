@@ -11,3 +11,29 @@ diary_preview|Pratinjau
 diary_gallery|Galeri foto
 diary_gallery_insert|Masukken sada foto
 diary_gallery_empty|La lit foto-foto guna wari enda.
+focus_calendar|Kalender .
+month_1|Januari %d
+month_2|Bulan Pebruari %d
+month_3|Bulan Maret %d
+month_4|April %d
+month_5|Mei %d
+month_6|Bulan Juni %d
+month_7|Juli %d
+month_8|Agustus %d
+month_9|Buku September %d
+month_10|Bulan Oktober %d
+month_11|Nopember %d
+month_12|Desember %d
+day_mon|Sen
+day_tue|Selasa .
+day_wed|Rabu 1.1.
+day_thu|Kamis .
+day_fri|Jum.
+day_sat|Sabtu
+day_sun|Matawari .
+diary_undo|Paulak
+diary_redo|Bahen muse
+diary_check_spelling|Pariksa ejaan
+diary_insert_time|Tambah waktu
+diary_attach_photo|Tambah foto
+diary_photo_unavailable|Foto oda lot

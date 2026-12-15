@@ -21,7 +21,32 @@ diary_open_date|Otevřít datum
 diary_invalid_date|Zadejte platné datum ve formátu RRRR-MM-DD.
 diary_empty|V deníku zatím nejsou žádné záznamy.
 diary_conflict|Tento záznam se změnil. Před zavřením zkopírujte své úpravy a potom záznam znovu otevřete.
+focus_calendar|Kalendář
+month_1|Leden %d
+month_2|Únor %d
+month_3|Březen %d
+month_4|Duben %d
+month_5|Květen %d
+month_6|Červen %d
+month_7|Červenec %d
+month_8|Srpen %d
+month_9|Září %d
+month_10|Říjen %d
+month_11|Listopad %d
+month_12|Prosinec %d
+day_mon|Po
+day_tue|Út
+day_wed|St
+day_thu|Čt
+day_fri|Pá
+day_sat|So
+day_sun|Ne
+diary_undo|Zpět
+diary_redo|Znovu
 diary_check_spelling|Opravit pravopis
+diary_insert_time|Vložit čas
+diary_attach_photo|Přiložit fotku
+diary_photo_unavailable|Tato fotka není v tomto zařízení. Zůstává v zařízení nebo uzlu, který fotky uchovává.
 diary_spelling_title|Opravit pravopis pomocí AI?
 diary_spelling_send|Když klepnete na hvězdičky, Inner Breeze odešle text tohoto zápisu na api.waozi.xyz. Pravopis opraví model GLM od Z.ai. Fotky se ke kontrole neposílají.
 diary_spelling_usage|Každá kontrola čerpá z bezplatného denního limitu AI vašeho účtu. Změny můžete vrátit zpět. Pokud odmítnete, AI zůstane vypnutá.

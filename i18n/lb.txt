@@ -11,3 +11,29 @@ diary_preview|Virschau
 diary_gallery|Fotogalerie
 diary_gallery_insert|Foto afügen
 diary_gallery_empty|Keng Fotoe fir dësen Dag
+focus_calendar|Kalenner
+month_1|Januar %d
+month_2|Februar %d
+month_3|Mäerz %d
+month_4|Abrëll %d
+month_5|Mee %d
+month_6|Juni %d
+month_7|Juli %d
+month_8|August %d
+month_9|September %d
+month_10|Oktober %d
+month_11|November %d
+month_12|Dezember %d
+day_mon|Mo
+day_tue|Di
+day_wed|Mi
+day_thu|Do
+day_fri|Fr
+day_sat|Sa
+day_sun|Sonn
+diary_undo|Réckgängeg maachen
+diary_redo|Widderhuelen
+diary_check_spelling|Rechtschreiwung iwwerpréiwen
+diary_insert_time|Zäit afügen
+diary_attach_photo|Foto bäifügen
+diary_photo_unavailable|Foto net disponibel

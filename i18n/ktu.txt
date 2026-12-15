@@ -11,3 +11,29 @@ diary_preview|Kutala
 diary_gallery|Galerie ya bafoto
 diary_gallery_insert|Tula foto
 diary_gallery_empty|Bafoto kele ve sambu na kilumbu yai.
+focus_calendar|Manaka
+month_1|ya ngonda ya ntete %d
+month_2|ya ngonda ya zole %d
+month_3|ya ngonda ya tatu %d
+month_4|ya ngonda ya iya %d
+month_5|ya ngonda ya tanu %d
+month_6|ya ngonda ya sambanu %d
+month_7|Yuli %d
+month_8|ya ngonda ya nana %d
+month_9|ya ngonda ya nsambwadi %d
+month_10|Kumi %d
+month_11|Novembre %d
+month_12|Desembri %d
+day_mon|Kizole
+day_tue|Kizole
+day_wed|Kitatu
+day_thu|Kiya
+day_fri|Kitanu
+day_sat|Kilumbu
+day_sun|Ntangu
+diary_undo|Vutula
+diary_redo|Sala diaka
+diary_check_spelling|Tala nsoneka
+diary_insert_time|Yika ntangu
+diary_attach_photo|Yika foto
+diary_photo_unavailable|Foto kele ve

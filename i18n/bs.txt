@@ -11,3 +11,29 @@ diary_preview|Pregled
 diary_gallery|Fotogalerija
 diary_gallery_insert|Umetni fotografiju
 diary_gallery_empty|Nema fotografija za ovaj dan
+focus_calendar|Kalendar
+month_1|januar %d
+month_2|februar %d
+month_3|mart %d
+month_4|april %d
+month_5|maj %d
+month_6|juni %d
+month_7|jul %d
+month_8|avgust %d
+month_9|septembar %d
+month_10|oktobar %d
+month_11|Novembar %d
+month_12|decembar %d
+day_mon|pon
+day_tue|uto
+day_wed|sri
+day_thu|čet
+day_fri|pet
+day_sat|sub
+day_sun|ned
+diary_undo|Poništi
+diary_redo|Ponovi
+diary_check_spelling|Provjeri pravopis
+diary_insert_time|Umetni vrijeme
+diary_attach_photo|Priloži fotografiju
+diary_photo_unavailable|Fotografija nije dostupna

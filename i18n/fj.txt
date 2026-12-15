@@ -11,3 +11,29 @@ diary_preview|Rairai
 diary_gallery|Galeri ni itaba
 diary_gallery_insert|Vakacuruma e dua na itaba
 diary_gallery_empty|E sega ni dua na itaba me baleta na siga oqo.
+focus_calendar|Na ivolanivula
+month_1|Janueri %d
+month_2|Feperueri %d
+month_3|Maji %d
+month_4|Epereli %d
+month_5|Me %d
+month_6|Jiune %d
+month_7|Julai %d
+month_8|Okosita %d
+month_9|Seviteba %d
+month_10|Okotova %d
+month_11|Noveba %d
+month_12|Tiseba %d
+day_mon|Mon
+day_tue|Tusiti
+day_wed|Vukelulu
+day_thu|Lotulevu
+day_fri|Vakaraubuka
+day_sat|Vakacegu
+day_sun|Siga
+diary_undo|Vakadaroya
+diary_redo|Cakava tale
+diary_check_spelling|Dikeva na volavola
+diary_insert_time|Kuria na gauna
+diary_attach_photo|Kuria na itaba
+diary_photo_unavailable|Sega na itaba

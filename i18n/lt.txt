@@ -11,3 +11,29 @@ diary_preview|Peržiūra
 diary_gallery|Nuotraukų galerija
 diary_gallery_insert|Įterpti nuotrauką
 diary_gallery_empty|Šiai dienai nuotraukų nėra
+focus_calendar|Kalendorius
+month_1|Sausio %d
+month_2|vasario %d
+month_3|kovo %d
+month_4|Balandis %d
+month_5|gegužės %d
+month_6|birželis %d
+month_7|liepos %d
+month_8|rugpjūčio %d
+month_9|rugsėjo %d
+month_10|spalis %d
+month_11|lapkritis %d
+month_12|Gruodžio %d
+day_mon|Pirm
+day_tue|Antradienis
+day_wed|Trečiadienis
+day_thu|Ket
+day_fri|penk
+day_sat|Šešt
+day_sun|sekm
+diary_undo|Atšaukti
+diary_redo|Grąžinti
+diary_check_spelling|Tikrinti rašybą
+diary_insert_time|Įterpti laiką
+diary_attach_photo|Prisegti nuotrauką
+diary_photo_unavailable|Nuotrauka nepasiekiama

@@ -11,3 +11,29 @@ diary_preview|Relnak
 diary_gallery|Hmanthlak chiahnak
 diary_gallery_insert|Hmanthlak pakhat khumh
 diary_gallery_empty|Hi ni caah hmanthlak a um lo.
+focus_calendar|Calendar
+month_1|January %d
+month_2|February %d
+month_3|March %d
+month_4|April %d
+month_5|May %d
+month_6|June %d
+month_7|July %d
+month_8|August %d
+month_9|September %d
+month_10|October %d
+month_11|November %d
+month_12|December %d
+day_mon|Mon
+day_tue|Nithumni
+day_wed|Wed
+day_thu|Nirukni
+day_fri|Fri
+day_sat|Sat
+day_sun|Ni
+diary_undo|Kirter
+diary_redo|Tuah ṭhan
+diary_check_spelling|Cafang zohfel
+diary_insert_time|Caan chap
+diary_attach_photo|Hmanthlak chap
+diary_photo_unavailable|Hmanthlak a um lo

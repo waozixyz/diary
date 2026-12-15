@@ -11,3 +11,29 @@ diary_preview|Pratinjau
 diary_gallery|Galeri foto
 diary_gallery_insert|Sisipang foto
 diary_gallery_empty|Nénten wénten foto ring rahinané puniki.
+focus_calendar|Kalénder
+month_1|Januari %d
+month_2|Pebruari %d
+month_3|Maret %d
+month_4|April %d
+month_5|Mei %d
+month_6|Juni %d
+month_7|Juli %d
+month_8|Agustus %d
+month_9|Sasih September %d
+month_10|Oktober %d
+month_11|Sasih Nopember %d
+month_12|Desember %d
+day_mon|Saniscara
+day_tue|Selasa
+day_wed|Buda
+day_thu|Kamis
+day_fri|Sukra
+day_sat|Saniscara
+day_sun|Rahina
+diary_undo|Waliang
+diary_redo|Malihang
+diary_check_spelling|Priksa ejaan
+diary_insert_time|Tambah galah
+diary_attach_photo|Tambah foto
+diary_photo_unavailable|Foto nénten wenten

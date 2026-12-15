@@ -11,3 +11,29 @@ diary_preview|Pêşdîtîn
 diary_gallery|Galeriya wêneyan
 diary_gallery_insert|Wêneyek têxe
 diary_gallery_empty|Ji bo vê rojê wêne tune ne
+focus_calendar|Salname
+month_1|Çile %d
+month_2|Sibat %d
+month_3|Adar %d
+month_4|Avrêl %d
+month_5|Gulan %d
+month_6|Hezîran %d
+month_7|Tîrmeh %d
+month_8|Tebax %d
+month_9|Îlon %d
+month_10|Cotmeh %d
+month_11|Mijdar %d
+month_12|Kanûn %d
+day_mon|Mon
+day_tue|Sê
+day_wed|Çar
+day_thu|Thu
+day_fri|În
+day_sat|Sat
+day_sun|Roj
+diary_undo|Paşve bîne
+diary_redo|Dîsa bike
+diary_check_spelling|Rastnivîsê kontrol bike
+diary_insert_time|Demê lê zêde bike
+diary_attach_photo|Wêneyê pêve bike
+diary_photo_unavailable|Wêne tune ye

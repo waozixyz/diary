@@ -11,3 +11,29 @@ diary_preview|Neno
 diary_gallery|Ka gwoko cal
 diary_gallery_insert|Ket cal
 diary_gallery_empty|Pe tye cal mo pi nino eni.
+focus_calendar|Calendar
+month_1|Dwe me acel %d
+month_2|Dwe me aryo %d
+month_3|March %d
+month_4|April %d
+month_5|May %d
+month_6|Dwe me abicel %d
+month_7|Dwe me Abiro %d
+month_8|Dwe me Aboro %d
+month_9|Dwe me abongwen %d
+month_10|Dwe me apar %d
+month_11|Dwe me apar wiye acel %d
+month_12|Decemba %d
+day_mon|Mon
+day_tue|Ceng Abicel
+day_wed|Wed
+day_thu|Ceng Abicel
+day_fri|Ceng Abicel
+day_sat|Ceng Abicel
+day_sun|Ceng
+diary_undo|Dwok cen
+diary_redo|Tim doki
+diary_check_spelling|Coc maber
+diary_insert_time|Med cawa
+diary_attach_photo|Med cal
+diary_photo_unavailable|Cal pe tye

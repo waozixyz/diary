@@ -11,3 +11,29 @@ diary_preview|Previsualitzar
 diary_gallery|Galeria de fotos
 diary_gallery_insert|Insereix una foto
 diary_gallery_empty|No hi ha fotos per a aquest dia
+focus_calendar|Calendari
+month_1|gener %d
+month_2|febrer %d
+month_3|març %d
+month_4|abril %d
+month_5|maig %d
+month_6|juny %d
+month_7|juliol %d
+month_8|Agost %d
+month_9|setembre %d
+month_10|Octubre %d
+month_11|novembre %d
+month_12|desembre %d
+day_mon|Dl
+day_tue|Dit
+day_wed|Dc
+day_thu|Dj
+day_fri|Div
+day_sat|ds
+day_sun|Dg
+diary_undo|Desfés
+diary_redo|Refés
+diary_check_spelling|Revisa l'ortografia
+diary_insert_time|Insereix l'hora
+diary_attach_photo|Adjunta una foto
+diary_photo_unavailable|Foto no disponible

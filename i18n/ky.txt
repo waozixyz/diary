@@ -11,3 +11,29 @@ diary_preview|Алдын ала көрүү
 diary_gallery|Сүрөт галереясы
 diary_gallery_insert|Сүрөт кыстаруу
 diary_gallery_empty|Бул күнгө сүрөттөр жок
+focus_calendar|Календар
+month_1|январь %d
+month_2|февраль %d
+month_3|Март %d
+month_4|апрель %d
+month_5|Май %d
+month_6|июнь %d
+month_7|июль %d
+month_8|август %d
+month_9|сентябрь %d
+month_10|Октябрь %d
+month_11|ноябрь %d
+month_12|декабрь %d
+day_mon|Дүйш
+day_tue|Шей
+day_wed|Шар
+day_thu|Пш
+day_fri|Жм
+day_sat|Сб
+day_sun|Күн
+diary_undo|Жокко чыгаруу
+diary_redo|Кайталоо
+diary_check_spelling|Орфографияны текшерүү
+diary_insert_time|Убакыт кошуу
+diary_attach_photo|Сүрөт тиркөө
+diary_photo_unavailable|Сүрөт жеткиликсиз

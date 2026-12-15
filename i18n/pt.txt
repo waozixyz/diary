@@ -21,7 +21,32 @@ diary_open_date|Abrir data
 diary_invalid_date|Insira uma data válida no formato AAAA-MM-DD.
 diary_empty|Ainda não há entradas no diário.
 diary_conflict|Esta entrada foi alterada. Copie suas alterações antes de fechar e depois abra-a novamente.
+focus_calendar|Calendário
+month_1|Janeiro de %d
+month_2|Fevereiro de %d
+month_3|Março de %d
+month_4|Abril de %d
+month_5|Maio de %d
+month_6|Junho de %d
+month_7|Julho de %d
+month_8|Agosto de %d
+month_9|Setembro de %d
+month_10|Outubro de %d
+month_11|Novembro de %d
+month_12|Dezembro de %d
+day_mon|Seg
+day_tue|Ter
+day_wed|Qua
+day_thu|Qui
+day_fri|Sex
+day_sat|Sáb
+day_sun|Dom
+diary_undo|Desfazer
+diary_redo|Refazer
 diary_check_spelling|Corrigir ortografia
+diary_insert_time|Inserir horário
+diary_attach_photo|Anexar foto
+diary_photo_unavailable|Esta foto não está neste dispositivo. Ela fica no dispositivo ou nó que guarda as fotos.
 diary_spelling_title|Corrigir a ortografia com IA?
 diary_spelling_send|Ao tocar nas estrelas, o Inner Breeze envia o texto desta entrada para api.waozi.xyz para correção ortográfica pelo GLM da Z.ai. A revisão não inclui fotos.
 diary_spelling_usage|Cada revisão usa parte da cota diária gratuita de IA da sua conta. Você pode desfazer as alterações. Se recusar, a IA continuará desativada.

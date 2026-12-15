@@ -11,3 +11,29 @@ diary_preview|Önizləyin
 diary_gallery|Fotoqalereya
 diary_gallery_insert|Şəkil əlavə et
 diary_gallery_empty|Bu gün üçün foto yoxdur
+focus_calendar|Təqvim
+month_1|Yanvar %d
+month_2|Fevral %d
+month_3|mart %d
+month_4|aprel %d
+month_5|May %d
+month_6|İyun %d
+month_7|iyul %d
+month_8|Avqust %d
+month_9|Sentyabr %d
+month_10|oktyabr %d
+month_11|Noyabr %d
+month_12|dekabr %d
+day_mon|Bazar ertəsi
+day_tue|Çərşənbə axşamı
+day_wed|Çərşənbə
+day_thu|Cr
+day_fri|Cümə
+day_sat|Şənbə
+day_sun|Günəş
+diary_undo|Geri al
+diary_redo|Yenidən et
+diary_check_spelling|Orfoqrafiyanı yoxla
+diary_insert_time|Vaxt əlavə et
+diary_attach_photo|Foto əlavə et
+diary_photo_unavailable|Foto mövcud deyil

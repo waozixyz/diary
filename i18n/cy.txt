@@ -11,3 +11,29 @@ diary_preview|Rhagolwg
 diary_gallery|Oriel luniau
 diary_gallery_insert|Mewnosod llun
 diary_gallery_empty|Dim lluniau ar gyfer y diwrnod hwn
+focus_calendar|Calendar
+month_1|Ionawr %d
+month_2|Chwefror %d
+month_3|Mawrth %d
+month_4|Ebrill %d
+month_5|Mai %d
+month_6|Mehefin %d
+month_7|Gorffennaf %d
+month_8|Awst %d
+month_9|Medi %d
+month_10|Hydref %d
+month_11|Tachwedd %d
+month_12|Rhagfyr %d
+day_mon|Mon
+day_tue|Maw
+day_wed|Merch
+day_thu|Iau
+day_fri|Gwe
+day_sat|Sad
+day_sun|Haul
+diary_undo|Dadwneud
+diary_redo|Ail-wneud
+diary_check_spelling|Gwirio sillafu
+diary_insert_time|Mewnosod amser
+diary_attach_photo|Atodi llun
+diary_photo_unavailable|Llun ddim ar gael

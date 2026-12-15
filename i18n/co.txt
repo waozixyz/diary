@@ -11,3 +11,29 @@ diary_preview|Anteprima
 diary_gallery|Galleria di foto
 diary_gallery_insert|Inserite una foto
 diary_gallery_empty|Ùn ci sò micca ritratti per questu ghjornu.
+focus_calendar|Calendar
+month_1|ghjennaghju %d
+month_2|ferraghju %d
+month_3|marzu %d
+month_4|aprile %d
+month_5|Maghju %d
+month_6|ghjugnu %d
+month_7|lugliu %d
+month_8|Aostu %d
+month_9|settembre %d
+month_10|ottobre %d
+month_11|nuvembre %d
+month_12|dicembre %d
+day_mon|Mon
+day_tue|mar
+day_wed|mer
+day_thu|Gio
+day_fri|ven
+day_sat|Sat
+day_sun|Sun
+diary_undo|Annullà
+diary_redo|Rifà
+diary_check_spelling|Verificà l'ortografia
+diary_insert_time|Inserisce l'ora
+diary_attach_photo|Aghjunghje una foto
+diary_photo_unavailable|Foto indisponibile

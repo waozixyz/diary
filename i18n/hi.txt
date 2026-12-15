@@ -11,3 +11,29 @@ diary_preview|पूर्वावलोकन
 diary_gallery|फ़ोटो गैलरी
 diary_gallery_insert|फ़ोटो डालें
 diary_gallery_empty|इस दिन की कोई फ़ोटो नहीं है
+focus_calendar|कैलेंडर
+month_1|जनवरी %d
+month_2|फ़रवरी %d
+month_3|मार्च %d
+month_4|अप्रैल %d
+month_5|मई %d
+month_6|जून %d
+month_7|जुलाई %d
+month_8|अगस्त %d
+month_9|सितम्बर %d
+month_10|अक्टूबर %d
+month_11|नवंबर %d
+month_12|दिसंबर %d
+day_mon|सोम
+day_tue|मंगल
+day_wed|बुध
+day_thu|गुरु
+day_fri|शुक्र
+day_sat|शनि
+day_sun|रवि
+diary_undo|पूर्ववत करें
+diary_redo|फिर से करें
+diary_check_spelling|वर्तनी जाँचें
+diary_insert_time|समय डालें
+diary_attach_photo|फ़ोटो संलग्न करें
+diary_photo_unavailable|फ़ोटो उपलब्ध नहीं है

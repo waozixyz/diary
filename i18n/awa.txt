@@ -11,3 +11,29 @@ diary_preview|पूर्वावलोकन करा
 diary_gallery|फोटो गैलरी
 diary_gallery_insert|एक फोटो डालौ
 diary_gallery_empty|ई दिन के लिए कौनो फोटो नाहीं हैं।
+focus_calendar|कैलेंडर
+month_1|जनवरी %d
+month_2|फरवरी %d
+month_3|मार्च %d
+month_4|अप्रैल %d
+month_5|मई %d
+month_6|जून %d
+month_7|जुलाई %d
+month_8|अगस्त %d
+month_9|सितम्बर %d
+month_10|अक्टूबर %d
+month_11|नवंबर %d
+month_12|दिसम्बर %d
+day_mon|सोमवार
+day_tue|मंगल
+day_wed|बुध
+day_thu|गुरु
+day_fri|शुक्र
+day_sat|शनि
+day_sun|सन
+diary_undo|पहिले जइसन करौ
+diary_redo|फेर करौ
+diary_check_spelling|वर्तनी जाँचौ
+diary_insert_time|समय जोड़ौ
+diary_attach_photo|फोटो जोड़ौ
+diary_photo_unavailable|फोटो उपलब्ध नाहीं

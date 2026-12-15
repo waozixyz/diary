@@ -21,7 +21,32 @@ diary_open_date|日付を開く
 diary_invalid_date|YYYY-MM-DD 形式で有効な日付を入力してください。
 diary_empty|日記の記録はまだありません。
 diary_conflict|この記録は変更されました。閉じる前に編集内容をコピーしてから、記録を開き直してください。
+focus_calendar|カレンダー
+month_1|%d年1月
+month_2|%d年2月
+month_3|%d年3月
+month_4|%d年4月
+month_5|%d年5月
+month_6|%d年6月
+month_7|%d年7月
+month_8|%d年8月
+month_9|%d年9月
+month_10|%d年10月
+month_11|%d年11月
+month_12|%d年12月
+day_mon|月
+day_tue|火
+day_wed|水
+day_thu|木
+day_fri|金
+day_sat|土
+day_sun|日
+diary_undo|元に戻す
+diary_redo|やり直す
 diary_check_spelling|スペルを修正
+diary_insert_time|時刻を挿入
+diary_attach_photo|写真を添付
+diary_photo_unavailable|この写真はこのデバイスにありません。写真を保存しているデバイスまたはノードに残っています。
 diary_spelling_title|AI で誤字を修正しますか？
 diary_spelling_send|星のアイコンをタップすると、Inner Breeze はこの日記の本文を api.waozi.xyz に送り、Z.ai の GLM が誤字を修正します。写真はチェックの対象外です。
 diary_spelling_usage|チェックごとにアカウントの 1 日の無料 AI 利用枠を消費します。修正は元に戻せます。拒否すると AI はオフのままです。

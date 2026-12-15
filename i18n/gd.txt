@@ -11,3 +11,29 @@ diary_preview|Ro-shealladh
 diary_gallery|Gailearaidh dhealbhan
 diary_gallery_insert|Cuir dealbh a-steach
 diary_gallery_empty|Chan eil dealbhan ann airson an latha seo
+focus_calendar|Mìosachan
+month_1|Faoilleach %d
+month_2|An Gearran %d
+month_3|Am Màrt %d
+month_4|An Giblean %d
+month_5|An Cèitean %d
+month_6|An t-Ògmhios %d
+month_7|Iuchar %d
+month_8|Lùnastal %d
+month_9|Sultain %d
+month_10|An Dàmhair %d
+month_11|Samhain %d
+month_12|An Dùbhlachd %d
+day_mon|Mon
+day_tue|Tue
+day_wed|Dùin
+day_thu|Thu
+day_fri|Fri
+day_sat|Sat
+day_sun|Ghrian
+diary_undo|Neo-dhèan
+diary_redo|Ath-dhèan
+diary_check_spelling|Dearbhaich litreachadh
+diary_insert_time|Cuir a-steach an t-àm
+diary_attach_photo|Ceangail dealbh
+diary_photo_unavailable|Chan eil an dealbh ri fhaighinn

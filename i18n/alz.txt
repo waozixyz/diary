@@ -11,3 +11,29 @@ diary_preview|Lero
 diary_gallery|Kabedo mi nyuthu cal
 diary_gallery_insert|Keth cal
 diary_gallery_empty|Cal moko epe pi nindu eni.
+focus_calendar|Calendar
+month_1|Dwi mir acel %d
+month_2|Dwi mir aryo %d
+month_3|Dwi mir adek %d
+month_4|Dwi mir angwen %d
+month_5|May %d
+month_6|Dwi mir abusiel %d
+month_7|Dwi mir abiro %d
+month_8|Dwi mir abora %d
+month_9|Dwi mir abongwen %d
+month_10|Dwi mir apar %d
+month_11|Dwi mir apar wi acel %d
+month_12|Dwi mir apar wi aryo %d
+day_mon|Mon
+day_tue|Ceng kasi acel
+day_wed|Wed
+day_thu|Ceng abic
+day_fri|Ceng abic
+day_sat|Sat
+day_sun|Ceng
+diary_undo|Dwok cen
+diary_redo|Tim doki
+diary_check_spelling|Coc maber
+diary_insert_time|Med saa
+diary_attach_photo|Med cal
+diary_photo_unavailable|Cal pe tye

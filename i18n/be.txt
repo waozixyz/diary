@@ -11,3 +11,29 @@ diary_preview|Прагляд
 diary_gallery|Фотагалерэя
 diary_gallery_insert|Уставіць фота
 diary_gallery_empty|За гэты дзень няма фота
+focus_calendar|Каляндар
+month_1|студзеня %d
+month_2|лютага %d
+month_3|сакавік %d
+month_4|красавіка %d
+month_5|мая %d
+month_6|чэрвеня %d
+month_7|ліпеня %d
+month_8|жніўня %d
+month_9|верасня %d
+month_10|кастрычнік %d
+month_11|лістапада %d
+month_12|снежня %d
+day_mon|пн
+day_tue|Аўт
+day_wed|сярэд
+day_thu|чц
+day_fri|пт
+day_sat|сб
+day_sun|нд
+diary_undo|Адмяніць
+diary_redo|Паўтарыць
+diary_check_spelling|Праверыць правапіс
+diary_insert_time|Уставіць час
+diary_attach_photo|Далучыць фота
+diary_photo_unavailable|Фота недаступнае

@@ -11,3 +11,29 @@ diary_preview|Duba
 diary_gallery|Tarin hotuna
 diary_gallery_insert|Saka hoto
 diary_gallery_empty|Babu hotuna na wannan rana
+focus_calendar|Kalanda
+month_1|Janairu %d
+month_2|Fabrairu %d
+month_3|Maris %d
+month_4|Afrilu %d
+month_5|Mayu %d
+month_6|Yuni %d
+month_7|Yuli %d
+month_8|Agusta %d
+month_9|Satumba %d
+month_10|Oktoba %d
+month_11|Nuwamba %d
+month_12|Disamba %d
+day_mon|Litinin
+day_tue|Talata
+day_wed|Laraba
+day_thu|Ta
+day_fri|Jumu'a
+day_sat|Asabar
+day_sun|Rana
+diary_undo|Soke
+diary_redo|Sake yi
+diary_check_spelling|Duba rubutu
+diary_insert_time|Saka lokaci
+diary_attach_photo|Haɗa hoto
+diary_photo_unavailable|Babu hoto

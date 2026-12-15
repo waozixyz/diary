@@ -11,3 +11,29 @@ diary_preview|Rakwell
 diary_gallery|Palier luc'hskeudennoù
 diary_gallery_insert|Enlakaat ul luc'hskeudenn
 diary_gallery_empty|N'eus luc'hskeudenn ebet evit an devezh-mañ.
+focus_calendar|Deiziataer
+month_1|Genver %d
+month_2|C'hwevrer %d
+month_3|Meurzh %d
+month_4|Ebrel %d
+month_5|Mae %d
+month_6|Mezheven %d
+month_7|Gouere %d
+month_8|Eost %d
+month_9|Gwengolo %d
+month_10|Here %d
+month_11|Gwengolo %d
+month_12|Du %d
+day_mon|Lun
+day_tue|Meurzh
+day_wed|Merc'her
+day_thu|Yaou
+day_fri|Gwener
+day_sat|Sadorn
+day_sun|Heol
+diary_undo|Dizober
+diary_redo|Adober
+diary_check_spelling|Gwiriañ ar reizhskrivañ
+diary_insert_time|Ouzhpennañ an eur
+diary_attach_photo|Stagañ ur skeudenn
+diary_photo_unavailable|N'eo ket hegerz ar skeudenn

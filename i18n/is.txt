@@ -11,3 +11,29 @@ diary_preview|Forskoðun
 diary_gallery|Myndasafn
 diary_gallery_insert|Setja inn mynd
 diary_gallery_empty|Engar myndir fyrir þennan dag
+focus_calendar|Dagatal
+month_1|janúar %d
+month_2|febrúar %d
+month_3|mars %d
+month_4|apríl %d
+month_5|maí %d
+month_6|júní %d
+month_7|júlí %d
+month_8|ágúst %d
+month_9|september %d
+month_10|október %d
+month_11|nóvember %d
+month_12|desember %d
+day_mon|mán
+day_tue|Þri
+day_wed|Mið
+day_thu|Fim
+day_fri|fös
+day_sat|lau
+day_sun|Sun
+diary_undo|Afturkalla
+diary_redo|Endurtaka
+diary_check_spelling|Athuga stafsetningu
+diary_insert_time|Setja inn tíma
+diary_attach_photo|Hengja mynd við
+diary_photo_unavailable|Mynd ekki tiltæk

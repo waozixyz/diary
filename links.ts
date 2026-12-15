@@ -1,11 +1,11 @@
 import type { PhotoDownload } from "./attachments";
 import type { DiaryGalleryItem } from "./gallery";
 import { startDiaryPhoto } from "./photo";
+import type { PhotoAccess } from "./photo";
 import { openDiaryDay } from "./view";
 import { sameDiaryEntry } from "./records";
 import { diaryId, diarySource } from "./account";
 import type { DiaryWrite } from "./account";
-import type { BoundSession } from "ziran/mesh/login";
 import type { Status } from "ziran/rpc/reply";
 import type { LinkOpen, LinkProvider, LinkRead } from "waozi/habits/links";
 
@@ -22,7 +22,7 @@ export function diaryLinkProvider(
   current: () => boolean,
   changed: () => void,
   request: () => void,
-  session?: () => BoundSession | undefined,
+  photos?: PhotoAccess,
   onOpen?: () => void
 ): LinkProvider & { refreshOpen: () => void } {
   let refreshOpen = () => {};
@@ -45,11 +45,9 @@ export function diaryLinkProvider(
         ? undefined
         : (destination: string, preview: boolean, edge: number) => {
             const plan = current() ? download(destination, preview) : undefined;
-            return plan === undefined ||
-              (session === undefined && plan.replica === undefined) ||
-              (edge > 0 && plan.size > 5 * 1024 * 1024)
+            return plan === undefined || (edge > 0 && plan.size > 5 * 1024 * 1024)
               ? undefined
-              : startDiaryPhoto(plan, session ?? (() => undefined), current, edge);
+              : startDiaryPhoto(plan, photos, current, edge);
           };
     function savedResult(status: Status | "pending"): Status | "pending" {
       if (status === "ok") {

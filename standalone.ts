@@ -25,7 +25,12 @@ import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
 import { diaryLinkProvider } from "./links";
 import { diaryScope, sameDiaryScope } from "./scope";
 import type { DiaryScope } from "./scope";
-import { closeDiaryDay, diaryDaySaved, diaryPhotoFrame } from "./view";
+import {
+  closeDiaryDay,
+  diaryDaySaved,
+  diaryPhotoFrame,
+  refreshDiaryGallery
+} from "./view";
 
 interface SelectedDiary extends LinkServiceSession {
   selection: DiaryScope;
@@ -254,7 +259,10 @@ export function startDiary(
       },
       refresh,
       requestUpload,
-      () => sync.session(),
+      {
+        session: () => sync.session(),
+        authorizeBlob: (namespace, address) => sync.authorizeBlob(namespace, address)
+      },
       opened
     );
     provider.read = () => {
@@ -285,6 +293,7 @@ export function startDiary(
         }
         initialSync = false;
         provider.refreshOpen();
+        refreshDiaryGallery();
         const outbox = journal.store.uploads(1);
         if (outbox.status === "ok") {
           uploading = outbox.writes.length > 0;

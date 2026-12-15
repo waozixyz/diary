@@ -11,3 +11,29 @@ diary_preview|Get avan
 diary_gallery|Galeri portre
 diary_gallery_insert|Met en portre
 diary_gallery_empty|Napa okenn portre pou sa zour.
+focus_calendar|Kalandriye
+month_1|Zanvye %d
+month_2|Fevriye %d
+month_3|Mars %d
+month_4|Avril %d
+month_5|Me %d
+month_6|Zen %d
+month_7|Zilyet %d
+month_8|Out %d
+month_9|Septanm %d
+month_10|Oktob %d
+month_11|Novanm %d
+month_12|Desanm %d
+day_mon|Lendi
+day_tue|Mardi
+day_wed|Merkredi
+day_thu|Zedi
+day_fri|Vandredi
+day_sat|Sanmdi
+day_sun|Sun
+diary_undo|Anile
+diary_redo|Refere
+diary_check_spelling|Verifye lortograf
+diary_insert_time|Azout ler
+diary_attach_photo|Azout foto
+diary_photo_unavailable|Foto pa disponib

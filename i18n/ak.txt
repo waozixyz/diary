@@ -11,3 +11,29 @@ diary_preview|Hwɛ kane
 diary_gallery|Mfonini ahorow a wɔde kyerɛ
 diary_gallery_insert|Fa mfonini bi hyɛ mu
 diary_gallery_empty|Mfonini biara nni hɔ ma da yi.
+focus_calendar|Kalenda a wɔde yɛ adwuma
+month_1|Ɔpɛpɔn %d
+month_2|Ɔpɛpɔn %d
+month_3|March %d
+month_4|Ayɛwohomumɔ %d
+month_5|May %d
+month_6|June %d
+month_7|Ɔpɛpɔn %d
+month_8|Ɔpɛpɔn %d
+month_9|Ɔpɛpɔn %d
+month_10|Ɔpɛpɔn %d
+month_11|Ɔpɛpɔn %d
+month_12|Ɔpɛpɔn %d
+day_mon|Mon
+day_tue|Nkyem
+day_wed|Dwoda
+day_thu|Thu
+day_fri|Fida
+day_sat|Kwasida
+day_sun|Owia
+diary_undo|San akyi
+diary_redo|Yɛ bio
+diary_check_spelling|Hwɛ nkyerɛwde
+diary_insert_time|Fa bere ka ho
+diary_attach_photo|Fa mfonini ka ho
+diary_photo_unavailable|Mfonini no nni hɔ

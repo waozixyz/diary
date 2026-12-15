@@ -11,3 +11,29 @@ diary_preview|Antaŭrigardo
 diary_gallery|Fotogalerio
 diary_gallery_insert|Enmeti foton
 diary_gallery_empty|Neniuj fotoj por ĉi tiu tago
+focus_calendar|Kalendaro
+month_1|januaro %d
+month_2|februaro %d
+month_3|Marto %d
+month_4|Aprilo %d
+month_5|Majo %d
+month_6|junio %d
+month_7|julio %d
+month_8|Aŭgusto %d
+month_9|septembro %d
+month_10|oktobro %d
+month_11|novembro %d
+month_12|Decembro %d
+day_mon|lun
+day_tue|mar
+day_wed|mer
+day_thu|Thu
+day_fri|ven
+day_sat|Sat
+day_sun|Suno
+diary_undo|Malfari
+diary_redo|Refari
+diary_check_spelling|Kontroli literumadon
+diary_insert_time|Enmeti horon
+diary_attach_photo|Aldoni foton
+diary_photo_unavailable|Foto ne disponebla

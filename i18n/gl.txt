@@ -11,3 +11,29 @@ diary_preview|Vista previa
 diary_gallery|Galería de fotos
 diary_gallery_insert|Inserir unha foto
 diary_gallery_empty|Non hai fotos para este día
+focus_calendar|Calendario
+month_1|xaneiro %d
+month_2|febreiro %d
+month_3|marzo %d
+month_4|abril %d
+month_5|Maio %d
+month_6|xuño %d
+month_7|xullo %d
+month_8|agosto %d
+month_9|setembro %d
+month_10|outubro %d
+month_11|novembro %d
+month_12|decembro %d
+day_mon|Lun
+day_tue|mar
+day_wed|Mér
+day_thu|Xov
+day_fri|Ven
+day_sat|Sáb
+day_sun|Dom
+diary_undo|Desfacer
+diary_redo|Refacer
+diary_check_spelling|Revisar a ortografía
+diary_insert_time|Inserir a hora
+diary_attach_photo|Anexar unha foto
+diary_photo_unavailable|Foto non dispoñible

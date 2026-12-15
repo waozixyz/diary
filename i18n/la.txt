@@ -11,3 +11,29 @@ diary_preview|Praevisio
 diary_gallery|Imaginum collectio
 diary_gallery_insert|Imaginem insere
 diary_gallery_empty|Nullae imagines huius diei
+focus_calendar|Calendarium
+month_1|Ianuarius %d
+month_2|Februarii %d
+month_3|Martius %d
+month_4|Aprilis %d
+month_5|Utinam %d
+month_6|Iunius %d
+month_7|Iulij %d
+month_8|%d Aug.
+month_9|Septembris %d
+month_10|Octobri %d
+month_11|Nov. %d
+month_12|Decembris %d
+day_mon|Mon
+day_tue|Tue
+day_wed|Wed
+day_thu|Thu
+day_fri|Fri
+day_sat|Sat
+day_sun|Sun
+diary_undo|Infectum redde
+diary_redo|Itera
+diary_check_spelling|Orthographiam inspice
+diary_insert_time|Horam insere
+diary_attach_photo|Imaginem adde
+diary_photo_unavailable|Imago non praesto est

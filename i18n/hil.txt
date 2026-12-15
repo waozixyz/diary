@@ -11,3 +11,29 @@ diary_preview|Tan-aw anay
 diary_gallery|Galeriya sang litrato
 diary_gallery_insert|Magsulod sang litrato
 diary_gallery_empty|Wala sing mga litrato para sa sini nga adlaw.
+focus_calendar|Kalendaryo
+month_1|Enero %d
+month_2|Pebrero %d
+month_3|Marso %d
+month_4|Abril %d
+month_5|Mayo %d
+month_6|Hunyo %d
+month_7|Hulyo %d
+month_8|Agosto %d
+month_9|Septyembre %d
+month_10|Oktubre %d
+month_11|Nobyembre %d
+month_12|Disyembre %d
+day_mon|Mon
+day_tue|Martes
+day_wed|Miyerkules
+day_thu|Huwebes
+day_fri|Biyernes
+day_sat|Sabado
+day_sun|Sun
+diary_undo|Ibalik
+diary_redo|Liwata
+diary_check_spelling|Usisaa ang ispeling
+diary_insert_time|Idugang ang oras
+diary_attach_photo|Ilakip ang litrato
+diary_photo_unavailable|Wala sing litrato

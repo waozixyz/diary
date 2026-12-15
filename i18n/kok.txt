@@ -11,3 +11,29 @@ diary_preview|आदीं पळोवप
 diary_gallery|फोटो गॅलरी
 diary_gallery_insert|फोटो घालचो
 diary_gallery_empty|ह्या दिसा खातीर फोटो नात.
+focus_calendar|कॅलेंडर
+month_1|जानेवारी %d
+month_2|फेब्रुवारी %d
+month_3|मार्च %d 1.1.
+month_4|एप्रिल %d
+month_5|मे %d
+month_6|जून %d 1.1.
+month_7|जुलय %d
+month_8|ऑगस्ट %d
+month_9|सप्टेंबर %d
+month_10|ऑक्टोबर %d
+month_11|नोव्हेंबर %d
+month_12|डिसेंबर %d
+day_mon|सोम
+day_tue|मंगळार
+day_wed|बुधवार 1960 वर्सा
+day_thu|गुरु
+day_fri|शुक्रार
+day_sat|शनि
+day_sun|सूर्य
+diary_undo|फाटीं घेयात
+diary_redo|परत करात
+diary_check_spelling|शब्दलेखन तपासात
+diary_insert_time|वेळ घालात
+diary_attach_photo|फोटो जोडात
+diary_photo_unavailable|फोटो उपलब्ध ना
