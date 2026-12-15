@@ -56,7 +56,16 @@
 
 .diary-split {
   flex-direction: row;
+  align-items: stretch;
   gap: 24px;
+  margin-top: 12px;
+}
+
+/* Both scroll panes need a definite height before the native editor lays out. */
+.diary-split .diary-calendar,
+.diary-split .diary-day {
+  height: 100%;
+  margin-top: 0;
 }
 
 .diary-split .diary-calendar {
