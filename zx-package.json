@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "waozi/entity": "latest",
-    "waozi/habits": "latest",
     "ziran/app": "latest",
     "ziran/bytes": "latest",
     "ziran/crypto": "latest",

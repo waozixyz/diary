@@ -8,8 +8,8 @@ import {
   encodeLinkOpen,
   installedLinksContract,
   installedLinksEndpoints
-} from "waozi/habits/links";
-import type { LinkTarget } from "waozi/habits/links";
+} from "ziran/app/links";
+import type { LinkTarget } from "ziran/app/links";
 import { createJournalSession, JournalView } from "./journal";
 import type { DiarySession } from "./journal";
 import { t } from "./locale";

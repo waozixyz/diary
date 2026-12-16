@@ -3,7 +3,7 @@ import { signal, viewport } from "ziran";
 import { LinearProgress } from "ziran/mui/linear-progress";
 import type { PointerEvent, Signal } from "ziran";
 import { today } from "ziran/time/time";
-import type { LinkProvider } from "waozi/habits/links";
+import type { LinkProvider } from "ziran/app/links";
 import { dayName } from "./changes";
 import { adjacentDay, dateTitle, DiaryCalendar, firstOfMonth } from "./calendar";
 import { DiaryEditor, DiaryTools } from "./editor";

@@ -7,7 +7,7 @@ import { sameDiaryEntry } from "./records";
 import { diaryId, diarySource } from "./account";
 import type { DiaryWrite } from "./account";
 import type { Status } from "ziran/rpc/reply";
-import type { LinkOpen, LinkProvider, LinkRead } from "waozi/habits/links";
+import type { LinkOpen, LinkProvider, LinkRead } from "ziran/app/links";
 
 export interface DiaryLink {
   read: () => LinkRead;

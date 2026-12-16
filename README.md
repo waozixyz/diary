@@ -8,8 +8,10 @@ Signed-in Diary uses its Entity account and preferred node for sync.
 On Android, restore the matching Entity account in Diary before opening an
 entry from Habits. The selected owner and node must match in both apps.
 
-`DiaryService` exports API 1 with the `xyz.waozi.habits.links` contract at
-version 1. Its read operation returns days containing authored text or a valid
+Diary uses the neutral `ziran/app/links` protocol and has no dependency on the
+Habits package. `DiaryService` exports API 1 with the existing
+`xyz.waozi.habits.links` contract at version 1; that stable wire name is retained
+for installed clients. Its read operation returns days containing authored text or a valid
 photo. Open brings up the same day editor used in the Diary window. Guests
 and mismatched account scopes receive `unavailable`. While signed out, a
 caller can read and open the journal of the historical Breeze user it supplies.

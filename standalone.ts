@@ -12,13 +12,13 @@ import { profileStore } from "waozi/entity/profile";
 import { accountSync } from "waozi/entity/inbe-sync";
 import type { AccountSync } from "waozi/entity/inbe-sync";
 import type { Status } from "ziran/rpc/reply";
-import { createLinkService, installedLinksEndpoints } from "waozi/habits/links";
+import { createLinkService, installedLinksEndpoints } from "ziran/app/links";
 import type {
   LinkOpen,
   LinkProvider,
   LinkRead,
   LinkServiceSession
-} from "waozi/habits/links";
+} from "ziran/app/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
 import type { DiaryJournal } from "./account";
 import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";

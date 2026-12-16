@@ -37,7 +37,7 @@ import { diaryDay, diaryDayEntry, diaryDays, diaryPhotoLines } from "./records";
 import { validCursor } from "waozi/entity/inbe-cursor";
 import type { AccountSyncStore, Exchange, Request, Upload } from "waozi/entity/inbe-sync";
 import type { Status } from "ziran/rpc/reply";
-import type { LinkRead } from "waozi/habits/links";
+import type { LinkRead } from "ziran/app/links";
 
 export const diaryId = "inbe.diary";
 export const diarySource = 2;
