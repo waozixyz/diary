@@ -10,6 +10,7 @@ export const toolbarFeatures = [
   "redo",
   "spelling",
   "time",
+  "print",
   "camera",
   "gallery"
 ];
@@ -83,7 +84,7 @@ export function ToolbarSettingsButton(props: { locale: number }) {
     </button>
   );
 }
-export function ToolbarSettingsPanel(props: { locale: number; onPrint?: () => void }) {
+export function ToolbarSettingsPanel(props: { locale: number }) {
   const locale = props.locale;
   return toolbarSettings.value ? (
     <Dialog
@@ -100,19 +101,6 @@ export function ToolbarSettingsPanel(props: { locale: number; onPrint?: () => vo
     >
       <h2>{t(locale, "diary_toolbar_settings")}</h2>
       <DialogBody>
-        {props.onPrint !== undefined ? (
-          <button
-            id="diary-configure-print"
-            className="mui-text diary-icon-button"
-            aria-label={featureLabel(locale, "print")}
-            onClick={() => {
-              toolbarSettings.value = false;
-              props.onPrint?.();
-            }}
-          >
-            <DiaryIcon name="print" />
-          </button>
-        ) : null}
         <div className="diary-feature-list">
           {toolbarOrder.value.map((key, index) => (
             <div className="diary-feature-row">

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Put toolbar settings at the top right beside the date, and make Print a
+  toolbar item you can show, hide and reorder. Opening Print no longer crashes
+  on Android.
 - Show scanning as unavailable in browsers instead of failing the web build.
 - Place toolbar settings beside the date selector, use icon controls, hide Camera by default and keep Print inside settings.
 

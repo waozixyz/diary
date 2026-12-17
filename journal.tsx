@@ -303,6 +303,7 @@ export function JournalView(props: { session: DiarySession; locale: () => number
           >
             <DiaryIcon name="next" />
           </button>
+          <ToolbarSettingsButton locale={locale} />
         </header>
         <div className="diary-navigation">
           <div className="diary-date-tools">
@@ -323,10 +324,13 @@ export function JournalView(props: { session: DiarySession; locale: () => number
             >
               <DiaryIcon name="calendar" />
             </button>
-            <ToolbarSettingsButton locale={locale} />
           </div>
           {calendarOpen.value && !split ? undefined : (
-            <DiaryTools locale={props.locale} onScan={props.session.requestScan} />
+            <DiaryTools
+              locale={props.locale}
+              onScan={props.session.requestScan}
+              onPrint={props.session.printing.open}
+            />
           )}
         </div>
         <p role="alert" when={diary.error.value !== "" && diary.error.value !== "ok"}>
@@ -352,7 +356,7 @@ export function JournalView(props: { session: DiarySession; locale: () => number
           ) : undefined}
         </div>
       </div>
-      <ToolbarSettingsPanel locale={locale} onPrint={props.session.printing.open} />
+      <ToolbarSettingsPanel locale={locale} />
       <PaperPanel session={props.session.printing} />
       <PaperPanel session={props.session.listPrinting} />
       {props.session.scanOpened.value ? (
