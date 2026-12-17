@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Print your existing diary entries, or new blank pages, from the same print settings.
 - Hide Print from the toolbar by default and reorder toolbar items by dragging
   their handle, without separate up and down buttons.
 - Save while typing after a two second pause instead of between words, and keep

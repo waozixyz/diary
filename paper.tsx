@@ -5,7 +5,13 @@ import { t } from "./locale";
 /** Printing owns templates, imposition, parts, preview and output. */
 export function createDiaryPaper(
   current: () =>
-    { id: string; lists: DiaryPrintList[]; habits?: DiaryPrintList[] } | undefined,
+    | {
+        id: string;
+        lists: DiaryPrintList[];
+        habits?: DiaryPrintList[];
+        entry?: (date: number) => string | undefined;
+      }
+    | undefined,
   locale: () => number,
   kind: "diary" | "lists" = "diary"
 ) {
@@ -20,6 +26,7 @@ export function createDiaryPaper(
             title: kind === "diary" ? "Diary" : t(locale(), "diary_lists"),
             lists: source.lists,
             habits: source.habits,
+            entry: kind === "diary" ? source.entry : undefined,
             range: { start: "2027-01-01", end: "2027-01-31" }
           };
     },

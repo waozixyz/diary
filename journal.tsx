@@ -11,6 +11,7 @@ import { t } from "./locale";
 import type { DiaryScope } from "./scope";
 import type { DiaryHostLists } from "./lists";
 import { createDiaryPaper, PaperPanel } from "./paper";
+import { diaryDayEntry } from "./records";
 import { ToolbarSettingsButton, ToolbarSettingsPanel } from "./toolbar";
 import { openScan, closeScan, scanFrame } from "./scan";
 import { ScanPanel } from "./scan-panel";
@@ -78,7 +79,13 @@ export function createJournalSession(
       ? {
           id: kind + "/" + id + "/" + diary.scopeRevision.value,
           lists: lists?.read() ?? [],
-          habits: lists?.habits?.()
+          habits: lists?.habits?.(),
+          entry: (date: number) => {
+            const document = diary.scanRead(date, diary.scopeRevision.value);
+            return document === undefined || document === ""
+              ? undefined
+              : diaryDayEntry(document, date)?.text;
+          }
         }
       : undefined;
   }
