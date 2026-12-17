@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Show scanning as unavailable in browsers instead of failing the web build.
 - Place toolbar settings beside the date selector, use icon controls, hide Camera by default and keep Print inside settings.
 
 - Use portable booklet collection/opening, confirm paper stock before output,
