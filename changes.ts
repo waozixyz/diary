@@ -6,6 +6,8 @@ import { concat } from "ziran/text/concat";
 import { encodeUtf8 } from "ziran/text/utf8";
 import { calendarDate, dayOrdinal } from "ziran/time/calendar";
 import { diaryDayEntry, diaryPhotoReferences } from "./records";
+import { diaryInk, validDiaryInk } from "./handwriting";
+import type { DiaryInk } from "./handwriting";
 
 export const diaryCollection = "private.inbe.v1.cells";
 export const diaryFilePrefix = "cell.diary.file.";
@@ -64,14 +66,17 @@ function photoMirror(text: string): { file: string; name: string }[] {
 export function writeDiaryDay(
   day: number,
   previous: string,
-  text: string
+  text: string,
+  handwriting?: DiaryInk[]
 ): DiaryFile[] | undefined {
   const date = dayName(day);
-  if (date === "") {
+  if (date === "" || (handwriting !== undefined && !validDiaryInk(handwriting))) {
     return undefined;
   }
   const photos = photoMirror(text);
   let document = JSON.stringify({ version: 1, date, text, photos });
+  if (previous === "" && handwriting !== undefined)
+    document = JSON.stringify({ version: 1, date, text, photos, handwriting });
   if (previous !== "") {
     const entry = diaryDayEntry(previous, day);
     if (entry === undefined) {
@@ -93,16 +98,24 @@ export function writeDiaryDay(
         entry.photos[index].destination === "diary:" + photos[index].file &&
         entry.photos[index].name === photos[index].name;
     }
-    if (savedText === text && samePhotos) {
+    if (
+      savedText === text &&
+      samePhotos &&
+      (handwriting === undefined ||
+        JSON.stringify(diaryInk(previous)) === JSON.stringify(handwriting))
+    ) {
       return [];
     }
     const parts = ["{"];
     let replaced: boolean = false;
     let mirrored = false;
+    let inkWritten = false;
     for (let i = 0; i < members.length; i++) {
       const member = members[i];
       const replace: boolean = !replaced && member.name === "text";
       const mirror: boolean = !mirrored && member.name === "photos";
+      const replaceInk: boolean =
+        handwriting !== undefined && !inkWritten && member.name === "handwriting";
       if (i > 0) {
         parts.push(",");
       }
@@ -113,11 +126,16 @@ export function writeDiaryDay(
             ? JSON.stringify(text)
             : mirror
               ? JSON.stringify(photos)
-              : member.text)
+              : replaceInk
+                ? JSON.stringify(handwriting)
+                : member.text)
       );
       replaced = replaced || replace;
       mirrored = mirrored || mirror;
+      inkWritten = inkWritten || replaceInk;
     }
+    if (handwriting !== undefined && !inkWritten)
+      parts.push(',"handwriting":' + JSON.stringify(handwriting));
     parts.push("}");
     document = concat(parts);
   }

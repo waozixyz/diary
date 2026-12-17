@@ -15,6 +15,9 @@ import type { DiarySession } from "./journal";
 import { t } from "./locale";
 import { diaryScope, sameDiaryScope } from "./scope";
 import type { DiaryScope } from "./scope";
+import type { DiaryHostLists } from "./lists";
+import { ToolbarSettingsButton, ToolbarSettingsPanel } from "./toolbar";
+export type { DiaryHostLists, DiaryPrintList } from "./lists";
 
 export type { DiaryScope } from "./scope";
 
@@ -22,9 +25,10 @@ export type EmbeddedDiarySession = DiarySession;
 
 export function createEmbeddedDiary(
   selectedScope: () => DiaryScope | undefined,
-  onOpen: () => void
+  onOpen: () => void,
+  lists?: DiaryHostLists
 ): EmbeddedDiarySession {
-  return createJournalSession(onOpen, selectedScope);
+  return createJournalSession(onOpen, selectedScope, lists);
 }
 
 export function EmbeddedDiary(props: {
@@ -33,7 +37,11 @@ export function EmbeddedDiary(props: {
 }) {
   return (
     <section className="diary-embedded">
+      <div className="diary-embedded-settings">
+        <ToolbarSettingsButton locale={props.locale()} />
+      </div>
       <JournalView session={props.session} locale={props.locale} />
+      <ToolbarSettingsPanel locale={props.locale()} />
     </section>
   );
 }

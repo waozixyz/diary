@@ -9,6 +9,7 @@ import { adjacentDay, dateTitle, DiaryCalendar, firstOfMonth } from "./calendar"
 import { DiaryEditor, DiaryTools } from "./editor";
 import { t } from "./locale";
 import type { DiaryScope } from "./scope";
+import type { DiaryHostLists } from "./lists";
 import { startDiary } from "./standalone";
 import type { DiaryRuntime } from "./standalone";
 import { diaryDayDate, diaryDayOpen, diaryDaySaved, saveDiaryDay } from "./view";
@@ -18,6 +19,7 @@ function wideJournal(): boolean {
 }
 
 export interface DiarySession {
+  lists?: DiaryHostLists;
   diary: DiaryRuntime;
   swipe: {
     begin: (event: PointerEvent) => boolean;
@@ -40,7 +42,8 @@ export interface DiarySession {
 
 export function createJournalSession(
   onOpen: () => void,
-  selectedScope: (() => DiaryScope | undefined) | undefined
+  selectedScope: (() => DiaryScope | undefined) | undefined,
+  lists?: DiaryHostLists
 ): DiarySession {
   const diary = startDiary(onOpen, selectedScope);
   const dateInput = signal("");
@@ -153,6 +156,7 @@ export function createJournalSession(
   }
 
   return {
+    lists,
     diary,
     swipe,
     links: diary.links,
@@ -253,7 +257,7 @@ export function JournalView(props: { session: DiarySession; locale: () => number
             </button>
           </div>
           {calendarOpen.value && !split ? undefined : (
-            <DiaryTools locale={props.locale} />
+            <DiaryTools locale={props.locale} onLists={props.session.lists?.open} />
           )}
         </div>
         <p role="alert" when={diary.error.value !== "" && diary.error.value !== "ok"}>

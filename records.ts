@@ -19,6 +19,7 @@
 //   entry, in Markdown; "photos" lists the Diary files older versions show.
 
 import { digestSha256 } from "ziran/crypto/sha256";
+import { diaryInk } from "./handwriting";
 import { encodeHex } from "ziran/bytes/hex";
 import { lastDayOfMonth } from "ziran/time/calendar";
 import { decodeUtf8, encodeUtf8 } from "ziran/text/utf8";
@@ -384,7 +385,8 @@ function diaryEntryOf(
       entry.photo = true;
     }
   }
-  entry.qualified = authored || entry.photo;
+  entry.qualified =
+    authored || entry.photo || diaryInk(decodeUtf8(bytes) ?? "").length > 0;
   return entry;
 }
 
@@ -543,6 +545,7 @@ export function sameDiaryEntry(before: string, after: string, day: number): bool
     previous === undefined ||
     next === undefined ||
     previous.text !== next.text ||
+    JSON.stringify(diaryInk(before)) !== JSON.stringify(diaryInk(after)) ||
     previous.photos.length !== next.photos.length
   ) {
     return false;

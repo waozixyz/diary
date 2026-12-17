@@ -38,6 +38,14 @@ lists and styled text. The rest of the entry stays formatted. Moving to another
 line or leaving the editor restores the formatting. The clock inserts a bold
 timestamp at the caret. Undo and redo are beside the date controls.
 
+The settings button opens toolbar configuration. Each tool can be hidden or
+shown; drag its handle vertically or use the up/down buttons to reorder it.
+Settings persist on the device and can be reset. Embedded hosts can pass a third
+`DiaryHostLists` argument to `createEmbeddedDiary`: `read()` supplies the current
+scope's printable lists (`title`, `items` with `text` and `checked`), and `open()`
+opens the host's existing Lists view. Hosts must clear their list selection when
+the journal scope changes.
+
 Text saves after 750 ms of idle time and before day navigation. Typing
 continues during pending writes. Navigation waits for those edits to save.
 A failed save keeps the current entry and offers Retry.
@@ -120,6 +128,14 @@ that serves the artifacts in the lock.
 Use `../../ziran/ziran update` from the Diary directory when intentionally
 refreshing its lock.
 
+The native scan-storage regression runs against isolated journals and a private
+Xvfb display. Build `tools/check-scan-storage.tsx` with `ziran build --target native`
+to a temporary path, then run `python3 tools/check-scan-storage.py PATH`.
+It checks date validation, durable save/read, stale-review conflicts, and journal
+isolation when switching scopes, plus bounded vector geometry, markup rejection,
+vector-only entries and preservation during text edits. It does not exercise a
+physical camera or OCR.
+
 ## Attribution
 
 Ported from the original Breeze sources, read-only:
@@ -154,6 +170,12 @@ unchanged; released versions keep reading the same records.
   Markdown, and the only source of truth; `photos` lists the Diary files
   older versions show below the entry. A real edit refreshes this compatibility
   list from the remaining Diary-file embeds, so deleting a photo stays deleted.
+- Optional `handwriting` contains original pen geometry as an array of
+  `{width,height,paths}`. Paths contain bounded SVG move/line/quadratic geometry
+  only. `diaryInkSvg` exports those paths as SVG; the editor renders them with
+  `currentColor`, independent of the editable OCR transcription. Ordinary text
+  saves preserve this field. Scan writes replace the reviewed geometry explicitly
+  and use the same expected document and account scope checks as text writes.
 
 ## API (`records.ts`)
 

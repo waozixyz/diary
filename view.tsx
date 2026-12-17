@@ -7,6 +7,10 @@ import {
   spellingStatus
 } from "./spelling";
 import { SpellingPanel } from "./spelling-dialog";
+import { diaryInk } from "./handwriting";
+import type { DiaryInk } from "./handwriting";
+import { HandwritingView } from "./handwriting-view";
+import { toolbarOrder, toolbarEnabled, featureLabel } from "./toolbar";
 import { bounds, focus, signal, viewport } from "ziran";
 import type { Element } from "ziran";
 import { clockText, localMinute, now } from "ziran/time/time";
@@ -41,6 +45,7 @@ let listDayPhotos: ListDayPhotos | undefined;
 let pendingSave: (() => string) | undefined;
 let pendingText = "";
 let savedText = "";
+const handwriting = signal<DiaryInk[]>([]);
 let saveAt = 0;
 let dayOpened = false;
 let photoLines = "";
@@ -228,6 +233,7 @@ export function diaryPhotoFrame(): boolean {
 }
 
 export function closeDiaryDay() {
+  handwriting.value = [];
   dayOpened = false;
   galleryAvailable.value = false;
   photoLines = "";
@@ -299,6 +305,7 @@ export function openDiaryDay(
   galleryPage.value = 0;
   dayGallery.value = undefined;
   savedText = diaryEntryMarkdown(entry.text, saved);
+  handwriting.value = diaryInk(document);
   saveAt = 0;
   text.value = savedText;
   references.value = show === undefined ? [] : diaryPhotoReferences(savedText, saved);
@@ -518,7 +525,12 @@ function DiaryAction(props: {
   );
 }
 
-export function DiaryDayTools(props: { labels: DiaryLabels }) {
+export function DiaryDayTools(props: {
+  labels: DiaryLabels;
+  onLists?: () => void;
+  onPrint?: () => void;
+  onScan?: () => void;
+}) {
   const labels = props.labels;
   return (
     <div
@@ -527,62 +539,107 @@ export function DiaryDayTools(props: { labels: DiaryLabels }) {
       aria-label={labels.entry}
       when={diaryDayOpen()}
     >
-      <DiaryAction
-        id="diary-undo"
-        icon="undo"
-        label={labels.undo}
-        disabled={() =>
-          !richEditorHistory(editorState).canUndo || dayGallery.value !== undefined
-        }
-        onClick={() => {
-          richEditorCommand(editorState, "undo");
-        }}
-      />
-      <DiaryAction
-        id="diary-redo"
-        icon="redo"
-        label={labels.redo}
-        disabled={() =>
-          !richEditorHistory(editorState).canRedo || dayGallery.value !== undefined
-        }
-        onClick={() => {
-          richEditorCommand(editorState, "redo");
-        }}
-      />
-      <DiaryAction
-        id="diary-check-spelling"
-        icon="spelling"
-        label={labels.spelling}
-        disabled={() => spellingBusy.value || dayGallery.value !== undefined}
-        onClick={() =>
-          checkSpelling(
-            () => text.value,
-            (corrected) => richEditorCommand(editorState, "replaceAll", corrected)
-          )
-        }
-      />
-      <DiaryAction
-        id="diary-insert-time"
-        icon="time"
-        label={labels.time}
-        disabled={() => dayGallery.value !== undefined}
-        onClick={() => {
-          richEditorCommand(
-            editorState,
-            "insert",
-            "**" + clockText(localMinute(now()) - 1) + "**"
+      {toolbarOrder.value.filter(toolbarEnabled).map((feature) => {
+        if (feature === "print" && props.onPrint !== undefined)
+          return (
+            <DiaryAction
+              id="diary-print"
+              icon="print"
+              label={featureLabel(labels.locale, "print")}
+              onClick={props.onPrint}
+            />
           );
-        }}
-      />
-      {galleryAvailable.value || dayGallery.value !== undefined ? (
-        <DiaryAction
-          id="diary-gallery-toggle"
-          icon="gallery"
-          label={labels.gallery}
-          selected={dayGallery.value !== undefined}
-          onClick={toggleGallery}
-        />
-      ) : undefined}
+        if (feature === "camera" && props.onScan !== undefined)
+          return (
+            <DiaryAction
+              id="diary-scan"
+              icon="camera"
+              label={featureLabel(labels.locale, "camera")}
+              onClick={props.onScan}
+            />
+          );
+        if (feature === "lists" && props.onLists !== undefined)
+          return (
+            <DiaryAction
+              id="diary-lists"
+              icon="lists"
+              label={featureLabel(labels.locale, "lists")}
+              onClick={props.onLists}
+            />
+          );
+        if (feature === "undo")
+          return (
+            <DiaryAction
+              id="diary-undo"
+              icon="undo"
+              label={labels.undo}
+              disabled={() =>
+                !richEditorHistory(editorState).canUndo ||
+                dayGallery.value !== undefined
+              }
+              onClick={() => {
+                richEditorCommand(editorState, "undo");
+              }}
+            />
+          );
+        if (feature === "redo")
+          return (
+            <DiaryAction
+              id="diary-redo"
+              icon="redo"
+              label={labels.redo}
+              disabled={() =>
+                !richEditorHistory(editorState).canRedo ||
+                dayGallery.value !== undefined
+              }
+              onClick={() => {
+                richEditorCommand(editorState, "redo");
+              }}
+            />
+          );
+        if (feature === "spelling")
+          return (
+            <DiaryAction
+              id="diary-check-spelling"
+              icon="spelling"
+              label={labels.spelling}
+              disabled={() => spellingBusy.value || dayGallery.value !== undefined}
+              onClick={() =>
+                checkSpelling(
+                  () => text.value,
+                  (corrected) => richEditorCommand(editorState, "replaceAll", corrected)
+                )
+              }
+            />
+          );
+        if (feature === "time")
+          return (
+            <DiaryAction
+              id="diary-insert-time"
+              icon="time"
+              label={labels.time}
+              disabled={() => dayGallery.value !== undefined}
+              onClick={() => {
+                richEditorCommand(
+                  editorState,
+                  "insert",
+                  "**" + clockText(localMinute(now()) - 1) + "**"
+                );
+              }}
+            />
+          );
+        if (feature === "gallery")
+          return galleryAvailable.value || dayGallery.value !== undefined ? (
+            <DiaryAction
+              id="diary-gallery-toggle"
+              icon="gallery"
+              label={labels.gallery}
+              selected={dayGallery.value !== undefined}
+              onClick={toggleGallery}
+            />
+          ) : undefined;
+        return undefined;
+      })}
     </div>
   );
 }
@@ -678,6 +735,7 @@ export function DiaryDayView(props: { labels: DiaryLabels }) {
         </div>
       ) : (
         <div className="diary-editor-scroll diary-entry-editor">
+          <HandwritingView ink={handwriting.value} label={labels.entry} />
           <RichEditor
             id="diary-entry-text"
             state={() => editorState}

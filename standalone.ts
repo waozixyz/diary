@@ -20,7 +20,9 @@ import type {
   LinkServiceSession
 } from "ziran/app/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
-import type { DiaryJournal } from "./account";
+import type { DiaryJournal, DiaryWrite } from "./account";
+import { dayName } from "./changes";
+import type { DiaryInk } from "./handwriting";
 import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
 import { diaryLinkProvider } from "./links";
 import { diaryScope, sameDiaryScope } from "./scope";
@@ -33,6 +35,7 @@ import {
 } from "./view";
 
 interface SelectedDiary extends LinkServiceSession {
+  provider: LinkProvider & { refreshOpen: () => void };
   selection: DiaryScope;
   accountDocument?: string;
   servicePending: () => boolean;
@@ -52,6 +55,14 @@ export interface DiaryRuntime {
   frame: () => boolean;
   open: (day: number, reveal?: boolean) => Status;
   retry: () => void;
+  scanRead: (day: number, scope: number) => string | undefined;
+  scanSave: (
+    day: number,
+    scope: number,
+    base: string,
+    text: string,
+    handwriting?: DiaryInk[]
+  ) => DiaryWrite;
   service: (request: string) => string;
   serviceFrame: () => boolean;
 }
@@ -300,10 +311,13 @@ export function startDiary(
         }
         refresh();
       },
-      { accepts: acceptsDiary, open: journal.openRecord,
+      {
+        accepts: acceptsDiary,
+        open: journal.openRecord,
         progress: (percent) => {
           if (initialSync) initialProgress.value = percent;
-        } }
+        }
+      }
     );
     if (scope.node === spellingOrigin) {
       spellingAccount({
@@ -534,6 +548,42 @@ export function startDiary(
     dates,
     error,
     scopeRevision,
+    scanRead: (day, scope) => {
+      select();
+      if (
+        scope !== scopeRevision.value ||
+        !diaryDaySaved() ||
+        active === undefined ||
+        dayName(day) === ""
+      )
+        return undefined;
+      const result = active.journal.day(day);
+      return result.status === "ok" || result.status === "missing"
+        ? result.document
+        : undefined;
+    },
+    scanSave: (day, scope, base, text, handwriting) => {
+      select();
+      const selected = active;
+      if (
+        scope !== scopeRevision.value ||
+        !diaryDaySaved() ||
+        selected === undefined ||
+        dayName(day) === ""
+      )
+        return "unavailable";
+      const result = selected.journal.save(day, base, text, handwriting);
+      const done = (status: string) => {
+        if (status === "ok" && active === selected) {
+          selected.changed();
+          selected.provider.refreshOpen?.();
+          selected.sync?.request();
+        }
+        return status;
+      };
+      if (typeof result === "string") return done(result) as Status;
+      return () => done(result()) as Status | "pending";
+    },
     achievementDays: () => {
       select();
       const selected = active;
@@ -543,7 +593,10 @@ export function startDiary(
       const data = selected.journal.achievementDays();
       return data === undefined
         ? undefined
-        : { ...data, revision: String(scopeRevision.value) + "/" + data.revision };
+        : {
+            ...data,
+            revision: String(scopeRevision.value) + "/" + data.revision
+          };
     },
     links: scopedLinks,
     frame,

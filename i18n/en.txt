@@ -42,6 +42,15 @@ day_fri|Fri
 day_sat|Sat
 day_sun|Sun
 diary_undo|Undo
+diary_print|Print diary
+diary_lists|Lists
+diary_scan|Scan paper diary
+diary_toolbar_settings|Toolbar settings
+diary_toolbar_help|Choose your tools. Drag a handle up or down, or use the arrow buttons to reorder.
+diary_move|Move
+diary_move_up|Move up
+diary_move_down|Move down
+diary_toolbar_reset|Reset toolbar
 diary_redo|Redo
 diary_check_spelling|Correct spelling
 diary_insert_time|Insert time

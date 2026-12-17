@@ -35,7 +35,12 @@ import {
 } from "./library";
 import { diaryDay, diaryDayEntry, diaryDays, diaryPhotoLines } from "./records";
 import { validCursor } from "waozi/entity/inbe-cursor";
-import type { AccountSyncStore, Exchange, Request, Upload } from "waozi/entity/inbe-sync";
+import type {
+  AccountSyncStore,
+  Exchange,
+  Request,
+  Upload
+} from "waozi/entity/inbe-sync";
 import type { Status } from "ziran/rpc/reply";
 import type { LinkRead } from "ziran/app/links";
 
@@ -45,6 +50,8 @@ const diaryMask = 16777216;
 const outboxFile = "pending-v1.json";
 const replicaFile = "replica-v1.json";
 type WriteStatus = Status | "pending";
+import { diaryInk } from "./handwriting";
+import type { DiaryInk } from "./handwriting";
 export type DiaryWrite = Status | (() => WriteStatus);
 export type DiaryImportStatus =
   "pending" | "ok" | "retry" | "unavailable" | "invalid" | "conflict" | "failed";
@@ -61,7 +68,12 @@ export interface DiaryJournal {
   day: (date: number) => { status: Status; document: string };
   dayPhotos: (date: number, text: string) => DiaryGalleryItem[];
   photoDownload: (destination: string, preview: boolean) => PhotoDownload | undefined;
-  save: (date: number, base: string, text: string) => DiaryWrite;
+  save: (
+    date: number,
+    base: string,
+    text: string,
+    handwriting?: DiaryInk[]
+  ) => DiaryWrite;
   importRows: (
     key: string,
     changes: RemoteWrite[],
@@ -598,7 +610,12 @@ export function diaryAccount(
     return ready as Status;
   }
 
-  function save(date: number, base: string, text: string): DiaryWrite {
+  function save(
+    date: number,
+    base: string,
+    text: string,
+    handwriting?: DiaryInk[]
+  ): DiaryWrite {
     if (writing) {
       let retry: DiaryWrite | undefined;
       return () => {
@@ -607,7 +624,7 @@ export function diaryAccount(
           if (writing) {
             return "pending";
           }
-          result = save(date, base, text);
+          result = save(date, base, text, handwriting);
           retry = result;
         }
         if (typeof result === "string") {
@@ -632,10 +649,10 @@ export function diaryAccount(
     if (before.document !== base) {
       return "conflict";
     }
-    if (before.status === "missing" && text === "") {
+    if (before.status === "missing" && text === "" && handwriting === undefined) {
       return "ok";
     }
-    const edits = writeDiaryDay(date, before.document, text);
+    const edits = writeDiaryDay(date, before.document, text, handwriting);
     if (edits === undefined) {
       return "invalid";
     }
@@ -756,7 +773,19 @@ export function diaryAccount(
           text = localText === "" ? original : original + "\n\n" + localText;
         }
       }
-      const edits = writeDiaryDay(date, existing.document, text);
+      const localInk = diaryInk(draft.document);
+      let mergedInk: DiaryInk[] | undefined;
+      if (localInk.length > 0) {
+        mergedInk = diaryInk(existing.document);
+        for (const ink of localInk) {
+          const encoded = JSON.stringify(ink);
+          let found = false;
+          for (const existingInk of mergedInk)
+            found = found || JSON.stringify(existingInk) === encoded;
+          if (!found) mergedInk.push(ink);
+        }
+      }
+      const edits = writeDiaryDay(date, existing.document, text, mergedInk);
       if (edits === undefined) {
         return "failed";
       }
@@ -1024,7 +1053,10 @@ export function diaryAccount(
         return "failed";
       }
       const records = Object.keys(updated).map((key) => updated[key].row);
-      const content = JSON.stringify({ cursor: progress.version, rows: records });
+      const content = JSON.stringify({
+        cursor: progress.version,
+        rows: records
+      });
       const expected = baseline === undefined ? { missing: true } : { text: baseline };
       return writeDocument(replicaFile, content, expected, () => {
         rows = updated;
@@ -1130,7 +1162,11 @@ export function diaryAccount(
     achievementDays: () =>
       released || storageFailed || generation === 0
         ? undefined
-        : { revision: String(generation), days: qualified, photos: photosCount },
+        : {
+            revision: String(generation),
+            days: qualified,
+            photos: photosCount
+          },
     openRecord,
     read,
     day,

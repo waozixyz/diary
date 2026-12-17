@@ -1,4 +1,5 @@
 import { readData, signal, type Element } from "ziran";
+import { ToolbarSettingsButton, ToolbarSettingsPanel } from "./toolbar";
 import { languageCodes, languageDirections } from "ziran/i18n/languages";
 import { profileTheme } from "waozi/entity/profile";
 import {
@@ -123,6 +124,7 @@ function Diary() {
         <div className="diary-standalone">
           <header className="diary-profile-bar">
             <h1>Diary</h1>
+            <ToolbarSettingsButton locale={locale} />
             <button
               id="diary-account"
               aria-label={t(locale, "diary_account")}
@@ -138,6 +140,7 @@ function Diary() {
             </button>
           </header>
           <JournalView session={diary} locale={() => language.value} />
+          <ToolbarSettingsPanel locale={locale} />
         </div>
       )}
     </main>

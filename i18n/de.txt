@@ -60,3 +60,13 @@ diary_spelling_error|Die Rechtschreibung kann gerade nicht geprüft werden. Vers
 diary_spelling_too_long|Dieser Eintrag ist zu lang, um ihn auf einmal zu prüfen.
 diary_spelling_none|Keine Rechtschreibfehler gefunden.
 diary_spelling_ok|OK
+
+diary_print|Tagebuch drucken
+diary_lists|Listen
+diary_scan|Papiertagebuch scannen
+diary_toolbar_settings|Werkzeugleiste anpassen
+diary_toolbar_help|Werkzeuge auswählen. Zum Sortieren den Griff nach oben oder unten ziehen oder die Pfeiltasten verwenden.
+diary_move|Verschieben
+diary_move_up|Nach oben
+diary_move_down|Nach unten
+diary_toolbar_reset|Werkzeugleiste zurücksetzen

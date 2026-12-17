@@ -1,4 +1,8 @@
 export type DiaryIconName =
+  | "print"
+  | "camera"
+  | "settings"
+  | "lists"
   | "previous"
   | "next"
   | "calendar"
@@ -11,6 +15,10 @@ export type DiaryIconName =
 
 export function DiaryIcon(props: { name: DiaryIconName }) {
   const paths: Record<string, string> = {
+    print: "M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V21H6ZM17 11H18",
+    camera: "M3 6H7L9 3H15L17 6H21V21H3ZM16 13A4 4 0 1 1 8 13A4 4 0 1 1 16 13",
+    settings: "M4 7H20M4 17H20M8 4V10M16 14V20",
+    lists: "M3 4H7V8H3ZM10 6H21M3 11H7V15H3ZM10 13H21M3 18H7V22H3ZM10 20H21",
     previous: "M15 5L8 12L15 19",
     next: "M9 5L16 12L9 19",
     calendar: "M4 5H20V20H4ZM4 10H20M8 3V7M16 3V7",

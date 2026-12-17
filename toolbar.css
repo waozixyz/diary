@@ -1,0 +1,35 @@
+.diary-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.diary-feature-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.diary-feature-row button {
+  min-width: 44px;
+  min-height: 48px;
+}
+.diary-feature-toggle {
+  flex: 1;
+  text-align: start;
+}
+.diary-drag {
+  touch-action: none;
+  cursor: grab;
+}
+.diary-edit-tools {
+  flex-wrap: wrap;
+}
+.diary-embedded-settings {
+  display: flex;
+  justify-content: flex-end;
+}
+.diary-embedded-settings button,
+#diary-settings {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+}

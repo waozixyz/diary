@@ -60,3 +60,13 @@ diary_spelling_error|Não foi possível verificar a ortografia agora. Tente nova
 diary_spelling_too_long|Esta entrada é longa demais para ser verificada de uma vez.
 diary_spelling_none|Nenhum erro de ortografia encontrado.
 diary_spelling_ok|OK
+
+diary_print|Imprimir diário
+diary_lists|Listas
+diary_scan|Digitalizar diário em papel
+diary_toolbar_settings|Configurar ferramentas
+diary_toolbar_help|Escolha as ferramentas. Arraste a alça para cima ou para baixo, ou use as setas para reordenar.
+diary_move|Mover
+diary_move_up|Subir
+diary_move_down|Descer
+diary_toolbar_reset|Redefinir ferramentas
