@@ -167,7 +167,7 @@ unchanged; released versions keep reading the same records.
   media hash, its availability or tombstone controls the attachment.
 - A day document is `{"version":1,"date":"YYYY-MM-DD","text":"...",
   "photos":[{"file":"...","name":"..."}]}`. The text is the entry, in
-  Markdown, and the only source of truth; `photos` lists the Diary files
+  Markdown; `photos` lists the Diary files
   older versions show below the entry. A real edit refreshes this compatibility
   list from the remaining Diary-file embeds, so deleting a photo stays deleted.
 - Optional `handwriting` contains original pen geometry as an array of
@@ -198,8 +198,8 @@ export function diaryEntryText(document: string, day: number): string | undefine
 - `mediaExists(hash)` plays the original library check: it answers whether
   the account's media library holds the photo with this SHA-256 (a valid,
   untrashed item). Diary-file photos qualify from their own record entry.
-- `diaryDays` answers every day with a real entry - authored text or a valid
-  photo - oldest first, as civil `YYYYMMDD` numbers. Days whose document
+- `diaryDays` answers every day with a real entry - authored text, valid pen
+  geometry or a valid photo - oldest first, as civil `YYYYMMDD` numbers. Days whose document
   does not verify or does not qualify are left out; broken or missing media
   does not qualify.
 - `diaryDay` answers the day's verified JSON document bytes as text, or
@@ -232,3 +232,33 @@ export function diaryEntryText(document: string, day: number): string | undefine
 - `standalone.ts` and `journal.tsx` - shared account selection, signed sync,
   migration service and journal view.
 - `app.tsx` and `embedded.tsx` - standalone and embedded entry points.
+
+## Paper and capture
+
+The default toolbar places Print after the timestamp clock. The top-right toolbar
+settings control visibility and order, with touch handles and labeled move buttons.
+Those device preferences use the `diary` namespace and contain no journal content.
+
+`paper.tsx` supplies the current readable scope to `waozi/printing/embedded`.
+Printing owns the date range, days per page, ruling, moon icons, cover, independent
+booklet parts, previews and output. Diary starts with January 2027 and two days per
+A5 page. Its optional host Lists adapter provides lists and habits from that host's
+current account; Diary does not open a second record store for them.
+
+`scan-capture.ts` owns camera and OCR provider lifetimes. `scan.ts` keeps the camera
+open between pages and holds one review per detected date block. Dates can be
+corrected before saving. Existing entries require an explicit Append or Replace
+choice, and a concurrent change keeps the review open until its base is refreshed.
+Moving on or closing asks before discarding unsaved reviews. An account change
+closes capture and clears the review.
+
+`standalone.ts` validates each scan read and write against the selected journal's
+scope revision and the exact reviewed document. It finishes a started outbox write
+even if the review closes. OCR text and bounded original pen geometry are separate
+document fields; correcting the text does not replace handwriting with a font.
+Recognition failures stay visible and do not save an invented entry.
+The bundled English printed-text model detects readable ISO dates; handwriting
+transcription can be incomplete and must be reviewed. Capture does not correct
+perspective. Without original template metadata, printed labels and prefilled
+task text below a date can remain in the extracted pen geometry. Long horizontal
+pen strokes and small drawn squares can resemble ruling or empty checkboxes.

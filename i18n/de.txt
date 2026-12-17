@@ -64,6 +64,37 @@ diary_spelling_ok|OK
 diary_print|Tagebuch drucken
 diary_lists|Listen
 diary_scan|Papiertagebuch scannen
+diary_scan_help|Seite aufnehmen, Datum und Text jeder Eintragung prüfen und speichern. Die Erkennung kann handgeschriebene Wörter übersehen; die Originalstriche bleiben separat erhalten.
+diary_scan_pages|Gescannte Seiten
+diary_scan_saved|Gespeicherte Einträge
+diary_scan_preview|Live-Kamerabild
+diary_scan_processing|Datum, Text und Stiftstriche werden erkannt…
+diary_scan_permission|Kamerazugriff zum Scannen des Tagebuchs erlauben.
+diary_scan_denied|Kamerazugriff verweigert. In den App-Einstellungen erlauben.
+diary_scan_unavailable|Kamera oder Texterkennung ist auf diesem Gerät nicht verfügbar.
+diary_scan_error|Aufnahme oder Erkennung fehlgeschlagen. Erneut versuchen.
+diary_scan_date_missing|Kein lesbares gedrucktes Datum gefunden. Die Seite gut beleuchten und erneut aufnehmen.
+diary_scan_no_blocks|Keine Tagebuchabschnitte erkannt. Seite neu ausrichten und erneut aufnehmen.
+diary_scan_position|Seite flach halten, mit sichtbaren Datumsangaben und guter Beleuchtung.
+diary_scan_capture|Seite aufnehmen
+diary_scan_allow|Kameraeinstellungen
+diary_scan_entry|Eintrag
+diary_scan_date|Datum (JJJJ-MM-TT)
+diary_scan_date_help|Gedrucktes Datum prüfen und vor dem Speichern ein gültiges Datum eingeben.
+diary_scan_ink|Originalhandschrift
+diary_scan_text|Erkannten Text prüfen
+diary_scan_existing|Vorhandener Eintrag
+diary_scan_append|Anhängen
+diary_scan_replace|Ersetzen
+diary_scan_choose_mode|Anhängen oder Ersetzen für diesen vorhandenen Eintrag wählen.
+diary_scan_conflict|Der Eintrag wurde nach der Prüfung geändert. Vor dem Speichern den aktuellen Eintrag prüfen.
+diary_scan_save_failed|Speichern fehlgeschlagen. Der geprüfte Scan bleibt hier erhalten.
+diary_scan_entry_saved|Gespeichert
+diary_scan_save|Bestätigen und speichern
+diary_scan_discard_help|Diese Seite hat ungespeicherte Einträge. Verwerfen und fortfahren?
+diary_scan_discard|Ungespeicherte Einträge verwerfen
+diary_scan_next|Nächste Seite
+diary_scan_refresh|Aktuellen Eintrag prüfen
 diary_toolbar_settings|Werkzeugleiste anpassen
 diary_toolbar_help|Werkzeuge auswählen. Zum Sortieren den Griff nach oben oder unten ziehen oder die Pfeiltasten verwenden.
 diary_move|Verschieben

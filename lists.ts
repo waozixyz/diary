@@ -5,5 +5,6 @@ export interface DiaryPrintList {
 }
 export interface DiaryHostLists {
   read: () => DiaryPrintList[];
+  habits?: () => DiaryPrintList[] | undefined;
   open: () => void;
 }

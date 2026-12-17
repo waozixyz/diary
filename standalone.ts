@@ -51,6 +51,7 @@ export interface DiaryRuntime {
   initialProgress: Signal<number | undefined>;
   error: Signal<string>;
   scopeRevision: Signal<number>;
+  scopeId: () => string | undefined;
   links: LinkProvider;
   frame: () => boolean;
   open: (day: number, reveal?: boolean) => Status;
@@ -89,6 +90,9 @@ export function startDiary(
   let revision = "";
   let signedOut = false;
   let openingDefault = false;
+  // A review can close or change scope while a durable write is pending.
+  // Finish its storage transaction independently of the camera panel lifecycle.
+  let scanWrites: { poll: () => string; status: string }[] = [];
 
   function localStorage(): DocumentStorage {
     const existing = device;
@@ -532,8 +536,17 @@ export function startDiary(
       current.sync?.frame();
     }
     const changed = diaryPhotoFrame();
+    let scanChanged = false;
+    const retained: { poll: () => string; status: string }[] = [];
+    for (const write of scanWrites) {
+      write.status = write.poll();
+      if (write.status === "pending") retained.push(write);
+      else scanChanged = true;
+    }
+    scanWrites = retained;
     return (
       changed ||
+      scanChanged ||
       before !== status.value ||
       progress !== initialProgress.value ||
       days !== dates.value ||
@@ -543,6 +556,10 @@ export function startDiary(
   }
 
   return {
+    scopeId: () => {
+      select();
+      return active === undefined ? undefined : JSON.stringify(active.selection);
+    },
     status,
     initialProgress,
     dates,
@@ -582,7 +599,9 @@ export function startDiary(
         return status;
       };
       if (typeof result === "string") return done(result) as Status;
-      return () => done(result()) as Status | "pending";
+      const write = { poll: () => done(result()), status: "pending" };
+      scanWrites.push(write);
+      return () => write.status as Status | "pending";
     },
     achievementDays: () => {
       select();

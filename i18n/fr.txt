@@ -64,6 +64,37 @@ diary_spelling_ok|OK
 diary_print|Imprimer le journal
 diary_lists|Listes
 diary_scan|Numériser le journal papier
+diary_scan_help|Capturez une page, vérifiez chaque date et transcription, puis enregistrez. La reconnaissance peut manquer des mots manuscrits ; les traits originaux restent séparés.
+diary_scan_pages|Pages numérisées
+diary_scan_saved|Entrées enregistrées
+diary_scan_preview|Aperçu de la caméra en direct
+diary_scan_processing|Reconnaissance des dates, du texte et des traits…
+diary_scan_permission|Autorisez la caméra pour numériser votre journal.
+diary_scan_denied|Accès à la caméra refusé. Autorisez-le dans les paramètres de l’application.
+diary_scan_unavailable|La caméra ou la reconnaissance de texte est indisponible sur cet appareil.
+diary_scan_error|Échec de la capture ou de la reconnaissance. Réessayez.
+diary_scan_date_missing|Aucune date imprimée lisible trouvée. Placez la page sous un bon éclairage et capturez-la à nouveau.
+diary_scan_no_blocks|Aucune section du journal reconnue. Repositionnez la page et capturez-la à nouveau.
+diary_scan_position|Gardez la page à plat, les dates imprimées visibles et un bon éclairage.
+diary_scan_capture|Capturer la page
+diary_scan_allow|Paramètres de la caméra
+diary_scan_entry|Entrée
+diary_scan_date|Date (AAAA-MM-JJ)
+diary_scan_date_help|Vérifiez la date imprimée et saisissez une date valide avant d’enregistrer.
+diary_scan_ink|Écriture originale
+diary_scan_text|Vérifier la transcription
+diary_scan_existing|Entrée existante
+diary_scan_append|Ajouter à la fin
+diary_scan_replace|Remplacer
+diary_scan_choose_mode|Choisissez Ajouter à la fin ou Remplacer pour cette entrée existante.
+diary_scan_conflict|Cette entrée a changé après votre vérification. Vérifiez la version actuelle avant d’enregistrer.
+diary_scan_save_failed|Impossible d’enregistrer. Votre capture vérifiée reste ici.
+diary_scan_entry_saved|Enregistrée
+diary_scan_save|Confirmer et enregistrer
+diary_scan_discard_help|Cette page contient des entrées non enregistrées. Les abandonner et continuer ?
+diary_scan_discard|Abandonner les entrées non enregistrées
+diary_scan_next|Page suivante
+diary_scan_refresh|Vérifier l’entrée actuelle
 diary_toolbar_settings|Configurer les outils
 diary_toolbar_help|Choisissez vos outils. Faites glisser la poignée vers le haut ou le bas, ou utilisez les flèches pour modifier leur ordre.
 diary_move|Déplacer

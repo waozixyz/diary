@@ -9,6 +9,9 @@
     }
   },
   "dependencies": {
+    "waozi/printing": "latest",
+    "ziran/camera": "latest",
+    "ziran/ocr": "latest",
     "waozi/entity": "latest",
     "ziran/app": "latest",
     "ziran/bytes": "latest",

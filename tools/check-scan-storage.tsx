@@ -3,6 +3,7 @@ import { startDiary } from "../standalone";
 import { diaryEntryText, diaryDay, diaryDays, sameDiaryEntry } from "../records";
 import { diaryInk, diaryInkSvg, validDiaryInk } from "../handwriting";
 import { writeDiaryDay } from "../changes";
+import { scanReviewChecks } from "./scan-review-checks";
 
 const ink = [{ width: 120, height: 60, paths: ["M1 2L3 4Q5 6 7 8"] }];
 function inkChecks() {
@@ -58,6 +59,8 @@ const runtime = startDiary(
 let phase = 0,
   originalScope = 0;
 let pending: (() => string) | undefined;
+let detachedFrames = 0;
+let originalScopeId: string | undefined;
 function expect(value: boolean, label: string) {
   if (!value) throw new Error("FAIL scan storage: " + label);
   print("PASS scan storage: " + label);
@@ -68,7 +71,9 @@ function frame(): boolean {
   const scope = runtime.scopeRevision.value;
   if (phase === 0) {
     inkChecks();
+    scanReviewChecks(expect);
     originalScope = scope;
+    originalScopeId = runtime.scopeId();
     expect(runtime.scanRead(20260230, scope) === undefined, "reject invalid date");
     expect(runtime.scanRead(20260101, scope) === "", "new entry is empty");
     const result = runtime.scanSave(20260101, scope, "", "Reviewed scan", ink);
@@ -104,6 +109,10 @@ function frame(): boolean {
   } else if (phase === 3) {
     expect(scope !== originalScope, "scope revision changes");
     expect(
+      runtime.scopeId() !== originalScopeId,
+      "paper settings identity changes with account"
+    );
+    expect(
       runtime.scanRead(20260101, originalScope) === undefined,
       "reject prior scope read"
     );
@@ -115,6 +124,10 @@ function frame(): boolean {
     user = "scan-test-a";
     phase = 4;
   } else if (phase === 4) {
+    expect(
+      runtime.scopeId() === originalScopeId,
+      "paper settings identity returns to original account"
+    );
     const document = runtime.scanRead(20260101, scope);
     expect(
       document !== undefined && diaryEntryText(document, 20260101) === "Reviewed scan",
@@ -124,8 +137,42 @@ function frame(): boolean {
       JSON.stringify(diaryInk(document ?? "")) === JSON.stringify(ink),
       "stored handwriting survives scope switches"
     );
-    print("SCAN_STORAGE_COMPLETE");
+    const result = runtime.scanSave(
+      20260102,
+      scope,
+      "",
+      "Saved after review closed",
+      ink
+    );
+    if (typeof result === "string") expect(result === "ok", "start detached save");
+    else pending = result;
+    // Closing review drops its polling callback; a scope change must not
+    // abandon the storage transaction or put its data in the next journal.
+    user = "scan-test-b";
     phase = 5;
+  } else if (phase === 5) {
+    if (++detachedFrames < 10) return true;
+    if (pending !== undefined) {
+      const status = pending();
+      if (status === "pending") return true;
+      expect(status === "ok", "finish detached save across scope change");
+      pending = undefined;
+    }
+    expect(
+      runtime.scanRead(20260102, scope) === "",
+      "detached save stays out of second journal"
+    );
+    user = "scan-test-a";
+    phase = 6;
+  } else if (phase === 6) {
+    const document = runtime.scanRead(20260102, scope);
+    expect(
+      document !== undefined &&
+        diaryEntryText(document, 20260102) === "Saved after review closed",
+      "detached save persists in original journal"
+    );
+    print("SCAN_STORAGE_COMPLETE");
+    phase = 7;
   }
   return true;
 }

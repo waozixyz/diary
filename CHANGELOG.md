@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Connect Diary and Lists to the shared Printing configuration and booklet output,
+  starting with January 2027 and two days per A5 page.
+- Add continuous paper scanning with per-date review, editable transcription,
+  explicit append or replace, conflict refresh, and unsaved-review protection.
 - Add configurable toolbar visibility and ordering with touch drag handles and
   accessible move buttons. Keep the print action next to the timestamp by default.
 - Add scope-checked scan storage through the existing journal outbox, rejecting
