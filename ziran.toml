@@ -9,7 +9,7 @@ ui = true
 xyz.waozi.habits.links = 1
 
 [dependencies]
-"waozi/printing" = "4ba19fa09989682e5158dabbe8d595e9ee90823d"
+"waozi/printing" = "246c6882acbb2f556b4fdd4d6032acfaa161b919"
 "ziran/ocr" = "11ac873c19653ac62fbd8b2b1bc13b2b8cda95e0"
 "ziran/print" = "68bd2f551edc698ba1befce34b464012c8eb984b"
 "ziran/camera" = "754fc826f66eebd407769fc041c23622a31604d4"
