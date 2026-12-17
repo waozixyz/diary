@@ -115,6 +115,7 @@ closure in Diary's lock and check and build the app:
 (cd ../waozi/diary && ../../ziran/ziran install)
 node_modules/.bin/tsc -p ../waozi/diary/tsconfig.json
 ./ziran check ../waozi/diary/app.tsx
+./ziran build ../waozi/diary/app.tsx -o ../waozi/diary/build/diary.zx
 ./ziran build ../waozi/diary/app.tsx --target native -o ../waozi/diary/build/diary
 sh ../waozi/diary/android/build.sh build
 ```
@@ -127,6 +128,11 @@ When testing staged packages, point `ZIRAN_REGISTRY` at the coordinated registry
 that serves the artifacts in the lock.
 Use `../../ziran/ziran update` from the Diary directory when intentionally
 refreshing its lock.
+
+The review-decision checks also run without a display or camera:
+`../../ziran/ziran run tools/check-scan-review-headless.ts` from this directory.
+They check explicit append/replace decisions, save-once behavior, conflicts,
+unsaved review protection and scope changes.
 
 The native scan-storage regression runs against isolated journals and a private
 Xvfb display. Build `tools/check-scan-storage.tsx` with `ziran build --target native`
@@ -257,7 +263,8 @@ scope revision and the exact reviewed document. It finishes a started outbox wri
 even if the review closes. OCR text and bounded original pen geometry are separate
 document fields; correcting the text does not replace handwriting with a font.
 Recognition failures stay visible and do not save an invented entry.
-The bundled English printed-text model detects readable ISO dates; handwriting
+The bundled English printed-text model detects readable ISO dates and full
+English date headings such as `Wednesday, 23 December 2026`; handwriting
 transcription can be incomplete and must be reviewed. Capture does not correct
 perspective. Without original template metadata, printed labels and prefilled
 task text below a date can remain in the extracted pen geometry. Long horizontal

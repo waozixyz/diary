@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use portable booklet collection/opening, confirm paper stock before output,
+  and recognize full English printed dates as well as ISO dates during scans.
 - Connect Diary and Lists to the shared Printing configuration and booklet output,
   starting with January 2027 and two days per A5 page.
 - Add continuous paper scanning with per-date review, editable transcription,
