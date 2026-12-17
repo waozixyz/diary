@@ -11,6 +11,7 @@ import { t } from "./locale";
 import type { DiaryScope } from "./scope";
 import type { DiaryHostLists } from "./lists";
 import { createDiaryPaper, PaperPanel } from "./paper";
+import { ToolbarSettingsButton, ToolbarSettingsPanel } from "./toolbar";
 import { openScan, closeScan, scanFrame } from "./scan";
 import { ScanPanel } from "./scan-panel";
 import { startDiary } from "./standalone";
@@ -322,14 +323,10 @@ export function JournalView(props: { session: DiarySession; locale: () => number
             >
               <DiaryIcon name="calendar" />
             </button>
+            <ToolbarSettingsButton locale={locale} />
           </div>
           {calendarOpen.value && !split ? undefined : (
-            <DiaryTools
-              locale={props.locale}
-              onLists={props.session.lists?.open ?? props.session.listPrinting.open}
-              onPrint={props.session.printing.open}
-              onScan={props.session.requestScan}
-            />
+            <DiaryTools locale={props.locale} onScan={props.session.requestScan} />
           )}
         </div>
         <p role="alert" when={diary.error.value !== "" && diary.error.value !== "ok"}>
@@ -355,6 +352,7 @@ export function JournalView(props: { session: DiarySession; locale: () => number
           ) : undefined}
         </div>
       </div>
+      <ToolbarSettingsPanel locale={locale} onPrint={props.session.printing.open} />
       <PaperPanel session={props.session.printing} />
       <PaperPanel session={props.session.listPrinting} />
       {props.session.scanOpened.value ? (

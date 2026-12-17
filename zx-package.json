@@ -27,6 +27,7 @@
     "ziran/sync": "latest",
     "ziran/text": "latest",
     "ziran/time": "latest",
-    "ziran/ui": "latest"
+    "ziran/ui": "latest",
+    "ziran/icons": "latest"
   }
 }

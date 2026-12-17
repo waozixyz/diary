@@ -1,6 +1,7 @@
 import { readData, writeData, signal, viewport } from "ziran";
+import { Settings2 } from "ziran/icons/lucide-react";
 import { Dialog, DialogBody, DialogActions } from "ziran/ui/dialog";
-import { DiaryIcon } from "./icon";
+import { DiaryIcon, type DiaryIconName } from "./icon";
 import { t } from "./locale";
 import "./toolbar.css";
 
@@ -9,9 +10,7 @@ export const toolbarFeatures = [
   "redo",
   "spelling",
   "time",
-  "print",
   "camera",
-  "lists",
   "gallery"
 ];
 const labelKeys: Record<string, string> = {
@@ -21,7 +20,6 @@ const labelKeys: Record<string, string> = {
   time: "diary_insert_time",
   print: "diary_print",
   camera: "diary_scan",
-  lists: "diary_lists",
   gallery: "diary_gallery"
 };
 export function normalizeToolbar(value: string): string[] {
@@ -36,7 +34,15 @@ export const toolbarOrder = signal(
   normalizeToolbar(readData("diary", "toolbar-order-v1", toolbarFeatures.join(",")))
 );
 export const toolbarHidden = signal(
-  readData("diary", "toolbar-hidden-v1", "").split(",")
+  readData(
+    "diary",
+    "toolbar-hidden-v2",
+    "camera," + readData("diary", "toolbar-hidden-v1", "")
+  )
+    .split(",")
+    .filter(
+      (key, index, keys) => toolbarFeatures.includes(key) && keys.indexOf(key) === index
+    )
 );
 export const toolbarSettings = signal(false);
 export function featureLabel(locale: number, key: string): string {
@@ -49,7 +55,7 @@ function toggle(key: string) {
   toolbarHidden.value = toolbarEnabled(key)
     ? toolbarHidden.value.concat([key])
     : toolbarHidden.value.filter((item) => item !== key);
-  writeData("diary", "toolbar-hidden-v1", toolbarHidden.value.join(","));
+  writeData("diary", "toolbar-hidden-v2", toolbarHidden.value.join(","));
 }
 function move(key: string, offset: number) {
   const order = toolbarOrder.value.slice();
@@ -73,11 +79,11 @@ export function ToolbarSettingsButton(props: { locale: number }) {
         toolbarSettings.value = true;
       }}
     >
-      <DiaryIcon name="settings" />
+      <Settings2 />
     </button>
   );
 }
-export function ToolbarSettingsPanel(props: { locale: number }) {
+export function ToolbarSettingsPanel(props: { locale: number; onPrint?: () => void }) {
   const locale = props.locale;
   return toolbarSettings.value ? (
     <Dialog
@@ -94,7 +100,19 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
     >
       <h2>{t(locale, "diary_toolbar_settings")}</h2>
       <DialogBody>
-        <p>{t(locale, "diary_toolbar_help")}</p>
+        {props.onPrint !== undefined ? (
+          <button
+            id="diary-configure-print"
+            className="mui-text diary-icon-button"
+            aria-label={featureLabel(locale, "print")}
+            onClick={() => {
+              toolbarSettings.value = false;
+              props.onPrint?.();
+            }}
+          >
+            <DiaryIcon name="print" />
+          </button>
+        ) : null}
         <div className="diary-feature-list">
           {toolbarOrder.value.map((key, index) => (
             <div className="diary-feature-row">
@@ -118,15 +136,15 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
                   drag = undefined;
                 }}
               >
-                ≡
+                <DiaryIcon name="drag" />
               </button>
               <button
                 className="mui-text diary-feature-toggle"
+                aria-label={featureLabel(locale, key)}
                 aria-pressed={toolbarEnabled(key)}
                 onClick={() => toggle(key)}
               >
-                {toolbarEnabled(key) ? "✓ " : "○ "}
-                {featureLabel(locale, key)}
+                <DiaryIcon name={key as DiaryIconName} />
               </button>
               <button
                 className="mui-text"
@@ -136,7 +154,7 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
                 }
                 onClick={() => move(key, -1)}
               >
-                ↑
+                <DiaryIcon name="up" />
               </button>
               <button
                 className="mui-text"
@@ -146,7 +164,7 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
                 }
                 onClick={() => move(key, 1)}
               >
-                ↓
+                <DiaryIcon name="down" />
               </button>
             </div>
           ))}
@@ -157,9 +175,9 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
           className="mui-text"
           onClick={() => {
             toolbarOrder.value = toolbarFeatures.slice();
-            toolbarHidden.value = [];
+            toolbarHidden.value = ["camera"];
             writeData("diary", "toolbar-order-v1", toolbarFeatures.join(","));
-            writeData("diary", "toolbar-hidden-v1", "");
+            writeData("diary", "toolbar-hidden-v2", "camera");
           }}
         >
           {t(locale, "diary_toolbar_reset")}

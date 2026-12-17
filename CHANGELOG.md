@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Place toolbar settings beside the date selector, use icon controls, hide Camera by default and keep Print inside settings.
+
 - Use portable booklet collection/opening, confirm paper stock before output,
   and recognize full English printed dates as well as ISO dates during scans.
 - Connect Diary and Lists to the shared Printing configuration and booklet output,
@@ -9,7 +11,7 @@
 - Add continuous paper scanning with per-date review, editable transcription,
   explicit append or replace, conflict refresh, and unsaved-review protection.
 - Add configurable toolbar visibility and ordering with touch drag handles and
-  accessible move buttons. Keep the print action next to the timestamp by default.
+  accessible move buttons. Keep printing in the toolbar settings.
 - Add scope-checked scan storage through the existing journal outbox, rejecting
   stale review documents and changes to the selected account.
 - Preserve handwriting vectors separately from transcription, render them in the

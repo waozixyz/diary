@@ -241,8 +241,9 @@ export function diaryEntryText(document: string, day: number): string | undefine
 
 ## Paper and capture
 
-The default toolbar places Print after the timestamp clock. The top-right toolbar
-settings control visibility and order, with touch handles and labeled move buttons.
+The configure icon sits beside the date selector. Its panel controls toolbar
+visibility and order with icon buttons and drag handles; Camera starts hidden.
+Printing opens from this panel and does not occupy a toolbar slot.
 Those device preferences use the `diary` namespace and contain no journal content.
 
 `paper.tsx` supplies the current readable scope to `waozi/printing/embedded`.

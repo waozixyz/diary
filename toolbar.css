@@ -14,7 +14,14 @@
 }
 .diary-feature-toggle {
   flex: 1;
-  text-align: start;
+  display: flex;
+  justify-content: center;
+}
+.diary-feature-toggle[aria-pressed="false"] {
+  opacity: 0.45;
+}
+.diary-feature-toggle[aria-pressed="true"] {
+  background: var(--mui-selected);
 }
 .diary-drag {
   touch-action: none;

@@ -525,12 +525,7 @@ function DiaryAction(props: {
   );
 }
 
-export function DiaryDayTools(props: {
-  labels: DiaryLabels;
-  onLists?: () => void;
-  onPrint?: () => void;
-  onScan?: () => void;
-}) {
+export function DiaryDayTools(props: { labels: DiaryLabels; onScan?: () => void }) {
   const labels = props.labels;
   return (
     <div
@@ -540,15 +535,6 @@ export function DiaryDayTools(props: {
       when={diaryDayOpen()}
     >
       {toolbarOrder.value.filter(toolbarEnabled).map((feature) => {
-        if (feature === "print" && props.onPrint !== undefined)
-          return (
-            <DiaryAction
-              id="diary-print"
-              icon="print"
-              label={featureLabel(labels.locale, "print")}
-              onClick={props.onPrint}
-            />
-          );
         if (feature === "camera" && props.onScan !== undefined)
           return (
             <DiaryAction
@@ -558,42 +544,20 @@ export function DiaryDayTools(props: {
               onClick={props.onScan}
             />
           );
-        if (feature === "lists" && props.onLists !== undefined)
+        if (feature === "undo" || feature === "redo")
           return (
             <DiaryAction
-              id="diary-lists"
-              icon="lists"
-              label={featureLabel(labels.locale, "lists")}
-              onClick={props.onLists}
-            />
-          );
-        if (feature === "undo")
-          return (
-            <DiaryAction
-              id="diary-undo"
-              icon="undo"
-              label={labels.undo}
+              id={"diary-" + feature}
+              icon={feature === "undo" ? "undo" : "redo"}
+              label={feature === "undo" ? labels.undo : labels.redo}
               disabled={() =>
-                !richEditorHistory(editorState).canUndo ||
+                !(feature === "undo"
+                  ? richEditorHistory(editorState).canUndo
+                  : richEditorHistory(editorState).canRedo) ||
                 dayGallery.value !== undefined
               }
               onClick={() => {
-                richEditorCommand(editorState, "undo");
-              }}
-            />
-          );
-        if (feature === "redo")
-          return (
-            <DiaryAction
-              id="diary-redo"
-              icon="redo"
-              label={labels.redo}
-              disabled={() =>
-                !richEditorHistory(editorState).canRedo ||
-                dayGallery.value !== undefined
-              }
-              onClick={() => {
-                richEditorCommand(editorState, "redo");
+                richEditorCommand(editorState, feature === "undo" ? "undo" : "redo");
               }}
             />
           );
