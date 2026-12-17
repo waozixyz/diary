@@ -98,6 +98,4 @@ diary_scan_refresh|Conferir entrada atual
 diary_toolbar_settings|Configurar ferramentas
 diary_toolbar_help|Escolha as ferramentas. Arraste a alça para cima ou para baixo, ou use as setas para reordenar.
 diary_move|Mover
-diary_move_up|Subir
-diary_move_down|Descer
 diary_toolbar_reset|Redefinir ferramentas

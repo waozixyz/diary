@@ -1,4 +1,6 @@
-import { readData, writeData, signal, viewport } from "ziran";
+import { bounds, readData, writeData, signal, viewport } from "ziran";
+import type { KeyEvent } from "ziran";
+import { dragGesture } from "ziran/ui/drag";
 import { Settings2 } from "ziran/icons/lucide-react";
 import { Dialog, DialogBody, DialogActions } from "ziran/ui/dialog";
 import { DiaryIcon, type DiaryIconName } from "./icon";
@@ -37,8 +39,12 @@ export const toolbarOrder = signal(
 export const toolbarHidden = signal(
   readData(
     "diary",
-    "toolbar-hidden-v2",
-    "camera," + readData("diary", "toolbar-hidden-v1", "")
+    "toolbar-hidden-v3",
+    readData(
+      "diary",
+      "toolbar-hidden-v2",
+      "camera," + readData("diary", "toolbar-hidden-v1", "")
+    ) + ",print"
   )
     .split(",")
     .filter(
@@ -56,20 +62,44 @@ function toggle(key: string) {
   toolbarHidden.value = toolbarEnabled(key)
     ? toolbarHidden.value.concat([key])
     : toolbarHidden.value.filter((item) => item !== key);
-  writeData("diary", "toolbar-hidden-v2", toolbarHidden.value.join(","));
+  writeData("diary", "toolbar-hidden-v3", toolbarHidden.value.join(","));
 }
-function move(key: string, offset: number) {
-  const order = toolbarOrder.value.slice();
-  const index = order.indexOf(key),
-    target = index + offset;
-  if (index < 0 || target < 0 || target >= order.length) return;
-  const other = order[target];
-  order[target] = key;
-  order[index] = other;
+function place(key: string, target: number) {
+  const order = toolbarOrder.value.filter((item) => item !== key);
+  if (target < 0 || target > order.length) return false;
+  order.splice(target, 0, key);
+  if (order.join(",") === toolbarOrder.value.join(",")) return false;
   toolbarOrder.value = order;
-  writeData("diary", "toolbar-order-v1", order.join(","));
+  return true;
 }
-let drag: { key: string; y: number } | undefined;
+function save() {
+  writeData("diary", "toolbar-order-v1", toolbarOrder.value.join(","));
+}
+function slot(y: number): number {
+  const order = toolbarOrder.value;
+  for (let index = 0; index < order.length; index++) {
+    const row = bounds("diary-feature-" + order[index]);
+    if (row !== undefined && y < row.y + row.height / 2) return index;
+  }
+  return order.length - 1;
+}
+const drag = dragGesture({
+  handle: true,
+  tap: () => {},
+  move: (key, point) => {
+    place(key, slot(point.y));
+  },
+  drop: (key, point) => {
+    place(key, slot(point.y));
+    save();
+  }
+});
+function nudge(key: string, event: KeyEvent): boolean {
+  const offset = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+  if (offset === 0) return false;
+  if (place(key, toolbarOrder.value.indexOf(key) + offset)) save();
+  return true;
+}
 export function ToolbarSettingsButton(props: { locale: number }) {
   return (
     <button
@@ -94,35 +124,31 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
       width={() => Math.min(440, viewport().width - 24)}
       onCancel={() => {
         toolbarSettings.value = false;
-        drag = undefined;
+        drag.cancel();
       }}
       closeLabel={() => t(locale, "back_button")}
       scrollable={true}
     >
       <h2>{t(locale, "diary_toolbar_settings")}</h2>
       <DialogBody>
-        <div className="diary-feature-list">
-          {toolbarOrder.value.map((key, index) => (
-            <div className="diary-feature-row">
+        <div className="diary-feature-list" onFrame={drag.frame}>
+          {toolbarOrder.value.map((key) => (
+            <div
+              id={"diary-feature-" + key}
+              className={
+                "diary-feature-row" +
+                (drag.moving.value && drag.active.value === key ? " diary-feature-moving" : "")
+              }
+            >
               <button
                 className="mui-text diary-drag"
                 aria-label={t(locale, "diary_move") + ": " + featureLabel(locale, key)}
-                onPointerDown={(event) => {
-                  drag = { key, y: event.clientY };
-                }}
-                onPointerUp={(event) => {
-                  const start = drag;
-                  drag = undefined;
-                  if (
-                    start &&
-                    start.key === key &&
-                    Math.abs(event.clientY - start.y) >= 24
-                  )
-                    move(key, event.clientY > start.y ? 1 : -1);
-                }}
-                onPointerCancel={() => {
-                  drag = undefined;
-                }}
+                onPointerDown={(event) => drag.start(key, event)}
+                onPointerMove={drag.move}
+                onPointerUp={drag.release}
+                onPointerCancel={() => drag.cancel()}
+                onClick={(event) => drag.click(key, event)}
+                onKeyDown={(event) => nudge(key, event)}
               >
                 <DiaryIcon name="drag" />
               </button>
@@ -134,26 +160,6 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
               >
                 <DiaryIcon name={key as DiaryIconName} />
               </button>
-              <button
-                className="mui-text"
-                disabled={index === 0}
-                aria-label={
-                  t(locale, "diary_move_up") + ": " + featureLabel(locale, key)
-                }
-                onClick={() => move(key, -1)}
-              >
-                <DiaryIcon name="up" />
-              </button>
-              <button
-                className="mui-text"
-                disabled={index === toolbarOrder.value.length - 1}
-                aria-label={
-                  t(locale, "diary_move_down") + ": " + featureLabel(locale, key)
-                }
-                onClick={() => move(key, 1)}
-              >
-                <DiaryIcon name="down" />
-              </button>
             </div>
           ))}
         </div>
@@ -163,9 +169,9 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
           className="mui-text"
           onClick={() => {
             toolbarOrder.value = toolbarFeatures.slice();
-            toolbarHidden.value = ["camera"];
+            toolbarHidden.value = ["camera", "print"];
             writeData("diary", "toolbar-order-v1", toolbarFeatures.join(","));
-            writeData("diary", "toolbar-hidden-v2", "camera");
+            writeData("diary", "toolbar-hidden-v3", "camera,print");
           }}
         >
           {t(locale, "diary_toolbar_reset")}
@@ -174,7 +180,7 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
           className="mui-filled"
           onClick={() => {
             toolbarSettings.value = false;
-            drag = undefined;
+            drag.cancel();
           }}
         >
           {t(locale, "diary_spelling_ok")}

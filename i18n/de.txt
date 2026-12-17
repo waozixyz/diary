@@ -98,6 +98,4 @@ diary_scan_refresh|Aktuellen Eintrag prüfen
 diary_toolbar_settings|Werkzeugleiste anpassen
 diary_toolbar_help|Werkzeuge auswählen. Zum Sortieren den Griff nach oben oder unten ziehen oder die Pfeiltasten verwenden.
 diary_move|Verschieben
-diary_move_up|Nach oben
-diary_move_down|Nach unten
 diary_toolbar_reset|Werkzeugleiste zurücksetzen

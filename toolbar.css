@@ -27,6 +27,11 @@
   touch-action: none;
   cursor: grab;
 }
+.diary-feature-moving {
+  border-radius: 24px;
+  background: var(--mui-hover);
+  box-shadow: 0 4px 12px #0004;
+}
 .diary-edit-tools {
   flex-wrap: wrap;
 }

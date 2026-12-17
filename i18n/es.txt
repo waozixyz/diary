@@ -79,8 +79,6 @@ diary_scan_refresh|Revisar entrada actual
 diary_toolbar_settings|Configurar herramientas
 diary_toolbar_help|Elige tus herramientas. Arrastra el control hacia arriba o abajo, o usa las flechas para cambiar el orden.
 diary_move|Mover
-diary_move_up|Subir
-diary_move_down|Bajar
 diary_toolbar_reset|Restablecer herramientas
 diary_redo|Rehacer
 diary_check_spelling|Corregir ortografía

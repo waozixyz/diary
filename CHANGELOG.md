@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Hide Print from the toolbar by default and reorder toolbar items by dragging
+  their handle, without separate up and down buttons.
 - Save while typing after a two second pause instead of between words, and keep
   the calendar as it is when a save does not change which days have entries.
 - Put toolbar settings at the top right beside the date, and make Print a

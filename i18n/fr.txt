@@ -98,6 +98,4 @@ diary_scan_refresh|Vérifier l’entrée actuelle
 diary_toolbar_settings|Configurer les outils
 diary_toolbar_help|Choisissez vos outils. Faites glisser la poignée vers le haut ou le bas, ou utilisez les flèches pour modifier leur ordre.
 diary_move|Déplacer
-diary_move_up|Monter
-diary_move_down|Descendre
 diary_toolbar_reset|Réinitialiser les outils
