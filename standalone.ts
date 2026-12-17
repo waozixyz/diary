@@ -219,7 +219,14 @@ export function startDiary(
       for (let i = data.days.length - 1; i >= 0; i--) {
         next.push(data.days[i].local_date);
       }
-      dates.value = next;
+      const current = dates.value;
+      let same = current.length === next.length;
+      for (let i = 0; same && i < next.length; i++) {
+        same = current[i] === next[i];
+      }
+      if (!same) {
+        dates.value = next;
+      }
     }
   }
 

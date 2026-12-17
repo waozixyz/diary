@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Save while typing after a two second pause instead of between words, and keep
+  the calendar as it is when a save does not change which days have entries.
 - Put toolbar settings at the top right beside the date, and make Print a
   toolbar item you can show, hide and reorder. Opening Print no longer crashes
   on Android.

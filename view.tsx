@@ -327,7 +327,7 @@ function edit(value: string) {
   }
   text.value = value;
   problem.value = "";
-  saveAt = Date.now() + 750;
+  saveAt = Date.now() + 2000;
   if (openPhoto !== undefined) {
     const lines = diaryPhotoLines(value);
     if (lines === photoLines) {
