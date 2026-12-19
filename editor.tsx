@@ -26,13 +26,11 @@ function editorLabels(locale: number): DiaryLabels {
 export function DiaryTools(props: {
   locale: () => number;
   onScan?: () => void;
-  onPrint?: () => void;
 }) {
   return (
     <DiaryDayTools
       labels={editorLabels(props.locale())}
       onScan={props.onScan}
-      onPrint={props.onPrint}
     />
   );
 }

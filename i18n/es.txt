@@ -42,7 +42,6 @@ day_fri|Vie
 day_sat|Sáb
 day_sun|Dom
 diary_undo|Deshacer
-diary_print|Imprimir diario
 diary_lists|Listas
 diary_scan|Escanear diario en papel
 diary_scan_help|Captura una página, revisa cada fecha y transcripción y guarda. El reconocimiento puede omitir palabras manuscritas; los trazos originales se conservan aparte.

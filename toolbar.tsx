@@ -12,7 +12,6 @@ export const toolbarFeatures = [
   "redo",
   "spelling",
   "time",
-  "print",
   "camera",
   "gallery"
 ];
@@ -21,7 +20,6 @@ const labelKeys: Record<string, string> = {
   redo: "diary_redo",
   spelling: "diary_check_spelling",
   time: "diary_insert_time",
-  print: "diary_print",
   camera: "diary_scan",
   gallery: "diary_gallery"
 };
@@ -44,7 +42,7 @@ export const toolbarHidden = signal(
       "diary",
       "toolbar-hidden-v2",
       "camera," + readData("diary", "toolbar-hidden-v1", "")
-    ) + ",print"
+    )
   )
     .split(",")
     .filter(
@@ -169,9 +167,9 @@ export function ToolbarSettingsPanel(props: { locale: number }) {
           className="mui-text"
           onClick={() => {
             toolbarOrder.value = toolbarFeatures.slice();
-            toolbarHidden.value = ["camera", "print"];
+            toolbarHidden.value = ["camera"];
             writeData("diary", "toolbar-order-v1", toolbarFeatures.join(","));
-            writeData("diary", "toolbar-hidden-v3", "camera,print");
+            writeData("diary", "toolbar-hidden-v3", "camera");
           }}
         >
           {t(locale, "diary_toolbar_reset")}

@@ -61,7 +61,6 @@ diary_spelling_too_long|Cette entrée est trop longue pour être vérifiée en u
 diary_spelling_none|Aucune faute d’orthographe trouvée.
 diary_spelling_ok|OK
 
-diary_print|Imprimer le journal
 diary_lists|Listes
 diary_scan|Numériser le journal papier
 diary_scan_help|Capturez une page, vérifiez chaque date et transcription, puis enregistrez. La reconnaissance peut manquer des mots manuscrits ; les traits originaux restent séparés.

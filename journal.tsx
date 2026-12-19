@@ -9,9 +9,6 @@ import { adjacentDay, dateTitle, DiaryCalendar, firstOfMonth } from "./calendar"
 import { DiaryEditor, DiaryTools } from "./editor";
 import { t } from "./locale";
 import type { DiaryScope } from "./scope";
-import type { DiaryHostLists } from "./lists";
-import { createDiaryPaper, PaperPanel } from "./paper";
-import { diaryDayEntry } from "./records";
 import { ToolbarSettingsButton, ToolbarSettingsPanel } from "./toolbar";
 import { openScan, closeScan, scanFrame } from "./scan";
 import { ScanPanel } from "./scan-panel";
@@ -24,14 +21,10 @@ function wideJournal(): boolean {
 }
 
 export interface DiarySession {
-  printing: ReturnType<typeof createDiaryPaper>;
-  listPrinting: ReturnType<typeof createDiaryPaper>;
-  printLocale: Signal<number>;
   scanOpened: Signal<boolean>;
   scanScope: Signal<number>;
   requestScan: () => void;
   closeScanner: () => void;
-  lists?: DiaryHostLists;
   diary: DiaryRuntime;
   swipe: {
     begin: (event: PointerEvent) => boolean;
@@ -54,16 +47,13 @@ export interface DiarySession {
 
 export function createJournalSession(
   onOpen: () => void,
-  selectedScope: (() => DiaryScope | undefined) | undefined,
-  lists?: DiaryHostLists
+  selectedScope: (() => DiaryScope | undefined) | undefined
 ): DiarySession {
   const diary = startDiary(onOpen, selectedScope);
   const scanOpened = signal(false),
     scanScope = signal(0);
   let scanRequested = false;
   function requestScan() {
-    printing.close();
-    listPrinting.close();
     scanRequested = true;
     saveDiaryDay();
   }
@@ -72,32 +62,6 @@ export function createJournalSession(
     scanOpened.value = false;
     closeScan();
   }
-  const printLocale = signal(0);
-  function paperSource(kind: string) {
-    const id = diary.scopeId();
-    return diary.status.value === "ok" && id !== undefined
-      ? {
-          id: kind + "/" + id + "/" + diary.scopeRevision.value,
-          lists: lists?.read() ?? [],
-          habits: lists?.habits?.(),
-          entry: (date: number) => {
-            const document = diary.scanRead(date, diary.scopeRevision.value);
-            return document === undefined || document === ""
-              ? undefined
-              : diaryDayEntry(document, date)?.text;
-          }
-        }
-      : undefined;
-  }
-  const printing = createDiaryPaper(
-    () => paperSource("diary"),
-    () => printLocale.value
-  );
-  const listPrinting = createDiaryPaper(
-    () => paperSource("diary-lists"),
-    () => printLocale.value,
-    "lists"
-  );
   const dateInput = signal("");
   const invalidDate = signal(false);
   const dayPage = signal(0);
@@ -187,8 +151,6 @@ export function createJournalSession(
       startupPending = true;
       requestedDay = 0;
       calendarOpen.value = false;
-      printing.close();
-      listPrinting.close();
       closeScanner();
     }
     if (scanRequested && diaryDaySaved() && diary.status.value === "ok") {
@@ -199,11 +161,9 @@ export function createJournalSession(
       changed = true;
     }
     if (scanOpened.value) changed = scanFrame() || changed;
-    const printChanged = printing.frame();
-    const listPrintChanged = listPrinting.frame();
     const navigated = finishNavigation();
     if (!startupPending || diary.status.value !== "ok") {
-      return changed || navigated || printChanged || listPrintChanged;
+      return changed || navigated;
     }
     if (diaryDayOpen()) {
       startupPending = false;
@@ -227,10 +187,6 @@ export function createJournalSession(
     scanScope,
     requestScan,
     closeScanner,
-    printing,
-    listPrinting,
-    printLocale,
-    lists,
     diary,
     swipe,
     links: diary.links,
@@ -251,7 +207,6 @@ export function createJournalSession(
 export function JournalView(props: { session: DiarySession; locale: () => number }) {
   const { diary, calendarOpen, calendarMonth, openDay, toggleCalendar } = props.session;
   const locale = props.locale();
-  props.session.printLocale.value = locale;
   const state = diary.status.value;
   const selected = diaryDayDate() || today();
   const split = calendarOpen.value && wideJournal();
@@ -336,7 +291,6 @@ export function JournalView(props: { session: DiarySession; locale: () => number
             <DiaryTools
               locale={props.locale}
               onScan={props.session.requestScan}
-              onPrint={props.session.printing.open}
             />
           )}
         </div>
@@ -364,8 +318,6 @@ export function JournalView(props: { session: DiarySession; locale: () => number
         </div>
       </div>
       <ToolbarSettingsPanel locale={locale} />
-      <PaperPanel session={props.session.printing} />
-      <PaperPanel session={props.session.listPrinting} />
       {props.session.scanOpened.value ? (
         <ScanPanel
           locale={locale}

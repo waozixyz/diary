@@ -42,7 +42,6 @@ day_fri|Fri
 day_sat|Sat
 day_sun|Sun
 diary_undo|Undo
-diary_print|Print diary
 diary_lists|Lists
 diary_scan|Scan paper diary
 diary_scan_help|Capture a page, review each date and transcription, then save. Handwriting recognition can miss words; original pen strokes remain separate.

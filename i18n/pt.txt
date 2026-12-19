@@ -61,7 +61,6 @@ diary_spelling_too_long|Esta entrada é longa demais para ser verificada de uma 
 diary_spelling_none|Nenhum erro de ortografia encontrado.
 diary_spelling_ok|OK
 
-diary_print|Imprimir diário
 diary_lists|Listas
 diary_scan|Digitalizar diário em papel
 diary_scan_help|Capture uma página, confira cada data e transcrição e salve. O reconhecimento pode omitir palavras manuscritas; os traços originais ficam separados.

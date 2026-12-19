@@ -15,8 +15,6 @@ import type { DiarySession } from "./journal";
 import { t } from "./locale";
 import { diaryScope, sameDiaryScope } from "./scope";
 import type { DiaryScope } from "./scope";
-import type { DiaryHostLists } from "./lists";
-export type { DiaryHostLists, DiaryPrintList } from "./lists";
 
 export type { DiaryScope } from "./scope";
 
@@ -24,10 +22,9 @@ export type EmbeddedDiarySession = DiarySession;
 
 export function createEmbeddedDiary(
   selectedScope: () => DiaryScope | undefined,
-  onOpen: () => void,
-  lists?: DiaryHostLists
+  onOpen: () => void
 ): EmbeddedDiarySession {
-  return createJournalSession(onOpen, selectedScope, lists);
+  return createJournalSession(onOpen, selectedScope);
 }
 
 export function EmbeddedDiary(props: {

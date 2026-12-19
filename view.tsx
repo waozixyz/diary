@@ -528,7 +528,6 @@ function DiaryAction(props: {
 export function DiaryDayTools(props: {
   labels: DiaryLabels;
   onScan?: () => void;
-  onPrint?: () => void;
 }) {
   const labels = props.labels;
   return (
@@ -546,15 +545,6 @@ export function DiaryDayTools(props: {
               icon="camera"
               label={featureLabel(labels.locale, "camera")}
               onClick={props.onScan}
-            />
-          );
-        if (feature === "print" && props.onPrint !== undefined)
-          return (
-            <DiaryAction
-              id="diary-print"
-              icon="print"
-              label={featureLabel(labels.locale, "print")}
-              onClick={props.onPrint}
             />
           );
         if (feature === "undo" || feature === "redo")

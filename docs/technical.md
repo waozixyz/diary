@@ -40,11 +40,7 @@ timestamp at the caret. Undo and redo are beside the date controls.
 
 The settings button opens toolbar configuration. Each tool can be hidden or
 shown; drag its handle vertically or use the up/down buttons to reorder it.
-Settings persist on the device and can be reset. Embedded hosts can pass a third
-`DiaryHostLists` argument to `createEmbeddedDiary`: `read()` supplies the current
-scope's printable lists (`title`, `items` with `text` and `checked`), and `open()`
-opens the host's existing Lists view. Hosts must clear their list selection when
-the journal scope changes.
+Settings persist on the device and can be reset.
 
 Text saves after 750 ms of idle time and before day navigation. Typing
 continues during pending writes. Navigation waits for those edits to save.
@@ -243,14 +239,7 @@ export function diaryEntryText(document: string, day: number): string | undefine
 
 The configure icon sits beside the date selector. Its panel controls toolbar
 visibility and order with icon buttons and drag handles; Camera starts hidden.
-Printing opens from this panel and does not occupy a toolbar slot.
 Those device preferences use the `diary` namespace and contain no journal content.
-
-`paper.tsx` supplies the current readable scope to `waozi/printing/embedded`.
-Printing owns the date range, days per page, ruling, moon icons, cover, independent
-booklet parts, previews and output. Diary starts with January 2027 and two days per
-A5 page. Its optional host Lists adapter provides lists and habits from that host's
-current account; Diary does not open a second record store for them.
 
 `scan-capture.ts` owns camera and OCR provider lifetimes. `scan.ts` keeps the camera
 open between pages and holds one review per detected date block. Dates can be

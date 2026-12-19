@@ -61,7 +61,6 @@ diary_spelling_too_long|Dieser Eintrag ist zu lang, um ihn auf einmal zu prüfen
 diary_spelling_none|Keine Rechtschreibfehler gefunden.
 diary_spelling_ok|OK
 
-diary_print|Tagebuch drucken
 diary_lists|Listen
 diary_scan|Papiertagebuch scannen
 diary_scan_help|Seite aufnehmen, Datum und Text jeder Eintragung prüfen und speichern. Die Erkennung kann handgeschriebene Wörter übersehen; die Originalstriche bleiben separat erhalten.
