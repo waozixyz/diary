@@ -42,7 +42,7 @@ The settings button opens toolbar configuration. Each tool can be hidden or
 shown; drag its handle vertically or use the up/down buttons to reorder it.
 Settings persist on the device and can be reset.
 
-Text saves after 750 ms of idle time and before day navigation. Typing
+Text saves after two seconds of idle time and before day navigation. Typing
 continues during pending writes. Navigation waits for those edits to save.
 A failed save keeps the current entry and offers Retry.
 
@@ -259,3 +259,18 @@ transcription can be incomplete and must be reviewed. Capture does not correct
 perspective. Without original template metadata, printed labels and prefilled
 task text below a date can remain in the extracted pen geometry. Long horizontal
 pen strokes and small drawn squares can resemble ruling or empty checkboxes.
+
+
+## Native editor regression
+
+From the Diary checkout, build the production entry point with a test-only
+linker wrapper. The wrapper delivers native IME replacements directly through
+ZX and times 120 Backspace events. The Return case uses the normal X11 key path.
+The runner starts a private Xvfb server and a separate temporary journal for
+each case, checks the stored chunk, restarts Diary and navigates between days.
+
+```sh
+scratch=$(mktemp -d)
+CC="$PWD/tools/editor-cc.sh" ../../ziran/ziran build app.tsx --target native -o "$scratch/editor"
+python3 tools/check-editor.py "$scratch/editor"
+```

@@ -1,0 +1,92 @@
+"""Run the instrumented native Diary on a private X server with a new journal per case."""
+import json
+import os
+from pathlib import Path
+import select
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def stored(root):
+    for path in root.rglob('*-pending-v1.json'):
+        for row in reversed(json.loads(path.read_bytes())['writes']):
+            if row['id'].startswith('cell.diary.chunk.'):
+                chunk = json.loads(json.loads(row['document'])['document'])['value']
+                return json.loads(bytes.fromhex(chunk))['text']
+
+
+def check(binary, mode):
+    env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0', XMODIFIERS='@im=none',
+               LIBGL_ALWAYS_SOFTWARE='1')
+    for key in ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS'):
+        env.pop(key, None)
+    with tempfile.TemporaryDirectory(prefix='diary-editor-') as folder:
+        root = Path(folder)
+        env.update(HOME=folder, ZX_NAMESPACE_ROOT=folder, XDG_CONFIG_HOME=folder,
+                   XDG_CACHE_HOME=folder, XDG_DATA_HOME=folder)
+        with subprocess.Popen(['Xvfb', '-displayfd', '1', '-screen', '0', '1024x900x24',
+                               '-nolisten', 'tcp'], env=env, stdout=subprocess.PIPE) as display:
+            try:
+                assert select.select([display.stdout], [], [], 10)[0]
+                number = display.stdout.readline().decode().strip()
+                assert number.isdigit()
+                env['DISPLAY'] = ':' + number
+
+                def x(*args):
+                    return subprocess.check_output(['xdotool', *args], env=env, text=True,
+                                                   timeout=12).strip()
+
+                for reopen in (False, True):
+                    with subprocess.Popen([binary], env=env, stdout=subprocess.PIPE) as app:
+                        try:
+                            window = x('search', '--sync', '--onlyvisible', '--name', '^Diary$').splitlines()[0]
+                            x('windowsize', '--sync', window, '390', '780', 'windowfocus', window)
+                            time.sleep(1.5)
+                            x('windowsize', window, '390', '400')
+                            time.sleep(.3)
+                            x('mousemove', '--window', window, '48', '193', 'click', '1')
+                            if reopen:
+                                # Navigate away with the reduced viewport, then return
+                                # with the full viewport. The first line must be restored.
+                                x('mousemove', '--window', window, '46', '85', 'click', '1')
+                                time.sleep(.4)
+                                x('windowsize', window, '390', '780')
+                                time.sleep(.25)
+                                x('mousemove', '--window', window, '48', '138', 'click', '1')
+                                time.sleep(.5)
+                                x('mousemove', '--window', window, '48', '193', 'click', '1')
+                                x('key', 'v')
+                                assert select.select([app.stdout], [], [], 5)[0]
+                                assert app.stdout.readline().strip() == b'reopened two lines'
+                            else:
+                                if mode == 'physical':
+                                    x('type', '--delay', '65', 'Apple')
+                                    x('key', 'Return')
+                                    x('type', '--delay', '65', 'Pear')
+                                else:
+                                    x('key', mode)
+                                    assert select.select([app.stdout], [], [], 5)[0]
+                                    sample = app.stdout.readline().decode().strip()
+                                    assert sample.startswith('120 Backspaces '), sample
+                                    assert int(sample.split()[-3]) < 10, sample
+                                    print(sample)
+                                x('windowsize', window, '390', '780')
+                                for _ in range(70):
+                                    if stored(root) is not None:
+                                        break
+                                    time.sleep(.1)
+                            assert app.poll() is None
+                            assert stored(root) == 'Apple\nPear', repr(stored(root))
+                        finally:
+                            app.terminate()
+                            app.wait(timeout=10)
+                print({'q': 'IME LF', 'w': 'IME CRLF'}.get(mode, mode), 'saved and reopened exactly one newline')
+            finally:
+                display.terminate()
+                display.wait(timeout=10)
+
+
+for case in ('physical', 'q', 'w'):
+    check(str(Path(sys.argv[1]).resolve()), case)

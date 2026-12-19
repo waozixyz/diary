@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Keep Backspace responsive during composition, use one line per Enter, and
+  keep navigation reachable when the Android keyboard opens or closes.
+
 - Remove embedded printing and the dependency on Waozi Printing.
 - Reorder toolbar items by dragging
   their handle, without separate up and down buttons.
