@@ -6,6 +6,8 @@
 #include <string.h>
 #include <time.h>
 
+#include "paragraph-returns.h"
+
 void __real_zx_ui_key(unsigned long key, const char *text);
 
 static void publish(const char *text, int caret) {
@@ -13,6 +15,12 @@ static void publish(const char *text, int caret) {
 }
 
 void __wrap_zx_ui_key(unsigned long key, const char *text) {
+  // Only the returns case sets DIARY_RETURNS_OUT; other cases type these
+  // letters. Its steps run from any journal paragraph; see paragraph-returns.h.
+  if (getenv("DIARY_RETURNS_OUT") && !strncmp(zx_ui_focused_input(), "diary-entry-text", 16) &&
+      returns_step((int)key, __real_zx_ui_key)) {
+    return;
+  }
   if (key == 'b' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
     // Android publishes the whole active paragraph, then forwards Backspace
     // at offset zero to the shared editor. Exercise the actual focus handoff.

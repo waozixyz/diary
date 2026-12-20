@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Check new paragraph breaks in the middle and at the end of a long pasted
+  entry, removed again with Backspace, by keyboard and input method, in
+  standalone Diary and Inner Breeze. Unchanged text is not saved again.
+
 - Check repeated Enter and Backspace through autosaves and reopening the entry.
 
 - Remove a whole line break with Backspace after pasting Windows text. Keep

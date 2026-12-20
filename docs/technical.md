@@ -242,3 +242,20 @@ scratch=$(mktemp -d)
 CC="$PWD/tools/editor-cc.sh" ../../ziran/ziran build app.tsx --target native -o "$scratch/editor"
 python3 tools/check-editor.py "$scratch/editor"
 ```
+
+Case names after the binary run a subset, for example `returns`. That case runs
+`tools/paragraph-returns.h`, which Inner Breeze also links into its embedded
+journal check (`tests/check-diary-ime.sh` there). It pastes 47 wrapped lines and
+a long closing paragraph, then adds three paragraph breaks mid-word in a middle
+paragraph, a few words before the end and at the very end, and removes each
+with Backspace. Desktop keys use the X11 key entry. The input-method round
+grows a composition, commits it with a newline, adds one Enter key and one
+committed newline, and forwards Backspace at offset zero, as the Android host
+does. Every step checks the focused paragraph, caret, whole document and the
+visible caret line. Placing the caret and input-method edits may use the
+Android host's own caret scroll; desktop keys may not. `tools/journal_outbox.py`
+checks the journal queued for sync, including every version still in the
+outbox. Edits at one target stay inside the two-second autosave window.
+Restored text is not saved again. No paragraph break or partial composition
+is ever saved; the input-method round may save only at the pause between
+targets, and saves its final text once.

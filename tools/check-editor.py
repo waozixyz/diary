@@ -1,5 +1,4 @@
 """Run the instrumented native Diary on a private X server with a new journal per case."""
-import json
 import os
 from pathlib import Path
 import select
@@ -8,19 +7,7 @@ import sys
 import tempfile
 import time
 
-
-def stored(root):
-    for path in root.rglob('*-pending-v1.json'):
-        writes = json.loads(path.read_bytes())['writes']
-        cells = {row['id']: json.loads(json.loads(row['document'])['document'])['value']
-                 for row in writes if row['id'].startswith('cell.diary.')}
-        for key in reversed(cells):
-            if key.startswith('cell.diary.file.'):
-                manifest = json.loads(cells[key])
-                prefix = 'cell.diary.chunk.' + manifest['hash'] + '.'
-                raw = b''.join(bytes.fromhex(cells[prefix + str(i)]) for i in range(manifest['count']))
-                assert len(raw) == manifest['size']
-                return json.loads(raw)['text']
+from journal_outbox import check_returns, stored
 
 
 def check(binary, mode):
@@ -32,6 +19,10 @@ def check(binary, mode):
         root = Path(folder)
         env.update(HOME=folder, ZX_NAMESPACE_ROOT=folder, XDG_CONFIG_HOME=folder,
                    XDG_CACHE_HOME=folder, XDG_DATA_HOME=folder)
+        returns = root / 'returns'
+        if mode == 'returns':
+            returns.mkdir()
+            env['DIARY_RETURNS_OUT'] = str(returns)
         with subprocess.Popen(['Xvfb', '-displayfd', '1', '-screen', '0', '1024x900x24',
                                '-nolisten', 'tcp'], env=env, stdout=subprocess.PIPE) as display:
             try:
@@ -56,6 +47,17 @@ def check(binary, mode):
                                 x('mousemove', '--window', window, '46', '85', 'click', '1')
                                 time.sleep(.4)
                             x('mousemove', '--window', window, '48', '193', 'click', '1')
+                            if mode == 'returns':
+                                def step(key, timeout):
+                                    x('key', key)
+                                    assert select.select([app.stdout], [], [], timeout)[0]
+                                    text = app.stdout.readline().decode().strip()
+                                    print(text, flush=True)
+                                    return text
+
+                                check_returns(step, root, returns)
+                                assert app.poll() is None
+                                return
                             if mode == 'x':
                                 x('key', mode)
                                 assert select.select([app.stdout], [], [], 45)[0]
@@ -158,5 +160,6 @@ for removed in ('diary_loading', 'diary-start', 'diary-download',
                 'diary-settings', 'diary-toolbar-settings'):
     assert removed.encode('utf-16le') not in image, removed
 
-for case in ('cycles', 'b', 'x', 'm', 'k', 'j', 'physical', 'q', 'w'):
+# Optional case names after the binary run a focused subset.
+for case in sys.argv[2:] or ('cycles', 'b', 'x', 'm', 'k', 'j', 'physical', 'q', 'w', 'returns'):
     check(str(Path(sys.argv[1]).resolve()), case)
