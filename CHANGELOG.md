@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Check that repeated Enter keeps the cursor visible in a long pasted
+  paragraph with the keyboard open.
+
 - Keep account synchronization off the journal screen. Remove the toolbar
   configuration button and dialog in standalone Diary and embedded journals.
 

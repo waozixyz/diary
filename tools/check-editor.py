@@ -61,6 +61,14 @@ def check(binary, mode):
                                 assert select.select([app.stdout], [], [], 5)[0]
                                 assert app.stdout.readline().strip() == b'reopened two lines'
                             else:
+                                if mode == 'j':
+                                    x('key', 'j')
+                                    for i in range(3):
+                                        line = app.stdout.readline().decode().strip()
+                                        print(line)
+                                        assert line.startswith('split ' + str(i) + ' diary-entry-text-block-1 ')
+                                    assert app.stdout.readline().strip() == b'second split visible'
+                                    return
                                 if mode == 'physical':
                                     x('type', '--delay', '65', 'Apple')
                                     x('key', 'Return')
@@ -96,5 +104,5 @@ for removed in ('diary_loading', 'diary-start', 'diary-download',
                 'diary-settings', 'diary-toolbar-settings'):
     assert removed.encode('utf-16le') not in image, removed
 
-for case in ('physical', 'q', 'w'):
+for case in ('j', 'physical', 'q', 'w'):
     check(str(Path(sys.argv[1]).resolve()), case)

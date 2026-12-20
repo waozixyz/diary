@@ -13,6 +13,43 @@ static void publish(const char *text, int caret) {
 }
 
 void __wrap_zx_ui_key(unsigned long key, const char *text) {
+  if (key == 'j' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
+    char paste[4096] = "";
+    for (int i = 0; i < 40; i++)
+      strcat(paste, "A long pasted line in the journal. ");
+    size_t mid = strlen(paste) / 2 + 5;
+    publish(paste, (int)strlen(paste));
+    zx_ui_selection(mid, mid);
+    zx_ui_update();
+    memmove(paste + mid + 1, paste + mid, strlen(paste + mid) + 1);
+    paste[mid] = '\n';
+    publish(paste, mid + 1);
+    assert(!strcmp(zx_ui.editor.value, paste + mid + 1));
+    int first_y = zx_ui_input_node()->y;
+    for (int i = 0; i < 3; i++) {
+      Node *field = zx_ui_input_node();
+      printf("split %d %s y=%d h=%d clip=%d,%d caret=%zu\n", i,
+             zx_ui_focused_input(), field->y, field->h, field->clip.y,
+             field->clip.h, zx_ui.editor.cursor);
+      fflush(stdout);
+      assert(zx_ui.editor.cursor == 0);
+      assert(field->h > field->clip.h && field->y == first_y);
+      assert(field->y >= field->clip.y &&
+             field->y + 26 <= field->clip.y + field->clip.h);
+      zx_ui.reveal_focus = 1;
+      zx_ui_update();
+    }
+    // Enter again at the start of the remaining wrapped paragraph.
+    publish(paste + mid, 1);
+    assert(!strcmp(zx_ui_focused_input(), "diary-entry-text-block-2"));
+    assert(!strcmp(zx_ui.editor.value, paste + mid + 1));
+    Node *next = zx_ui_input_node();
+    assert(zx_ui.editor.cursor == 0 && next->y >= next->clip.y &&
+           next->y + 26 <= next->clip.y + next->clip.h);
+    puts("second split visible");
+    fflush(stdout);
+    return;
+  }
   if (strcmp(zx_ui_focused_input(), "diary-entry-text") ||
       (key != 'q' && key != 'w' && key != 'v')) {
     __real_zx_ui_key(key, text);
