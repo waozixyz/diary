@@ -13,6 +13,50 @@ static void publish(const char *text, int caret) {
 }
 
 void __wrap_zx_ui_key(unsigned long key, const char *text) {
+  if (key == 'm' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
+    const char *paste = "**A formatted paragraph**\nNext line";
+    publish(paste, (int)strlen(paste));
+    zx_ui_update();
+    int second = ui_node_find(zx_ui.bundle, "diary-entry-text-block-1");
+    assert(second >= 0);
+    int y = zx_ui.bundle->node[second].y;
+    int first = ui_node_find(zx_ui.bundle, "diary-entry-text");
+    assert(first >= 0);
+    Node *field = &zx_ui.bundle->node[first];
+    zx_ui_pointer_tap(field->x + 32, field->y + 12);
+    zx_ui_update();
+    assert(!strcmp(zx_ui.editor.value, "A formatted paragraph"));
+    zx_ui_selection(9, 9);
+    zx_ui_update();
+    second = ui_node_find(zx_ui.bundle, "diary-entry-text-block-1");
+    assert(second >= 0 && zx_ui.bundle->node[second].y == y);
+    puts("styled selection stable");
+    fflush(stdout);
+    return;
+  }
+  if (key == 'k' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
+    // A narrow 54-character word fits on one line here. Counting letters
+    // instead of measuring the rendered run used to allocate two rows.
+    char line[64];
+    memset(line, 'i', 54);
+    line[54] = 0;
+    publish(line, 54);
+    int start = zx_ui_input_node()->y;
+    strcat(line, " ");
+    publish(line, 55);
+    zx_ui_update();
+    assert(zx_ui.editor.cursor == 55 && !strcmp(zx_ui.editor.value, line));
+    assert(zx_ui_input_node()->y == start);
+    strcat(line, "\n");
+    publish(line, 56);
+    Node *next = zx_ui_input_node();
+    printf("Space matched, Enter advanced %d px, line height %d\n", next->y - start,
+           zx_ui.bundle->scene.editor.line_height);
+    fflush(stdout);
+    assert(next->y - start == zx_ui.bundle->scene.editor.line_height);
+    assert(zx_ui.editor.cursor == 0 && !*zx_ui.editor.value);
+    return;
+  }
   if (key == 'j' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
     char paste[4096] = "";
     for (int i = 0; i < 40; i++)

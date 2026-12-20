@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Keep formatted text stable when moving the caret. Size paragraphs by their
+  rendered lines and pass swipes through to the journal at field edges.
+
 - Check that repeated Enter keeps the cursor visible in a long pasted
   paragraph with the keyboard open.
 

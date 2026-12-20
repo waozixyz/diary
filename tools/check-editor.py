@@ -46,7 +46,20 @@ def check(binary, mode):
                             time.sleep(1.5)
                             x('windowsize', window, '390', '400')
                             time.sleep(.3)
+                            if mode == 'k':
+                                x('mousemove', '--window', window, '46', '85', 'click', '1')
+                                time.sleep(.4)
                             x('mousemove', '--window', window, '48', '193', 'click', '1')
+                            if mode in ('m', 'k'):
+                                x('key', mode)
+                                assert select.select([app.stdout], [], [], 5)[0]
+                                result = app.stdout.readline().decode().strip()
+                                print(result)
+                                assert result == ('styled selection stable' if mode == 'm' else
+                                                  'Space matched, Enter advanced 26 px, line height 26')
+                                time.sleep(.3)
+                                assert app.poll() is None
+                                return
                             if reopen:
                                 # Navigate away with the reduced viewport, then return
                                 # with the full viewport. The first line must be restored.
@@ -104,5 +117,5 @@ for removed in ('diary_loading', 'diary-start', 'diary-download',
                 'diary-settings', 'diary-toolbar-settings'):
     assert removed.encode('utf-16le') not in image, removed
 
-for case in ('j', 'physical', 'q', 'w'):
+for case in ('m', 'k', 'j', 'physical', 'q', 'w'):
     check(str(Path(sys.argv[1]).resolve()), case)

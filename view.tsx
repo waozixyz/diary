@@ -698,7 +698,6 @@ export function DiaryDayView(props: { labels: DiaryLabels }) {
             onInput={edit}
             label={labels.entry}
             toolbar={false}
-            revealMarkdown={true}
             deferNativeLayout={true}
             fill={true}
             renderBlock={(markdown: string, index: number) =>
