@@ -13,7 +13,6 @@ diary_gallery_insert|사진 삽입
 diary_gallery_empty|이 날짜에 사진이 없어요
 diary_account|계정
 diary_sign_in|일기를 열려면 로그인하거나 계정을 만드세요.
-diary_loading|일기를 불러오는 중…
 diary_sync_error|선택한 노드와 일기를 동기화하지 못했습니다.
 diary_load_error|일기 항목 또는 계정을 불러오지 못했습니다.
 diary_retry|다시 시도

@@ -13,7 +13,6 @@ diary_gallery_insert|插入照片
 diary_gallery_empty|这一天没有照片
 diary_account|账户
 diary_sign_in|登录或创建账户以打开日记。
-diary_loading|正在加载日记…
 diary_sync_error|无法与所选节点同步日记。
 diary_load_error|无法加载日记条目或账户。
 diary_retry|重试

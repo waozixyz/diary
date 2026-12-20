@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Keep account synchronization off the journal screen. Remove the toolbar
+  configuration button and dialog in standalone Diary and embedded journals.
+
 - Move paper scanning out of Diary; preserve original handwriting, photos and
   older journal records when reading and editing entries.
 

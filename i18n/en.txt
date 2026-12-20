@@ -13,7 +13,6 @@ diary_gallery_insert|Insert photo
 diary_gallery_empty|No photos for this day
 diary_account|Account
 diary_sign_in|Sign in or create an account to open your diary.
-diary_loading|Loading your diary…
 diary_sync_error|Diary could not sync with the selected node.
 diary_load_error|Diary could not load your entry or account.
 diary_retry|Retry
@@ -43,10 +42,6 @@ day_sat|Sat
 day_sun|Sun
 diary_undo|Undo
 diary_lists|Lists
-diary_toolbar_settings|Toolbar settings
-diary_toolbar_help|Choose your tools. Drag a handle up or down, or use the arrow buttons to reorder.
-diary_move|Move
-diary_toolbar_reset|Reset toolbar
 diary_redo|Redo
 diary_check_spelling|Correct spelling
 diary_insert_time|Insert time

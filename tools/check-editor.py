@@ -88,5 +88,13 @@ def check(binary, mode):
                 display.wait(timeout=10)
 
 
+# The shared journal must stay usable during background sync. Check the
+# built application so embedded strings from linked modules are covered too.
+image = Path(sys.argv[1]).read_bytes()
+assert 'diary-previous-day'.encode('utf-16le') in image, 'expected the shared journal in the build'
+for removed in ('diary_loading', 'diary-start', 'diary-download',
+                'diary-settings', 'diary-toolbar-settings'):
+    assert removed.encode('utf-16le') not in image, removed
+
 for case in ('physical', 'q', 'w'):
     check(str(Path(sys.argv[1]).resolve()), case)

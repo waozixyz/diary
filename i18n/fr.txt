@@ -13,7 +13,6 @@ diary_gallery_insert|Insérer une photo
 diary_gallery_empty|Aucune photo pour cette journée
 diary_account|Compte
 diary_sign_in|Connectez-vous ou créez un compte pour ouvrir votre journal.
-diary_loading|Chargement de votre journal…
 diary_sync_error|Impossible de synchroniser le journal avec le nœud sélectionné.
 diary_load_error|Impossible de charger votre entrée ou votre compte.
 diary_retry|Réessayer
@@ -62,7 +61,3 @@ diary_spelling_none|Aucune faute d’orthographe trouvée.
 diary_spelling_ok|OK
 
 diary_lists|Listes
-diary_toolbar_settings|Configurer les outils
-diary_toolbar_help|Choisissez vos outils. Faites glisser la poignée vers le haut ou le bas, ou utilisez les flèches pour modifier leur ordre.
-diary_move|Déplacer
-diary_toolbar_reset|Réinitialiser les outils

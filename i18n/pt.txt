@@ -13,7 +13,6 @@ diary_gallery_insert|Inserir foto
 diary_gallery_empty|Não há fotos para este dia
 diary_account|Conta
 diary_sign_in|Entre ou crie uma conta para abrir seu diário.
-diary_loading|Carregando seu diário…
 diary_sync_error|Não foi possível sincronizar o diário com o nó selecionado.
 diary_load_error|Não foi possível carregar sua entrada ou conta.
 diary_retry|Tentar novamente
@@ -62,7 +61,3 @@ diary_spelling_none|Nenhum erro de ortografia encontrado.
 diary_spelling_ok|OK
 
 diary_lists|Listas
-diary_toolbar_settings|Configurar ferramentas
-diary_toolbar_help|Escolha as ferramentas. Arraste a alça para cima ou para baixo, ou use as setas para reordenar.
-diary_move|Mover
-diary_toolbar_reset|Redefinir ferramentas

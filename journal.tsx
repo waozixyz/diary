@@ -1,6 +1,5 @@
 import { DiaryIcon } from "./icon";
 import { signal, viewport } from "ziran";
-import { LinearProgress } from "ziran/mui/linear-progress";
 import type { PointerEvent, Signal } from "ziran";
 import { today } from "ziran/time/time";
 import type { LinkProvider } from "ziran/app/links";
@@ -9,7 +8,6 @@ import { adjacentDay, dateTitle, DiaryCalendar, firstOfMonth } from "./calendar"
 import { DiaryEditor, DiaryTools } from "./editor";
 import { t } from "./locale";
 import type { DiaryScope } from "./scope";
-import { ToolbarSettingsButton, ToolbarSettingsPanel } from "./toolbar";
 import { startDiary } from "./standalone";
 import type { DiaryRuntime } from "./standalone";
 import { diaryDayDate, diaryDayOpen, diaryDaySaved, saveDiaryDay } from "./view";
@@ -187,24 +185,6 @@ export function JournalView(props: { session: DiarySession; locale: () => number
       <p role="status" when={state === "guest"}>
         {t(locale, "diary_sign_in")}
       </p>
-      <div when={state === "pending" || diary.initialProgress.value !== undefined}>
-        <p role="status">
-          {t(locale, "diary_loading")}{" "}
-          {(diary.initialProgress.value ?? -1) >= 0
-            ? `${diary.initialProgress.value}%`
-            : ""}
-        </p>
-        {(diary.initialProgress.value ?? -1) < 0 ? (
-          <LinearProgress id="diary-start" label={() => t(locale, "diary_loading")} />
-        ) : (
-          <LinearProgress
-            id="diary-download"
-            label={() => t(locale, "diary_loading")}
-            value={() => diary.initialProgress.value ?? 0}
-            max={100}
-          />
-        )}
-      </div>
       <div className="diary-toolbar" when={state === "failed"}>
         <p role="alert">{t(locale, "diary_load_error")}</p>
         <button className="mui-text" onClick={diary.retry}>
@@ -232,7 +212,6 @@ export function JournalView(props: { session: DiarySession; locale: () => number
           >
             <DiaryIcon name="next" />
           </button>
-          <ToolbarSettingsButton locale={locale} />
         </header>
         <div className="diary-navigation">
           <div className="diary-date-tools">
@@ -281,7 +260,6 @@ export function JournalView(props: { session: DiarySession; locale: () => number
           ) : undefined}
         </div>
       </div>
-      <ToolbarSettingsPanel locale={locale} />
     </section>
   );
 }

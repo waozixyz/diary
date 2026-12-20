@@ -115,6 +115,7 @@
 }
 
 .diary-edit-tools {
+  flex-wrap: wrap;
   flex: 1;
   justify-content: flex-end;
   min-width: 140px;

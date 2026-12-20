@@ -13,7 +13,6 @@ diary_gallery_insert|写真を挿入
 diary_gallery_empty|この日の写真はありません
 diary_account|アカウント
 diary_sign_in|日記を開くには、ログインするかアカウントを作成してください。
-diary_loading|日記を読み込み中…
 diary_sync_error|選択したノードと日記を同期できませんでした。
 diary_load_error|日記の記録またはアカウントを読み込めませんでした。
 diary_retry|再試行
