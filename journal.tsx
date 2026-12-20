@@ -10,8 +10,6 @@ import { DiaryEditor, DiaryTools } from "./editor";
 import { t } from "./locale";
 import type { DiaryScope } from "./scope";
 import { ToolbarSettingsButton, ToolbarSettingsPanel } from "./toolbar";
-import { openScan, closeScan, scanFrame } from "./scan";
-import { ScanPanel } from "./scan-panel";
 import { startDiary } from "./standalone";
 import type { DiaryRuntime } from "./standalone";
 import { diaryDayDate, diaryDayOpen, diaryDaySaved, saveDiaryDay } from "./view";
@@ -21,10 +19,6 @@ function wideJournal(): boolean {
 }
 
 export interface DiarySession {
-  scanOpened: Signal<boolean>;
-  scanScope: Signal<number>;
-  requestScan: () => void;
-  closeScanner: () => void;
   diary: DiaryRuntime;
   swipe: {
     begin: (event: PointerEvent) => boolean;
@@ -50,18 +44,6 @@ export function createJournalSession(
   selectedScope: (() => DiaryScope | undefined) | undefined
 ): DiarySession {
   const diary = startDiary(onOpen, selectedScope);
-  const scanOpened = signal(false),
-    scanScope = signal(0);
-  let scanRequested = false;
-  function requestScan() {
-    scanRequested = true;
-    saveDiaryDay();
-  }
-  function closeScanner() {
-    scanRequested = false;
-    scanOpened.value = false;
-    closeScan();
-  }
   const dateInput = signal("");
   const invalidDate = signal(false);
   const dayPage = signal(0);
@@ -100,8 +82,6 @@ export function createJournalSession(
       touch =
         event.pointerType !== "touch" ||
         calendarOpen.value ||
-        scanOpened.value ||
-        scanRequested ||
         diary.status.value !== "ok"
           ? undefined
           : {
@@ -151,16 +131,7 @@ export function createJournalSession(
       startupPending = true;
       requestedDay = 0;
       calendarOpen.value = false;
-      closeScanner();
     }
-    if (scanRequested && diaryDaySaved() && diary.status.value === "ok") {
-      scanRequested = false;
-      scanScope.value = diary.scopeRevision.value;
-      scanOpened.value = true;
-      openScan();
-      changed = true;
-    }
-    if (scanOpened.value) changed = scanFrame() || changed;
     const navigated = finishNavigation();
     if (!startupPending || diary.status.value !== "ok") {
       return changed || navigated;
@@ -183,10 +154,6 @@ export function createJournalSession(
   }
 
   return {
-    scanOpened,
-    scanScope,
-    requestScan,
-    closeScanner,
     diary,
     swipe,
     links: diary.links,
@@ -288,10 +255,7 @@ export function JournalView(props: { session: DiarySession; locale: () => number
             </button>
           </div>
           {calendarOpen.value && !split ? undefined : (
-            <DiaryTools
-              locale={props.locale}
-              onScan={props.session.requestScan}
-            />
+            <DiaryTools locale={props.locale} />
           )}
         </div>
         <p role="alert" when={diary.error.value !== "" && diary.error.value !== "ok"}>
@@ -318,17 +282,6 @@ export function JournalView(props: { session: DiarySession; locale: () => number
         </div>
       </div>
       <ToolbarSettingsPanel locale={locale} />
-      {props.session.scanOpened.value ? (
-        <ScanPanel
-          locale={locale}
-          scope={props.session.scanScope.value}
-          readDay={(day) => diary.scanRead(day, props.session.scanScope.value)}
-          saveDay={(day, base, text, ink) =>
-            diary.scanSave(day, props.session.scanScope.value, base, text, ink)
-          }
-          onClose={props.session.closeScanner}
-        />
-      ) : undefined}
     </section>
   );
 }

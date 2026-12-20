@@ -62,38 +62,6 @@ diary_spelling_none|Nenhum erro de ortografia encontrado.
 diary_spelling_ok|OK
 
 diary_lists|Listas
-diary_scan|Digitalizar diário em papel
-diary_scan_help|Capture uma página, confira cada data e transcrição e salve. O reconhecimento pode omitir palavras manuscritas; os traços originais ficam separados.
-diary_scan_pages|Páginas digitalizadas
-diary_scan_saved|Entradas salvas
-diary_scan_preview|Prévia da câmera ao vivo
-diary_scan_processing|Reconhecendo datas, texto e traços…
-diary_scan_permission|Permita o acesso à câmera para digitalizar seu diário.
-diary_scan_denied|Acesso à câmera negado. Permita nas configurações do aplicativo.
-diary_scan_unavailable|A câmera ou o reconhecimento de texto não está disponível neste dispositivo.
-diary_scan_error|Falha na captura ou no reconhecimento. Tente novamente.
-diary_scan_date_missing|Nenhuma data impressa legível foi encontrada. Posicione a página com boa luz e capture novamente.
-diary_scan_no_blocks|Nenhuma seção do diário foi reconhecida. Reposicione a página e capture novamente.
-diary_scan_position|Mantenha a página plana, com todas as datas impressas visíveis e boa iluminação.
-diary_scan_capture|Capturar página
-diary_scan_allow|Configurações da câmera
-diary_scan_entry|Entrada
-diary_scan_date|Data (AAAA-MM-DD)
-diary_scan_date_help|Confira a data impressa e informe uma data válida antes de salvar.
-diary_scan_ink|Escrita original
-diary_scan_text|Conferir transcrição
-diary_scan_existing|Entrada existente
-diary_scan_append|Acrescentar
-diary_scan_replace|Substituir
-diary_scan_choose_mode|Escolha Acrescentar ou Substituir para esta entrada existente.
-diary_scan_conflict|Esta entrada mudou após a revisão. Confira a versão atual antes de salvar.
-diary_scan_save_failed|Não foi possível salvar. Sua digitalização revisada permanece aqui.
-diary_scan_entry_saved|Salva
-diary_scan_save|Confirmar e salvar entrada
-diary_scan_discard_help|Esta página tem entradas não salvas. Descartar e continuar?
-diary_scan_discard|Descartar entradas não salvas
-diary_scan_next|Próxima página
-diary_scan_refresh|Conferir entrada atual
 diary_toolbar_settings|Configurar ferramentas
 diary_toolbar_help|Escolha as ferramentas. Arraste a alça para cima ou para baixo, ou use as setas para reordenar.
 diary_move|Mover

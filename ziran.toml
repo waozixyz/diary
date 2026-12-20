@@ -9,8 +9,6 @@ ui = true
 xyz.waozi.habits.links = 1
 
 [dependencies]
-"ziran/ocr" = "0e02d5241b25264f6559801e87f50c4b0cd964e2"
-"ziran/camera" = "1fbebc2a79cc1bd27d7caefd4f8b8e52509627bc"
 "waozi/entity" = "bd3c47a32ef9455559fd60aeb6b1102cfe0e5e54"
 "ziran/app" = "997f9ce73364fea8cdef71b7503e0f958f7ae2d0"
 "ziran/argon2id" = "a6c72f4fe16e2b5b52f0cd417eaab1dd512df257"
@@ -47,8 +45,6 @@ xyz.waozi.habits.links = 1
 "ziran/ui" = "35fbd1d1a03097b2f434c0378e1f8397ba14e9c0"
 
 [sources]
-"ziran/camera" = "../../ziran/modules/camera"
-"ziran/ocr" = "../../ziran/modules/ocr"
 "waozi/entity" = "../entity"
 "ziran/app" = "../../ziran/modules/app"
 "ziran/argon2id" = "../../ziran/modules/argon2id"

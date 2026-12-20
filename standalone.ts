@@ -20,9 +20,7 @@ import type {
   LinkServiceSession
 } from "ziran/app/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
-import type { DiaryJournal, DiaryWrite } from "./account";
-import { dayName } from "./changes";
-import type { DiaryInk } from "./handwriting";
+import type { DiaryJournal } from "./account";
 import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
 import { diaryLinkProvider } from "./links";
 import { diaryScope, sameDiaryScope } from "./scope";
@@ -51,19 +49,10 @@ export interface DiaryRuntime {
   initialProgress: Signal<number | undefined>;
   error: Signal<string>;
   scopeRevision: Signal<number>;
-  scopeId: () => string | undefined;
   links: LinkProvider;
   frame: () => boolean;
   open: (day: number, reveal?: boolean) => Status;
   retry: () => void;
-  scanRead: (day: number, scope: number) => string | undefined;
-  scanSave: (
-    day: number,
-    scope: number,
-    base: string,
-    text: string,
-    handwriting?: DiaryInk[]
-  ) => DiaryWrite;
   service: (request: string) => string;
   serviceFrame: () => boolean;
 }
@@ -90,10 +79,6 @@ export function startDiary(
   let revision = "";
   let signedOut = false;
   let openingDefault = false;
-  // A review can close or change scope while a durable write is pending.
-  // Finish its storage transaction independently of the camera panel lifecycle.
-  let scanWrites: { poll: () => string; status: string }[] = [];
-
   function localStorage(): DocumentStorage {
     const existing = device;
     if (existing !== undefined) {
@@ -543,17 +528,8 @@ export function startDiary(
       current.sync?.frame();
     }
     const changed = diaryPhotoFrame();
-    let scanChanged = false;
-    const retained: { poll: () => string; status: string }[] = [];
-    for (const write of scanWrites) {
-      write.status = write.poll();
-      if (write.status === "pending") retained.push(write);
-      else scanChanged = true;
-    }
-    scanWrites = retained;
     return (
       changed ||
-      scanChanged ||
       before !== status.value ||
       progress !== initialProgress.value ||
       days !== dates.value ||
@@ -563,53 +539,11 @@ export function startDiary(
   }
 
   return {
-    scopeId: () => {
-      select();
-      return active === undefined ? undefined : JSON.stringify(active.selection);
-    },
     status,
     initialProgress,
     dates,
     error,
     scopeRevision,
-    scanRead: (day, scope) => {
-      select();
-      if (
-        scope !== scopeRevision.value ||
-        !diaryDaySaved() ||
-        active === undefined ||
-        dayName(day) === ""
-      )
-        return undefined;
-      const result = active.journal.day(day);
-      return result.status === "ok" || result.status === "missing"
-        ? result.document
-        : undefined;
-    },
-    scanSave: (day, scope, base, text, handwriting) => {
-      select();
-      const selected = active;
-      if (
-        scope !== scopeRevision.value ||
-        !diaryDaySaved() ||
-        selected === undefined ||
-        dayName(day) === ""
-      )
-        return "unavailable";
-      const result = selected.journal.save(day, base, text, handwriting);
-      const done = (status: string) => {
-        if (status === "ok" && active === selected) {
-          selected.changed();
-          selected.provider.refreshOpen?.();
-          selected.sync?.request();
-        }
-        return status;
-      };
-      if (typeof result === "string") return done(result) as Status;
-      const write = { poll: () => done(result()), status: "pending" };
-      scanWrites.push(write);
-      return () => write.status as Status | "pending";
-    },
     achievementDays: () => {
       select();
       const selected = active;

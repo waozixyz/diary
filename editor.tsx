@@ -23,16 +23,8 @@ function editorLabels(locale: number): DiaryLabels {
   };
 }
 
-export function DiaryTools(props: {
-  locale: () => number;
-  onScan?: () => void;
-}) {
-  return (
-    <DiaryDayTools
-      labels={editorLabels(props.locale())}
-      onScan={props.onScan}
-    />
-  );
+export function DiaryTools(props: { locale: () => number }) {
+  return <DiaryDayTools labels={editorLabels(props.locale())} />;
 }
 
 export function DiaryEditor(props: { locale: () => number }) {

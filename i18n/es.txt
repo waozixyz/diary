@@ -43,38 +43,6 @@ day_sat|Sáb
 day_sun|Dom
 diary_undo|Deshacer
 diary_lists|Listas
-diary_scan|Escanear diario en papel
-diary_scan_help|Captura una página, revisa cada fecha y transcripción y guarda. El reconocimiento puede omitir palabras manuscritas; los trazos originales se conservan aparte.
-diary_scan_pages|Páginas escaneadas
-diary_scan_saved|Entradas guardadas
-diary_scan_preview|Vista de cámara en directo
-diary_scan_processing|Reconociendo fechas, texto y trazos…
-diary_scan_permission|Permite el acceso a la cámara para escanear tu diario.
-diary_scan_denied|Se denegó el acceso a la cámara. Permítelo en los ajustes de la aplicación.
-diary_scan_unavailable|La cámara o el reconocimiento de texto no están disponibles en este dispositivo.
-diary_scan_error|Falló la captura o el reconocimiento. Inténtalo de nuevo.
-diary_scan_date_missing|No se encontró una fecha impresa legible. Coloca la página con buena luz y vuelve a capturarla.
-diary_scan_no_blocks|No se reconocieron secciones del diario. Recoloca la página y vuelve a capturarla.
-diary_scan_position|Mantén la página plana, con todas las fechas impresas visibles y buena iluminación.
-diary_scan_capture|Capturar página
-diary_scan_allow|Ajustes de cámara
-diary_scan_entry|Entrada
-diary_scan_date|Fecha (AAAA-MM-DD)
-diary_scan_date_help|Revisa la fecha impresa e introduce una fecha válida antes de guardar.
-diary_scan_ink|Escritura original
-diary_scan_text|Revisar transcripción
-diary_scan_existing|Entrada existente
-diary_scan_append|Añadir al final
-diary_scan_replace|Reemplazar
-diary_scan_choose_mode|Elige añadir al final o reemplazar esta entrada existente.
-diary_scan_conflict|Esta entrada cambió después de revisarla. Revisa la versión actual antes de guardar.
-diary_scan_save_failed|No se pudo guardar. El escaneo revisado permanece aquí.
-diary_scan_entry_saved|Guardada
-diary_scan_save|Confirmar y guardar entrada
-diary_scan_discard_help|Esta página tiene entradas sin guardar. ¿Descartarlas y continuar?
-diary_scan_discard|Descartar entradas sin guardar
-diary_scan_next|Página siguiente
-diary_scan_refresh|Revisar entrada actual
 diary_toolbar_settings|Configurar herramientas
 diary_toolbar_help|Elige tus herramientas. Arrastra el control hacia arriba o abajo, o usa las flechas para cambiar el orden.
 diary_move|Mover

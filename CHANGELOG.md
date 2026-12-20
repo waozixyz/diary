@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Move paper scanning out of Diary; preserve original handwriting, photos and
+  older journal records when reading and editing entries.
+
 - Keep Backspace responsive during composition, use one line per Enter, and
   keep navigation reachable when the Android keyboard opens or closes.
 

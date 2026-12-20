@@ -10,7 +10,7 @@ import { SpellingPanel } from "./spelling-dialog";
 import { diaryInk } from "./handwriting";
 import type { DiaryInk } from "./handwriting";
 import { HandwritingView } from "./handwriting-view";
-import { toolbarOrder, toolbarEnabled, featureLabel } from "./toolbar";
+import { toolbarOrder, toolbarEnabled } from "./toolbar";
 import { bounds, focus, signal, viewport } from "ziran";
 import type { Element } from "ziran";
 import { clockText, localMinute, now } from "ziran/time/time";
@@ -525,10 +525,7 @@ function DiaryAction(props: {
   );
 }
 
-export function DiaryDayTools(props: {
-  labels: DiaryLabels;
-  onScan?: () => void;
-}) {
+export function DiaryDayTools(props: { labels: DiaryLabels }) {
   const labels = props.labels;
   return (
     <div
@@ -538,15 +535,6 @@ export function DiaryDayTools(props: {
       when={diaryDayOpen()}
     >
       {toolbarOrder.value.filter(toolbarEnabled).map((feature) => {
-        if (feature === "camera" && props.onScan !== undefined)
-          return (
-            <DiaryAction
-              id="diary-scan"
-              icon="camera"
-              label={featureLabel(labels.locale, "camera")}
-              onClick={props.onScan}
-            />
-          );
         if (feature === "undo" || feature === "redo")
           return (
             <DiaryAction

@@ -125,18 +125,10 @@ that serves the artifacts in the lock.
 Use `../../ziran/ziran update` from the Diary directory when intentionally
 refreshing its lock.
 
-The review-decision checks also run without a display or camera:
-`../../ziran/ziran run tools/check-scan-review-headless.ts` from this directory.
-They check explicit append/replace decisions, save-once behavior, conflicts,
-unsaved review protection and scope changes.
-
-The native scan-storage regression runs against isolated journals and a private
-Xvfb display. Build `tools/check-scan-storage.tsx` with `ziran build --target native`
-to a temporary path, then run `python3 tools/check-scan-storage.py PATH`.
-It checks date validation, durable save/read, stale-review conflicts, and journal
-isolation when switching scopes, plus bounded vector geometry, markup rejection,
-vector-only entries and preservation during text edits. It does not exercise a
-physical camera or OCR.
+Record and original ink compatibility checks run without a display or account:
+`../../ziran/ziran run tools/check-records.ts`. They cover vector validation,
+text edits retaining ink, older image attachment lists, v1 chunk reads and
+writes, and preservation of unrelated original fields.
 
 ## Attribution
 
@@ -175,9 +167,8 @@ unchanged; released versions keep reading the same records.
 - Optional `handwriting` contains original pen geometry as an array of
   `{width,height,paths}`. Paths contain bounded SVG move/line/quadratic geometry
   only. `diaryInkSvg` exports those paths as SVG; the editor renders them with
-  `currentColor`, independent of the editable OCR transcription. Ordinary text
-  saves preserve this field. Scan writes replace the reviewed geometry explicitly
-  and use the same expected document and account scope checks as text writes.
+  `currentColor`, independent of the editable transcription. Ordinary text
+  saves preserve this field.
 
 ## API (`records.ts`)
 
@@ -234,32 +225,6 @@ export function diaryEntryText(document: string, day: number): string | undefine
 - `standalone.ts` and `journal.tsx` - shared account selection, signed sync,
   migration service and journal view.
 - `app.tsx` and `embedded.tsx` - standalone and embedded entry points.
-
-## Paper and capture
-
-The configure icon sits beside the date selector. Its panel controls toolbar
-visibility and order with icon buttons and drag handles; Camera starts hidden.
-Those device preferences use the `diary` namespace and contain no journal content.
-
-`scan-capture.ts` owns camera and OCR provider lifetimes. `scan.ts` keeps the camera
-open between pages and holds one review per detected date block. Dates can be
-corrected before saving. Existing entries require an explicit Append or Replace
-choice, and a concurrent change keeps the review open until its base is refreshed.
-Moving on or closing asks before discarding unsaved reviews. An account change
-closes capture and clears the review.
-
-`standalone.ts` validates each scan read and write against the selected journal's
-scope revision and the exact reviewed document. It finishes a started outbox write
-even if the review closes. OCR text and bounded original pen geometry are separate
-document fields; correcting the text does not replace handwriting with a font.
-Recognition failures stay visible and do not save an invented entry.
-The bundled English printed-text model detects readable ISO dates and full
-English date headings such as `Wednesday, 23 December 2026`; handwriting
-transcription can be incomplete and must be reviewed. Capture does not correct
-perspective. Without original template metadata, printed labels and prefilled
-task text below a date can remain in the extracted pen geometry. Long horizontal
-pen strokes and small drawn squares can resemble ruling or empty checkboxes.
-
 
 ## Native editor regression
 

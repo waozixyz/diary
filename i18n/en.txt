@@ -43,38 +43,6 @@ day_sat|Sat
 day_sun|Sun
 diary_undo|Undo
 diary_lists|Lists
-diary_scan|Scan paper diary
-diary_scan_help|Capture a page, review each date and transcription, then save. Handwriting recognition can miss words; original pen strokes remain separate.
-diary_scan_pages|Pages scanned
-diary_scan_saved|Entries saved
-diary_scan_preview|Live camera preview
-diary_scan_processing|Recognizing dates, text and pen strokes…
-diary_scan_permission|Allow camera access to scan your paper diary.
-diary_scan_denied|Camera access was denied. Allow it in app settings.
-diary_scan_unavailable|Camera or text recognition is unavailable on this device.
-diary_scan_error|Capture or recognition failed. Try again.
-diary_scan_date_missing|No readable printed date was found. Position the page in good light and capture again.
-diary_scan_no_blocks|No diary sections were recognized. Reposition the page and capture again.
-diary_scan_position|Keep the page flat, with all printed dates visible and good lighting.
-diary_scan_capture|Capture page
-diary_scan_allow|Camera settings
-diary_scan_entry|Entry
-diary_scan_date|Date (YYYY-MM-DD)
-diary_scan_date_help|Check the printed date and enter a valid date before saving.
-diary_scan_ink|Original handwriting
-diary_scan_text|Review transcription
-diary_scan_existing|Existing entry
-diary_scan_append|Append
-diary_scan_replace|Replace
-diary_scan_choose_mode|Choose Append or Replace for this existing entry.
-diary_scan_conflict|This entry changed after you reviewed it. Review the current entry before saving.
-diary_scan_save_failed|Could not save this entry. Your reviewed scan remains here.
-diary_scan_entry_saved|Saved
-diary_scan_save|Confirm and save entry
-diary_scan_discard_help|This page has unsaved entries. Discard them and continue?
-diary_scan_discard|Discard unsaved entries
-diary_scan_next|Next page
-diary_scan_refresh|Review current entry
 diary_toolbar_settings|Toolbar settings
 diary_toolbar_help|Choose your tools. Drag a handle up or down, or use the arrow buttons to reorder.
 diary_move|Move
