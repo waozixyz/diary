@@ -28,6 +28,7 @@ import type { DiaryScope } from "./scope";
 import {
   closeDiaryDay,
   diaryDaySaved,
+  diaryEditing,
   diaryPhotoFrame,
   refreshDiaryGallery
 } from "./view";
@@ -515,7 +516,9 @@ export function startDiary(
     select();
     importer.frame();
     const current = active;
-    if (current !== undefined) {
+    // Transport runs independently. Defer polling and applying routine Mesh
+    // replies while typing. Explicit service requests keep their own pump.
+    if (current !== undefined && !diaryEditing()) {
       current.sync?.frame();
     }
     const changed = diaryPhotoFrame();

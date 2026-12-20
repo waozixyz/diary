@@ -13,6 +13,41 @@ static void publish(const char *text, int caret) {
 }
 
 void __wrap_zx_ui_key(unsigned long key, const char *text) {
+  if (key == 'x' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
+    char paste[24000] = "", paragraph[4096] = "";
+    for (int i = 0; i < 120; i++)
+      strcat(paste, "A journal line with some words and spaces to wrap across the narrow screen.\n");
+    for (int i = 0; i < 60; i++)
+      strcat(paragraph, "A longer pasted paragraph with text to delete. ");
+    strcat(paste, paragraph);
+    publish(paste, (int)strlen(paste));
+    zx_ui_update();
+    assert(!strcmp(zx_ui.editor.value, paragraph));
+    unsigned long before = zx_ui_update_count();
+    double keys = 0, input = 0, frames = 0, worst = 0;
+    int length = (int)strlen(paragraph);
+    for (int i = 0; i < 120; i++) {
+      double start = zx_frame_clock();
+      assert(!zx_ui_key_event(0xff08, ""));
+      double sent = zx_frame_clock();
+      paragraph[--length] = 0;
+      publish(paragraph, length);
+      double applied = zx_frame_clock();
+      zx_ui_frame(applied);
+      double end = zx_frame_clock();
+      keys += sent - start;
+      input += applied - sent;
+      frames += end - applied;
+      if (end - start > worst) worst = end - start;
+      assert(!strcmp(zx_ui.editor.value, paragraph));
+      assert(zx_ui.editor.cursor == (size_t)length);
+    }
+    assert(zx_ui_update_count() - before < 10);
+    printf("Pasted 120 Backspaces keys %.2f input %.2f frames %.2f worst %.2f ms, %lu full updates\n",
+           keys, input, frames, worst, zx_ui_update_count() - before);
+    fflush(stdout);
+    return;
+  }
   if (key == 'm' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
     const char *paste = "**A formatted paragraph**\nNext line";
     publish(paste, (int)strlen(paste));

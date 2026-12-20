@@ -220,6 +220,9 @@ export function diaryEntryText(document: string, day: number): string | undefine
 - `photo.ts` - scoped download, verification and display lifecycle.
 - `preview.ts` - the paginated Markdown and photo presentation.
 - `view.tsx` and `editor.tsx` - the day editor, autosave and gallery.
+  Edits update the live draft immediately. Routine standalone sync polling and
+  photo reference scans resume after 350 ms of quiet. Autosave waits two
+  seconds from the latest edit. Leaving an entry still requests a save.
 - `account.ts` - Diary's account-scoped replica and durable outbox.
 - `links.ts` - the Diary provider used by the editor and the link service.
 - `standalone.ts` and `journal.tsx` - shared account selection, signed sync,

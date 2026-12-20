@@ -11,10 +11,16 @@ import time
 
 def stored(root):
     for path in root.rglob('*-pending-v1.json'):
-        for row in reversed(json.loads(path.read_bytes())['writes']):
-            if row['id'].startswith('cell.diary.chunk.'):
-                chunk = json.loads(json.loads(row['document'])['document'])['value']
-                return json.loads(bytes.fromhex(chunk))['text']
+        writes = json.loads(path.read_bytes())['writes']
+        cells = {row['id']: json.loads(json.loads(row['document'])['document'])['value']
+                 for row in writes if row['id'].startswith('cell.diary.')}
+        for key in reversed(cells):
+            if key.startswith('cell.diary.file.'):
+                manifest = json.loads(cells[key])
+                prefix = 'cell.diary.chunk.' + manifest['hash'] + '.'
+                raw = b''.join(bytes.fromhex(cells[prefix + str(i)]) for i in range(manifest['count']))
+                assert len(raw) == manifest['size']
+                return json.loads(raw)['text']
 
 
 def check(binary, mode):
@@ -50,6 +56,21 @@ def check(binary, mode):
                                 x('mousemove', '--window', window, '46', '85', 'click', '1')
                                 time.sleep(.4)
                             x('mousemove', '--window', window, '48', '193', 'click', '1')
+                            if mode == 'x':
+                                x('key', mode)
+                                assert select.select([app.stdout], [], [], 45)[0]
+                                sample = app.stdout.readline().decode().strip()
+                                print(sample, flush=True)
+                                assert sample.startswith('Pasted 120 Backspaces')
+                                assert stored(root) is None, 'saved during the deletion burst'
+                                expected = ('A journal line with some words and spaces to wrap across the narrow screen.\n' * 120
+                                            + 'A longer pasted paragraph with text to delete. ' * 60)[:-120]
+                                for _ in range(100):
+                                    if stored(root) is not None:
+                                        break
+                                    time.sleep(.1)
+                                assert stored(root) == expected
+                                return
                             if mode in ('m', 'k'):
                                 x('key', mode)
                                 assert select.select([app.stdout], [], [], 5)[0]
@@ -117,5 +138,5 @@ for removed in ('diary_loading', 'diary-start', 'diary-download',
                 'diary-settings', 'diary-toolbar-settings'):
     assert removed.encode('utf-16le') not in image, removed
 
-for case in ('m', 'k', 'j', 'physical', 'q', 'w'):
+for case in ('x', 'm', 'k', 'j', 'physical', 'q', 'w'):
     check(str(Path(sys.argv[1]).resolve()), case)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Defer photo scans and routine sync polling during typing. Keep long pasted
+  entries responsive during repeated Backspace and check the saved text.
+
 - Keep formatted text stable when moving the caret. Size paragraphs by their
   rendered lines and pass swipes through to the journal at field edges.
 

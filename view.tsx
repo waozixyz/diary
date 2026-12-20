@@ -46,7 +46,18 @@ let pendingSave: (() => string) | undefined;
 let pendingText = "";
 let savedText = "";
 const handwriting = signal<DiaryInk[]>([]);
+const autosaveDelay = 2000;
+const editQuietPeriod = 350;
 let saveAt = 0;
+let checkPhotoLines = false;
+
+// Keep the live draft current. Only background work waits for a typing pause.
+export function diaryEditing(): boolean {
+  if (!saveAt) return false;
+  const remaining = saveAt - Date.now();
+  return remaining > autosaveDelay - editQuietPeriod && remaining <= autosaveDelay;
+}
+
 let dayOpened = false;
 let photoLines = "";
 const galleryAvailable = signal(false);
@@ -210,9 +221,10 @@ function frameThumbnails(): boolean {
 export function diaryPhotoFrame(): boolean {
   const opened = spellingFrame() || dayOpened;
   dayOpened = false;
+  const embedsChanged = checkPhotoLines && !diaryEditing() && refreshPhotoLines();
   const galleryChanged = frameThumbnails();
   const inlineChanged = frameInlinePhotos();
-  const photoChanged = galleryChanged || inlineChanged;
+  const photoChanged = embedsChanged || galleryChanged || inlineChanged;
   if (pendingSave === undefined) {
     const saveDue = saveAt !== 0 && Date.now() >= saveAt;
     if (saveDue) {
@@ -236,6 +248,7 @@ export function closeDiaryDay() {
   handwriting.value = [];
   dayOpened = false;
   galleryAvailable.value = false;
+  checkPhotoLines = false;
   photoLines = "";
   cancelSpelling();
   closeThumbnails();
@@ -312,6 +325,7 @@ export function openDiaryDay(
   updateInlinePhotos();
   problem.value = "";
   date.value = day;
+  checkPhotoLines = false;
   photoLines = diaryPhotoLines(savedText);
   refreshDiaryGallery();
   dayOpened = true;
@@ -327,19 +341,21 @@ function edit(value: string) {
   }
   text.value = value;
   problem.value = "";
-  saveAt = Date.now() + 2000;
-  if (openPhoto !== undefined) {
-    const lines = diaryPhotoLines(value);
-    if (lines === photoLines) {
-      return;
-    }
-    photoLines = lines;
-    refreshDiaryGallery();
-    const items = diaryPhotoReferences(lines, saved);
-    references.value = items;
-    updateInlinePhotos();
-    galleryPage.value = Math.min(galleryPage.value, lastGalleryPage(items.length));
-  }
+  saveAt = Date.now() + autosaveDelay;
+  checkPhotoLines = openPhoto !== undefined;
+}
+
+function refreshPhotoLines(): boolean {
+  checkPhotoLines = false;
+  const lines = diaryPhotoLines(text.value);
+  if (lines === photoLines) return false;
+  photoLines = lines;
+  refreshDiaryGallery();
+  const items = diaryPhotoReferences(lines, saved);
+  references.value = items;
+  updateInlinePhotos();
+  galleryPage.value = Math.min(galleryPage.value, lastGalleryPage(items.length));
+  return true;
 }
 
 function lastGalleryPage(count: number): number {
