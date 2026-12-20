@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Check repeated Enter and Backspace through autosaves and reopening the entry.
+
 - Remove a whole line break with Backspace after pasting Windows text. Keep
   surrounding formatting intact when deleting consecutive blank lines.
 

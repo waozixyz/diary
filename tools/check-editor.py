@@ -103,7 +103,21 @@ def check(binary, mode):
                                         assert line.startswith('split ' + str(i) + ' diary-entry-text-block-1 ')
                                     assert app.stdout.readline().strip() == b'second split visible'
                                     return
-                                if mode == 'b':
+                                if mode == 'cycles':
+                                    # Stay in the same journal across saves. Repeated blank
+                                    # paragraphs have the same value and cursor position.
+                                    x('type', '--delay', '40', 'Apple')
+                                    for cycle in range(10):
+                                        count = 2 + cycle % 4
+                                        x('key', '--delay', '35', *(['Return'] * count))
+                                        x('type', '--delay', '30', 'Hi')
+                                        x('key', '--delay', '35', *(['BackSpace'] * (count + 2)))
+                                        if cycle in (0, 4, 9):
+                                            time.sleep(2.5)
+                                            assert stored(root) == 'Apple', (cycle, repr(stored(root)))
+                                    x('key', 'Return')
+                                    x('type', '--delay', '40', 'Pear')
+                                elif mode == 'b':
                                     x('key', mode)
                                     assert select.select([app.stdout], [], [], 10)[0]
                                     assert app.stdout.readline().strip() == b'removed three separators and a trailing CRLF'
@@ -120,7 +134,7 @@ def check(binary, mode):
                                     print(sample)
                                 x('windowsize', window, '390', '780')
                                 for _ in range(70):
-                                    if stored(root) is not None:
+                                    if stored(root) == ('Apple\r\nPear' if mode == 'w' else 'Apple\nPear'):
                                         break
                                     time.sleep(.1)
                             assert app.poll() is None
@@ -144,5 +158,5 @@ for removed in ('diary_loading', 'diary-start', 'diary-download',
                 'diary-settings', 'diary-toolbar-settings'):
     assert removed.encode('utf-16le') not in image, removed
 
-for case in ('b', 'x', 'm', 'k', 'j', 'physical', 'q', 'w'):
+for case in ('cycles', 'b', 'x', 'm', 'k', 'j', 'physical', 'q', 'w'):
     check(str(Path(sys.argv[1]).resolve()), case)
