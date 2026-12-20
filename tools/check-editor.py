@@ -103,9 +103,13 @@ def check(binary, mode):
                                         assert line.startswith('split ' + str(i) + ' diary-entry-text-block-1 ')
                                     assert app.stdout.readline().strip() == b'second split visible'
                                     return
-                                if mode == 'physical':
+                                if mode == 'b':
+                                    x('key', mode)
+                                    assert select.select([app.stdout], [], [], 10)[0]
+                                    assert app.stdout.readline().strip() == b'removed three separators and a trailing CRLF'
+                                elif mode == 'physical':
                                     x('type', '--delay', '65', 'Apple')
-                                    x('key', 'Return')
+                                    x('key', 'Return', 'Return', 'Return', 'BackSpace', 'BackSpace')
                                     x('type', '--delay', '65', 'Pear')
                                 else:
                                     x('key', mode)
@@ -120,11 +124,13 @@ def check(binary, mode):
                                         break
                                     time.sleep(.1)
                             assert app.poll() is None
-                            assert stored(root) == 'Apple\nPear', repr(stored(root))
+                            # One CRLF is one separator. Keep the exact submitted bytes.
+                            expected = 'Apple\r\nPear' if mode == 'w' else 'Apple\nPear'
+                            assert stored(root) == expected, repr(stored(root))
                         finally:
                             app.terminate()
                             app.wait(timeout=10)
-                print({'q': 'IME LF', 'w': 'IME CRLF'}.get(mode, mode), 'saved and reopened exactly one newline')
+                print({'b': 'Backspace joins', 'q': 'IME LF', 'w': 'IME CRLF'}.get(mode, mode), 'saved and reopened exactly one newline')
             finally:
                 display.terminate()
                 display.wait(timeout=10)
@@ -138,5 +144,5 @@ for removed in ('diary_loading', 'diary-start', 'diary-download',
                 'diary-settings', 'diary-toolbar-settings'):
     assert removed.encode('utf-16le') not in image, removed
 
-for case in ('x', 'm', 'k', 'j', 'physical', 'q', 'w'):
+for case in ('b', 'x', 'm', 'k', 'j', 'physical', 'q', 'w'):
     check(str(Path(sys.argv[1]).resolve()), case)

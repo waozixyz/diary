@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Remove a whole line break with Backspace after pasting Windows text. Keep
+  surrounding formatting intact when deleting consecutive blank lines.
+
 - Defer photo scans and routine sync polling during typing. Keep long pasted
   entries responsive during repeated Backspace and check the saved text.
 

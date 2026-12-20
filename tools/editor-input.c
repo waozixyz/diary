@@ -13,6 +13,33 @@ static void publish(const char *text, int caret) {
 }
 
 void __wrap_zx_ui_key(unsigned long key, const char *text) {
+  if (key == 'b' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
+    // Android publishes the whole active paragraph, then forwards Backspace
+    // at offset zero to the shared editor. Exercise the actual focus handoff.
+    publish("Apple\n\n\nPear", 12);
+    zx_ui_selection(0, 0);
+    zx_ui_update();
+    assert(!strcmp(zx_ui_focused_input(), "diary-entry-text-block-3"));
+    assert(!strcmp(zx_ui.editor.value, "Pear") && zx_ui.editor.cursor == 0);
+    for (int i = 2; i >= 0; i--) {
+      assert(zx_ui_key_event(0xff08, ""));
+      if (i) {
+        assert(!strcmp(zx_ui_focused_input(), i == 2 ? "diary-entry-text-block-2"
+                                                     : "diary-entry-text-block-1"));
+        assert(!strcmp(zx_ui.editor.value, "Pear") && zx_ui.editor.cursor == 0);
+      }
+    }
+    assert(!strcmp(zx_ui_focused_input(), "diary-entry-text"));
+    assert(!strcmp(zx_ui.editor.value, "ApplePear") && zx_ui.editor.cursor == 5);
+    publish("Apple\r\n", 7);
+    assert(!strcmp(zx_ui_focused_input(), "diary-entry-text-block-1"));
+    assert(zx_ui_key_event(0xff08, ""));
+    assert(!strcmp(zx_ui.editor.value, "Apple") && zx_ui.editor.cursor == 5);
+    publish("Apple\nPear", 6);
+    puts("removed three separators and a trailing CRLF");
+    fflush(stdout);
+    return;
+  }
   if (key == 'x' && !strcmp(zx_ui_focused_input(), "diary-entry-text")) {
     char paste[24000] = "", paragraph[4096] = "";
     for (int i = 0; i < 120; i++)
