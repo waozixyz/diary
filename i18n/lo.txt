@@ -2,6 +2,7 @@ back_button|ກັບຄືນໄປບ່ອນ
 next_button|ຕໍ່ໄປ
 today_label|ມື້ນີ້
 cancel_button|ຍົກເລີກ
+close_button|ປິດ
 keep_editing|ສືບຕໍ່ແກ້ໄຂ
 habit_link_diary|ບັນທຶກບັນທຶກ
 save_button|ຊ່ວຍປະຢັດ

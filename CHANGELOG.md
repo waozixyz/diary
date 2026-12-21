@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Show save, photo, sign-in, loading, spelling and linked-activity messages as
+  dismissible toasts at the top right instead of text inside the journal. A
+  failed save stays available to retry, also while the calendar is open, and
+  the linked-activity message waits for the first completed read. Label the
+  dismiss button in every language.
+
+- Start account management right after the journal first appears. The account
+  button shows the profile picture again without opening the profile, and a
+  person icon until a picture is available.
+
 - Document portable-runner editor checks and explicit Android runner execution;
   remove the scratch native-app build from the functional test instructions.
 
@@ -10,9 +20,8 @@
   canonical Android package and installed-service identity.
 
 - Open the local journal before constructing the first view and initialize its
-  theme immediately. Start account management when the profile is opened.
-  Check local typing, saving and reopening in the packaged portable journal
-  without an account.
+  theme immediately. Check local typing, saving and reopening in the packaged
+  portable journal without an account.
 
 - Move Entity record encryption and seed derivation into the Entity package, preserving existing wire bytes.
 

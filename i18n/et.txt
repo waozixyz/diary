@@ -2,6 +2,7 @@ back_button|Tagasi
 next_button|Edasi
 today_label|Täna
 cancel_button|Tühista
+close_button|Sulge
 keep_editing|Jätka toimetamist
 habit_link_diary|Päeviku sissekanne
 save_button|Salvesta

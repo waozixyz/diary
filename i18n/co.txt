@@ -2,6 +2,7 @@ back_button|Torna
 next_button|Next
 today_label|Oghje
 cancel_button|Cancella
+close_button|Chjode
 keep_editing|Mantene a editazione
 habit_link_diary|Ingressu di ghjurnale
 save_button|Salvà

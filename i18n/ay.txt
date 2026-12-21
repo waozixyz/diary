@@ -2,6 +2,7 @@ back_button|Qhipa tuqiru
 next_button|Ukatxa
 today_label|Jichhürunakanxa
 cancel_button|Cancelar sañ muni
+close_button|Jist'antaña
 keep_editing|Edición lurañax sarantaskakiwa
 habit_link_diary|Diario ukan qillqt’aña
 save_button|Qhispiyaña

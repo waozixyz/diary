@@ -2,6 +2,7 @@ back_button|Okudda emabega
 next_button|Ekiddako
 today_label|Leero
 cancel_button|Okusazaamu
+close_button|Ggalawo
 keep_editing|Sigala ng’olongoosa
 habit_link_diary|Okuyingiza mu diiru
 save_button|Okutereka

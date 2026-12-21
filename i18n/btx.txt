@@ -2,6 +2,7 @@ back_button|Mulihken
 next_button|Selanjutna
 today_label|Sendah .
 cancel_button|Batalken .
+close_button|Tutup
 keep_editing|Tetaplah isunting .
 habit_link_diary|Cataten i bas buku harian .
 save_button|Simpan .

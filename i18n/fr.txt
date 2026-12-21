@@ -2,6 +2,7 @@ back_button|Retour
 next_button|Suivant
 today_label|Aujourd’hui
 cancel_button|Annuler
+close_button|Fermer
 keep_editing|Continuer à modifier
 habit_link_diary|Entrée du Journal
 save_button|Enregistrer
@@ -58,6 +59,5 @@ diary_spelling_limit|Vous avez utilisé votre quota en ligne du jour. Réessayez
 diary_spelling_error|Impossible de vérifier l’orthographe pour le moment. Réessayez plus tard.
 diary_spelling_too_long|Cette entrée est trop longue pour être vérifiée en une fois.
 diary_spelling_none|Aucune faute d’orthographe trouvée.
-diary_spelling_ok|OK
 
 diary_lists|Listes

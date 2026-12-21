@@ -2,6 +2,7 @@ back_button|Ka hope
 next_button|A laila
 today_label|I keia la
 cancel_button|Hoopau
+close_button|Pani
 keep_editing|E hoʻomau i ka hoʻoponopono
 habit_link_diary|Ke kakau moolelo
 save_button|Hoola

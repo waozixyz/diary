@@ -2,6 +2,7 @@ back_button|Ojevy
 next_button|Upe rire
 today_label|Ko árape
 cancel_button|Oñembogue haguã
+close_button|Mboty
 keep_editing|Oñemotenonde edición
 habit_link_diary|Diario jeike
 save_button|Oñongatu

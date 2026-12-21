@@ -2,6 +2,7 @@ back_button|Azụ
 next_button|Ọzọ
 today_label|Taa
 cancel_button|Kagbuo
+close_button|Mechie
 keep_editing|Nọgide na-edezi
 habit_link_diary|Ntinye akwụkwọ akụkọ
 save_button|Chekwa

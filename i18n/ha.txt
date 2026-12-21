@@ -2,6 +2,7 @@ back_button|Baya
 next_button|Na gaba
 today_label|Yau
 cancel_button|Soke
+close_button|Rufe
 keep_editing|Ci gaba da gyara
 habit_link_diary|Shigar diary
 save_button|Ajiye

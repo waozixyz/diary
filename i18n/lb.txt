@@ -2,6 +2,7 @@ back_button|Zréck
 next_button|nächst
 today_label|Haut
 cancel_button|Ofbriechen
+close_button|Zoumaachen
 keep_editing|Änneren weider
 habit_link_diary|Tagebuchantrag
 save_button|Späicheren

@@ -2,6 +2,7 @@ back_button|Werom
 next_button|Folgjende
 today_label|Hjoed
 cancel_button|Ofbrekke
+close_button|Slute
 keep_editing|Trochgean mei bewurkjen
 habit_link_diary|Diary yngong
 save_button|Bewarje

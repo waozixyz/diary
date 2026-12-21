@@ -290,10 +290,6 @@
   color: var(--mui-text-secondary);
 }
 
-.diary-save-error p {
-  margin-block: 8px;
-}
-
 @media (min-width: 900px) {
   .diary-journal {
     padding: 16px 24px 24px;

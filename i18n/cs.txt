@@ -2,6 +2,7 @@ back_button|Zpět
 next_button|Další
 today_label|Dnes
 cancel_button|Zrušit
+close_button|Zavřít
 keep_editing|Pokračovat v úpravách
 habit_link_diary|Zápis do deníku
 save_button|Uložit
@@ -58,4 +59,3 @@ diary_spelling_limit|Dnešní limit online dotazů je vyčerpán. Zkuste to zít
 diary_spelling_error|Pravopis teď nelze zkontrolovat. Zkuste to později.
 diary_spelling_too_long|Tento záznam je příliš dlouhý na kontrolu najednou.
 diary_spelling_none|Nenalezeny žádné pravopisné chyby.
-diary_spelling_ok|OK

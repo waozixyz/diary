@@ -2,6 +2,7 @@ back_button|Reen
 next_button|Poste
 today_label|Hodiaŭ
 cancel_button|Nuligi
+close_button|Fermi
 keep_editing|Daŭre redaktu
 habit_link_diary|Taglibro-enskribo
 save_button|Konservi

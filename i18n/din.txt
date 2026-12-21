@@ -2,6 +2,7 @@ back_button|Dhuk ciëën
 next_button|Kë bɔ̈
 today_label|Akölë
 cancel_button|Cɔl
+close_button|Thiök
 keep_editing|Keek ë gɛ̈tpiny
 habit_link_diary|Gɛ̈t ë athör
 save_button|Tɔ̈ɔ̈u

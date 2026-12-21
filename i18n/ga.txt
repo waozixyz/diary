@@ -2,6 +2,7 @@ back_button|Ar ais
 next_button|Ar Aghaidh
 today_label|Inniu
 cancel_button|Cealaigh
+close_button|Dún
 keep_editing|Coinnigh eagarthóireacht
 habit_link_diary|Iontráil dialainne
 save_button|Sábháil

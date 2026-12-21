@@ -2,6 +2,7 @@ back_button|Derê
 next_button|Avanti
 today_label|Oua
 cancel_button|Annulla
+close_button|Særa
 keep_editing|Continuâ à modificâ
 habit_link_diary|Entrata do diäio
 save_button|Salvâ

@@ -2,6 +2,7 @@ back_button|फाटीं
 next_button|फुडें
 today_label|आयज
 cancel_button|रद्द करप
+close_button|बंद करात
 keep_editing|संपादन करत रावचें
 habit_link_diary|डायरी नोंदणी
 save_button|वाचवप

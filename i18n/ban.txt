@@ -2,6 +2,7 @@ back_button|Mawali
 next_button|Selanturnyané
 today_label|Rahina mangkin
 cancel_button|Ngingsirang
+close_button|Tutup
 keep_editing|Tetep edit
 habit_link_diary|Entri ring buku harian
 save_button|Simpen

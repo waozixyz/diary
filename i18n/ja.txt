@@ -2,6 +2,7 @@ back_button|戻る
 next_button|次へ
 today_label|今日
 cancel_button|キャンセル
+close_button|閉じる
 keep_editing|編集を続ける
 habit_link_diary|日記の記入
 save_button|保存
@@ -58,4 +59,3 @@ diary_spelling_limit|本日のオンライン利用枠を使い切りました�
 diary_spelling_error|今はスペルを確認できません。後でもう一度お試しください。
 diary_spelling_too_long|この日記は長すぎるため、一度に確認できません。
 diary_spelling_none|スペルの間違いは見つかりませんでした。
-diary_spelling_ok|OK

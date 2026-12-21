@@ -2,6 +2,7 @@ back_button|Vegere
 next_button|Piştre
 today_label|Îro
 cancel_button|Betal bike
+close_button|Bigire
 keep_editing|Berdewam guherandinê
 habit_link_diary|Têketina rojnivîskê
 save_button|Save

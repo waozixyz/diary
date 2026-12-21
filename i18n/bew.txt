@@ -2,6 +2,7 @@ back_button|Balik
 next_button|Selanjutnye
 today_label|Hari ini
 cancel_button|Batal
+close_button|Tutup
 keep_editing|Terus ngedit
 habit_link_diary|Entri buku harian
 save_button|Simpan

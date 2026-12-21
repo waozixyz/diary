@@ -2,6 +2,7 @@ back_button|Kɔfɛ
 next_button|O kɔfɛ
 today_label|Bi
 cancel_button|A ka kan ka ban
+close_button|A datugu
 keep_editing|To ka sɛgɛsɛgɛli kɛ
 habit_link_diary|Donkibaru sɛbɛnni
 save_button|Kisi

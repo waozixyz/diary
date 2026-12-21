@@ -2,6 +2,7 @@ back_button|Atzera
 next_button|Hurrengoa
 today_label|Gaur
 cancel_button|Utzi
+close_button|Itxi
 keep_editing|Jarraitu editatzen
 habit_link_diary|Egunkariko sarrera
 save_button|Gorde

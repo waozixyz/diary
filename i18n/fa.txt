@@ -2,6 +2,7 @@ back_button|برگشت
 next_button|بعدی
 today_label|امروز
 cancel_button|لغو
+close_button|بستن
 keep_editing|به ویرایش ادامه دهید
 habit_link_diary|مدخل خاطرات
 save_button|ذخیره

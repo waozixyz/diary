@@ -2,6 +2,7 @@ back_button|ተመለስ
 next_button|ቀጣይ
 today_label|ዛሬ
 cancel_button|ሰርዝ
+close_button|ዝጋ
 keep_editing|ማረምዎን ይቀጥሉ
 habit_link_diary|ማስታወሻ ደብተር መግቢያ
 save_button|አስቀምጥ

@@ -2,6 +2,7 @@ back_button|العودة
 next_button|التالي
 today_label|اليوم
 cancel_button|إلغاء
+close_button|إغلاق
 keep_editing|استمر في التحرير
 habit_link_diary|إدخال اليوميات
 save_button|حفظ

@@ -2,6 +2,7 @@ back_button|Na nima
 next_button|ya ke landa
 today_label|Bubu yai
 cancel_button|Kukatula
+close_button|Kanga
 keep_editing|Landa kuyidika .
 habit_link_diary|Kusonika na zulunalu
 save_button|Kubumba

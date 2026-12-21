@@ -2,6 +2,7 @@ back_button|Balik
 next_button|Sunod
 today_label|Karon
 cancel_button|Kanselahon
+close_button|Siraduhan
 keep_editing|Padayon sa pag-edit
 habit_link_diary|Entry sa talaarawan
 save_button|Luwasa

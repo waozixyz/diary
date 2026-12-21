@@ -2,6 +2,7 @@ back_button|Назад
 next_button|Напред
 today_label|днес
 cancel_button|Отмяна
+close_button|Затваряне
 keep_editing|Продължете да редактирате
 habit_link_diary|Запис в дневник
 save_button|Запазване

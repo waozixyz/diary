@@ -2,6 +2,7 @@ back_button|Til baka
 next_button|Næst
 today_label|Í dag
 cancel_button|Hætta við
+close_button|Loka
 keep_editing|Haltu áfram að breyta
 habit_link_diary|Dagbókarfærsla
 save_button|Vista

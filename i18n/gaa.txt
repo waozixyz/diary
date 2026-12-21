@@ -2,6 +2,7 @@ back_button|Sɛɛ
 next_button|Nɔ ni nyiɛ sɛɛ
 today_label|Ŋmɛnɛ
 cancel_button|Kpata
+close_button|Ŋa
 keep_editing|Yaa nɔ otsake
 habit_link_diary|Wolo mli niŋmaa
 save_button|Kpɔ̃ɔ

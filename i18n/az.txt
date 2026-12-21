@@ -2,6 +2,7 @@ back_button|Geri
 next_button|Sonrakı
 today_label|Bu gün
 cancel_button|Ləğv et
+close_button|Bağla
 keep_editing|Redaktə etməyə davam edin
 habit_link_diary|Gündəlik qeydi
 save_button|Saxla

@@ -2,6 +2,7 @@ back_button|Back
 next_button|Next
 today_label|Today
 cancel_button|Cancel
+close_button|Close
 keep_editing|Keep editing
 habit_link_diary|Diary entry
 save_button|Save
@@ -59,4 +60,3 @@ diary_spelling_limit|You’ve used today’s online allowance. Try again tomorro
 diary_spelling_error|Could not check spelling right now. Try again later.
 diary_spelling_too_long|This entry is too long to check at once.
 diary_spelling_none|No spelling mistakes found.
-diary_spelling_ok|OK

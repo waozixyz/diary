@@ -2,6 +2,7 @@ back_button|Каялла
 next_button|Малалла
 today_label|Паян
 cancel_button|Пӑрахӑҫла
+close_button|Хуп
 keep_editing|Тӳрлетсе пырӑр
 habit_link_diary|Дневник ҫырӑвӗ
 save_button|Упра

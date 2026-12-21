@@ -2,6 +2,7 @@ back_button|Indietro
 next_button|Avanti
 today_label|Oggi
 cancel_button|Annulla
+close_button|Chiudi
 keep_editing|Continua a modificare
 habit_link_diary|Annotazione nel diario
 save_button|Salva

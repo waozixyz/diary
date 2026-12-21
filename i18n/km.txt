@@ -2,6 +2,7 @@ back_button|ថយក្រោយ
 next_button|បន្ទាប់
 today_label|ថ្ងៃនេះ
 cancel_button|បោះបង់
+close_button|បិទ
 keep_editing|បន្តកែសម្រួល
 habit_link_diary|ការបញ្ចូលកំណត់ហេតុប្រចាំថ្ងៃ
 save_button|រក្សាទុក

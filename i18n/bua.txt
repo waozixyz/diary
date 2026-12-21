@@ -2,6 +2,7 @@ back_button|Хойто
 next_button|Удаадахи
 today_label|Мүнөөдэр
 cancel_button|Болюулха
+close_button|Хааха
 keep_editing|Заһабарилжа бай
 habit_link_diary|Дневникэй тэмдэглэл
 save_button|Хадагалха

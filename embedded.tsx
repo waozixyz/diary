@@ -1,6 +1,7 @@
 import { signal } from "ziran";
 import { invokeInstalledContract, listInstalledApps } from "ziran/app/installed";
 import type { InstalledApi, InstalledInvocation } from "ziran/app/installed";
+import { Snackbar } from "ziran/mui/snackbar";
 import { reply } from "ziran/rpc/reply";
 import { dateText, today } from "ziran/time/time";
 import {
@@ -44,6 +45,8 @@ const refreshInterval = 2000;
 export interface DiaryTabSession {
   frame: (time: number) => boolean;
   available: () => boolean;
+  /** True only once a finished read found no open journal. */
+  unavailable: () => boolean;
   busy: () => boolean;
   failed: () => boolean;
   days: () => number[];
@@ -56,7 +59,8 @@ export function createDiaryTab(
 ): DiaryTabSession {
   const dates = signal<number[] | undefined>(undefined);
   const busy = signal(false),
-    failed = signal(false);
+    failed = signal(false),
+    checked = signal(false);
   let scope: DiaryScope | undefined;
   let app: InstalledApi | undefined, target: LinkTarget | undefined;
   let reading: InstalledInvocation | undefined,
@@ -84,6 +88,7 @@ export function createDiaryTab(
     dates.value = undefined;
     busy.value = false;
     failed.value = false;
+    checked.value = false;
     nextRead = 0;
     scope = selected;
     return scope;
@@ -132,6 +137,7 @@ export function createDiaryTab(
   }
 
   function applyRead(text: string | undefined) {
+    checked.value = true;
     const data = decodeLinkRead(text).data;
     const link = data === undefined ? undefined : data.targets[0];
     if (data === undefined || link === undefined || link.view !== "open") {
@@ -175,7 +181,8 @@ export function createDiaryTab(
   function frame(time: number): boolean {
     const before = dates.value,
       wasBusy = busy.value,
-      hadFailed = failed.value;
+      hadFailed = failed.value,
+      wasChecked = checked.value;
     const account = select();
     if (account !== undefined) {
       if (opening !== undefined) {
@@ -204,7 +211,10 @@ export function createDiaryTab(
       }
     }
     return (
-      before !== dates.value || wasBusy !== busy.value || hadFailed !== failed.value
+      before !== dates.value ||
+      wasBusy !== busy.value ||
+      hadFailed !== failed.value ||
+      wasChecked !== checked.value
     );
   }
 
@@ -212,6 +222,7 @@ export function createDiaryTab(
   return {
     frame,
     available,
+    unavailable: () => checked.value && !available(),
     busy: () => busy.value,
     failed: () => failed.value,
     days: () => {
@@ -226,9 +237,13 @@ export function App(props: { session: DiaryTabSession; locale: () => number }) {
   const session = props.session;
   return (
     <section onFrame={session.frame}>
-      <p when={!session.available() || session.failed()} role="status">
-        {t(props.locale(), "links_unavailable")}
-      </p>
+      <Snackbar
+        id="diary-links-notice"
+        open={() => session.unavailable() || session.failed()}
+        message={() => t(props.locale(), "links_unavailable")}
+        closeLabel={() => t(props.locale(), "close_button")}
+        autoHideDuration={0}
+      />
       <div when={session.available()} aria-busy={session.busy()}>
         <button
           className="mui-button"

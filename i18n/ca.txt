@@ -2,6 +2,7 @@ back_button|Enrere
 next_button|A continuació
 today_label|Avui
 cancel_button|Cancel·lar
+close_button|Tanca
 keep_editing|Continua editant
 habit_link_diary|Anotació del diari
 save_button|Guardar

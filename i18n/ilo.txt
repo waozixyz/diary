@@ -2,6 +2,7 @@ back_button|Agsubli
 next_button|Sumaruno
 today_label|Ita nga aldaw
 cancel_button|Kanselaen
+close_button|Iserra
 keep_editing|Itultuloy ti ag-edit
 habit_link_diary|Panagserrek iti diario
 save_button|Isalakan

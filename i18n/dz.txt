@@ -2,6 +2,7 @@ back_button|རྒྱབ་ལོག།
 next_button|རྗེས་མ།
 today_label|དེ་རིང་།
 cancel_button|ཆ་མེད་གཏང་།
+close_button|ཁ་བསྡམས།
 keep_editing|ཞུན་དག་འབད་བཞག།
 habit_link_diary|ཉིན་ཐོའི་ཐོ་འགོད།
 save_button|སྲུང་བ།

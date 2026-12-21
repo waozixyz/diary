@@ -2,6 +2,7 @@ back_button|পিছলৈ
 next_button|পৰৱৰ্তী
 today_label|আজি
 cancel_button|বাতিল কৰা
+close_button|বন্ধ কৰক
 keep_editing|সম্পাদনা কৰি থাকিব
 habit_link_diary|ডায়েৰীত প্ৰৱেশ
 save_button|সংৰক্ষণ কৰক

@@ -2,6 +2,7 @@ back_button|Back
 next_button|Deinde
 today_label|Hodie
 cancel_button|Cancel
+close_button|Claude
 keep_editing|Emendo custodite
 habit_link_diary|Diarium ingressum
 save_button|Servare

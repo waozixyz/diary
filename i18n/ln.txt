@@ -2,6 +2,7 @@ back_button|Kozonga sima
 next_button|Na sima
 today_label|Lelo oyo
 cancel_button|Kolongolama
+close_button|Kanga
 keep_editing|Koba kobongola makambo
 habit_link_diary|Bokotisi na mokanda ya mokolo na mokolo
 save_button|Bomba

@@ -2,6 +2,7 @@ back_button|חזרה
 next_button|הבא
 today_label|היום
 cancel_button|בטל
+close_button|סגירה
 keep_editing|המשך לערוך
 habit_link_diary|רישום ביומן
 save_button|שמור

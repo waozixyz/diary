@@ -2,6 +2,7 @@ back_button|Atrás
 next_button|Seguinte
 today_label|Hoxe
 cancel_button|Cancelar
+close_button|Pechar
 keep_editing|Continuar editando
 habit_link_diary|Entrada do diario
 save_button|Gardar

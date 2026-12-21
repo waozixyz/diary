@@ -2,6 +2,7 @@ back_button|Ետ
 next_button|Հաջորդ
 today_label|Այսօր
 cancel_button|Չեղարկել
+close_button|Փակել
 keep_editing|Շարունակեք խմբագրել
 habit_link_diary|Օրագրի գրառում
 save_button|Պահպանել

@@ -2,6 +2,7 @@ back_button|Akyi
 next_button|Nea edi hɔ
 today_label|Ɛnnɛ
 cancel_button|Twa mu
+close_button|To mu
 keep_editing|Kɔ so yɛ nsakrae
 habit_link_diary|Da biara da nsɛm a wɔakyerɛw
 save_button|Fa sie

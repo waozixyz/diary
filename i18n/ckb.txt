@@ -2,6 +2,7 @@ back_button|گەڕانەوە
 next_button|دواتر
 today_label|ئەمڕۆ
 cancel_button|هەڵوەشاندنەوە
+close_button|داخستن
 keep_editing|بەردەوام بە لە دەستکاریکردن
 habit_link_diary|نووسینی ڕۆژنامە
 save_button|پاشەکەوتکردن

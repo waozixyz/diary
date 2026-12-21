@@ -2,6 +2,7 @@ back_button|Mulak .
 next_button|Na mangihut .
 today_label|Sadarion .
 cancel_button|Batalhon .
+close_button|Tutup
 keep_editing|Torus ma sunting .
 habit_link_diary|Buku harian .
 save_button|Simpan .

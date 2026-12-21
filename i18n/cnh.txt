@@ -2,6 +2,7 @@ back_button|Hnulei
 next_button|A hnu
 today_label|Nihin
 cancel_button|Cancel
+close_button|Khar
 keep_editing|Remh peng
 habit_link_diary|Cauk cazin
 save_button|Khumh

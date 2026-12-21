@@ -2,6 +2,7 @@ back_button|Dok cen
 next_button|Ma lubo
 today_label|tin
 cancel_button|Wek
+close_button|Ceg
 keep_editing|Med loko
 habit_link_diary|Diary entry
 save_button|Gwok

@@ -2,6 +2,7 @@ back_button|Kujokela
 next_button|Chitobela
 today_label|Mazubaano
 cancel_button|Kuleka
+close_button|Jala
 keep_editing|Kozumanana kubamba
 habit_link_diary|Kulemba mubbuku lyamakani
 save_button|bamba

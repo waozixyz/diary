@@ -2,6 +2,7 @@ back_button|Balik
 next_button|Sunod
 today_label|Ngonyan
 cancel_button|Kanselaron
+close_button|Isara
 keep_editing|Padagos na mag-edit
 habit_link_diary|Entry sa talaarawan
 save_button|I-save

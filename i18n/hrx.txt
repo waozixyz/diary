@@ -2,6 +2,7 @@ back_button|Rück
 next_button|Neekst
 today_label|Hayt .
 cancel_button|Annuleere
+close_button|Zumache
 keep_editing|Halt ti redaktsioon wayter
 habit_link_diary|Taache xraypung
 save_button|Repareere

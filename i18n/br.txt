@@ -2,6 +2,7 @@ back_button|En-dro
 next_button|Da heul
 today_label|Hiziv
 cancel_button|Nullañ
+close_button|Serriñ
 keep_editing|Kenderc'hel da gemmañ
 habit_link_diary|Enskrivadur en deizlevr
 save_button|Enrollañ

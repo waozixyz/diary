@@ -2,6 +2,7 @@ back_button|પાછા
 next_button|આગળ
 today_label|આજે
 cancel_button|રદ કરો
+close_button|બંધ કરો
 keep_editing|સંપાદન કરવાનું ચાલુ રાખો
 habit_link_diary|ડાયરી એન્ટ્રી
 save_button|સાચવો

@@ -2,6 +2,7 @@ back_button|Bumalik
 next_button|Susunod
 today_label|Ngayon
 cancel_button|Kanselahin
+close_button|Isara
 keep_editing|Panatilihin ang pag-edit
 habit_link_diary|Pagpasok sa talaarawan
 save_button|I-save

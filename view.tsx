@@ -14,6 +14,7 @@ import { toolbarOrder, toolbarEnabled } from "./toolbar";
 import { bounds, focus, signal, viewport } from "ziran";
 import type { Element } from "ziran";
 import { clockText, localMinute, now } from "ziran/time/time";
+import { Snackbar } from "ziran/mui/snackbar";
 import { encodeUtf8 } from "ziran/text/utf8";
 import {
   RichEditor,
@@ -73,6 +74,7 @@ let saved: DiaryPhotoReference[] = [];
 const date = signal(0),
   text = signal(""),
   problem = signal(""),
+  photoMissing = signal(false),
   saving = signal(false);
 const references = signal<DiaryPhotoReference[]>([]),
   galleryPage = signal(0);
@@ -87,7 +89,14 @@ interface InlinePhoto {
   destination: string;
   image: DiaryPhoto | undefined;
   attempted: boolean;
+  reported: boolean;
   elements: string[];
+}
+
+function photoFailed(photo: InlinePhoto): boolean {
+  return (
+    photo.attempted && (photo.image === undefined || photo.image.status() === "failed")
+  );
 }
 
 let inlinePhotos: InlinePhoto[] = [];
@@ -115,6 +124,7 @@ function updateInlinePhotos() {
         destination: photos[index].destination,
         image: undefined,
         attempted: false,
+        reported: false,
         elements: []
       }
     );
@@ -166,6 +176,11 @@ function frameInlinePhotos(): boolean {
       entry.attempted = true;
       entry.image = open(entry.destination, true, 0);
       inProgress++;
+      changed = true;
+    }
+    if (photoFailed(entry) && !entry.reported) {
+      entry.reported = true;
+      photoMissing.value = true;
       changed = true;
     }
   }
@@ -269,6 +284,7 @@ export function closeDiaryDay() {
   date.value = 0;
   text.value = "";
   problem.value = "";
+  photoMissing.value = false;
 }
 
 export function diaryDayOpen(): boolean {
@@ -324,6 +340,7 @@ export function openDiaryDay(
   references.value = show === undefined ? [] : diaryPhotoReferences(savedText, saved);
   updateInlinePhotos();
   problem.value = "";
+  photoMissing.value = false;
   date.value = day;
   checkPhotoLines = false;
   photoLines = diaryPhotoLines(savedText);
@@ -404,7 +421,7 @@ function insertPhoto(item: DiaryGalleryItem) {
     closeThumbnails();
     dayGallery.value = current;
     galleryPage.value = Math.min(galleryPage.value, lastGalleryPage(current.length));
-    problem.value = "unavailable";
+    photoMissing.value = true;
     return;
   }
   const line = diaryEmbedLine(item.destination, item.name);
@@ -488,6 +505,12 @@ function persist() {
   }
 }
 
+// The toast closes after its action runs. Saving on the next frame lets another
+// failure open it again.
+function retrySave() {
+  saveAt = Date.now();
+}
+
 function dayGalleryRows(gallery: DiaryGalleryItem[]): DiaryGalleryItem[] {
   const start = galleryPage.value * gallerySize;
   const rows: DiaryGalleryItem[] = [];
@@ -511,6 +534,7 @@ export interface DiaryLabels {
   back: string;
   next: string;
   retry: string;
+  close: string;
   unavailable: string;
   error: (status: string) => string;
 }
@@ -648,24 +672,21 @@ function inlinePhotoBlock(
   current.elements.push(id);
   const image = current.image;
   const source = image === undefined ? undefined : image.source();
-  const failed =
-    current.attempted && (image === undefined || image.status() === "failed");
   return (
     <figure id={id} className="diary-inline-photo">
       {source === undefined ? (
-        <div className="diary-photo-placeholder">
-          {failed ? labels.unavailable : reference.name}
-        </div>
+        <div className="diary-photo-placeholder">{reference.name}</div>
       ) : (
         <img src={source} alt={reference.name} />
       )}
       <button
         className="mui-text"
-        when={failed}
+        when={photoFailed(current)}
         onClick={() => {
           current.image?.close();
           current.image = undefined;
           current.attempted = false;
+          current.reported = false;
         }}
       >
         {labels.retry}
@@ -723,21 +744,37 @@ export function DiaryDayView(props: { labels: DiaryLabels }) {
         </div>
       )}
       <SpellingPanel locale={labels.locale} />
-      <div className="diary-save-error" when={problem.value !== ""}>
-        <p role="alert">
-          {problem.value === "unavailable"
-            ? labels.unavailable
-            : labels.error(problem.value)}
-        </p>
-        <button
-          id="diary-save-retry"
-          className="mui-text"
-          disabled={saving.value}
-          onClick={persist}
-        >
-          {labels.retry}
-        </button>
-      </div>
     </section>
+  );
+}
+
+/** Outcomes of the open entry, shown even while the calendar covers its editor. */
+export function DiaryDayNotices(props: { labels: DiaryLabels }) {
+  const labels = props.labels;
+  return (
+    <div>
+      <Snackbar
+        id="diary-save-notice"
+        open={() => problem.value !== ""}
+        message={() => labels.error(problem.value)}
+        closeLabel={labels.close}
+        autoHideDuration={0}
+        action={() => labels.retry}
+        onAction={retrySave}
+        onClose={() => {
+          problem.value = "";
+        }}
+      />
+      <Snackbar
+        id="diary-photo-notice"
+        open={() => photoMissing.value}
+        message={() => labels.unavailable}
+        closeLabel={labels.close}
+        autoHideDuration={6000}
+        onClose={() => {
+          photoMissing.value = false;
+        }}
+      />
+    </div>
   );
 }

@@ -2,6 +2,7 @@ back_button|Ko caggal
 next_button|Ko adii
 today_label|Hannde
 cancel_button|Ɓooygol
+close_button|Uddu
 keep_editing|Jokkude feewnude
 habit_link_diary|Naatgol e deftere
 save_button|Hisnude

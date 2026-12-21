@@ -2,6 +2,7 @@ back_button|Ais
 next_button|Air adhart
 today_label|An diugh
 cancel_button|Sguir dheth
+close_button|Dùin
 keep_editing|Cùm deasachadh
 habit_link_diary|Inntrigeadh leabhar-latha
 save_button|Sàbhail

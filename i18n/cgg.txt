@@ -2,6 +2,7 @@ back_button|Omugongo
 next_button|Ekindi
 today_label|Erizooba
 cancel_button|Okusazamu
+close_button|Kinga
 keep_editing|Guma noohindura .
 habit_link_diary|Okuhandiika omu kitabo
 save_button|Biika

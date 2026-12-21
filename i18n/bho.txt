@@ -2,6 +2,7 @@ back_button|वापस आ गइल बा
 next_button|आगे के बा
 today_label|आज के समय में
 cancel_button|रद्द कर दिहल जाला
+close_button|बंद करीं
 keep_editing|संपादन करत रहीं
 habit_link_diary|डायरी में प्रविष्टि के बा
 save_button|बचावे के बा

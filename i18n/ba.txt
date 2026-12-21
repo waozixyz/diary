@@ -2,6 +2,7 @@ back_button|Артҡа
 next_button|Артабан
 today_label|Бөгөн
 cancel_button|Отмена
+close_button|Ябыу
 keep_editing|Мөхәррирләүҙе дауам итегеҙ
 habit_link_diary|Көндәлеккә яҙыу
 save_button|Һаҡлау

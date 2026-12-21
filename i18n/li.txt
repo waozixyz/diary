@@ -2,6 +2,7 @@ back_button|Terug
 next_button|Volgende
 today_label|Vandaag
 cancel_button|Annulere
+close_button|Sjloete
 keep_editing|Blief bewirke
 habit_link_diary|Dagboekinvoer
 save_button|Opsjlaon

@@ -2,6 +2,7 @@ back_button|Atgal
 next_button|Kitas
 today_label|Šiandien
 cancel_button|Atšaukti
+close_button|Uždaryti
 keep_editing|Tęsti redagavimą
 habit_link_diary|Dienoraščio įrašas
 save_button|Išsaugoti

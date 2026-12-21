@@ -1,5 +1,5 @@
 import { t } from "./locale";
-import { DiaryDayTools, DiaryDayView } from "./view";
+import { DiaryDayNotices, DiaryDayTools, DiaryDayView } from "./view";
 import type { DiaryLabels } from "./view";
 
 function editorLabels(locale: number): DiaryLabels {
@@ -17,6 +17,7 @@ function editorLabels(locale: number): DiaryLabels {
     back: t(locale, "back_button"),
     next: t(locale, "next_button"),
     retry: t(locale, "diary_retry"),
+    close: t(locale, "close_button"),
     unavailable: t(locale, "diary_photo_unavailable"),
     error: (status: string) =>
       t(locale, status === "conflict" ? "diary_conflict" : "results_write_failed")
@@ -29,4 +30,8 @@ export function DiaryTools(props: { locale: () => number }) {
 
 export function DiaryEditor(props: { locale: () => number }) {
   return <DiaryDayView labels={editorLabels(props.locale())} />;
+}
+
+export function DiaryNotices(props: { locale: () => number }) {
+  return <DiaryDayNotices labels={editorLabels(props.locale())} />;
 }

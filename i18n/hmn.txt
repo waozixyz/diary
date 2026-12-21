@@ -2,6 +2,7 @@ back_button|IB
 next_button|1 ZPO
 today_label|Hnub no
 cancel_button|Ncua tseg
+close_button|Kaw
 keep_editing|Khiav kho
 habit_link_diary|Nr
 save_button|ZPO

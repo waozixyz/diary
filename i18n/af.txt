@@ -2,6 +2,7 @@ back_button|Terug
 next_button|Volgende
 today_label|Vandag
 cancel_button|Kanselleer
+close_button|Maak toe
 keep_editing|Hou aan redigeer
 habit_link_diary|Dagboekinskrywing
 save_button|Stoor

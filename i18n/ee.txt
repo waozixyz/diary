@@ -2,6 +2,7 @@ back_button|Trɔ yi megbe
 next_button|Eyome
 today_label|Egbea
 cancel_button|Te fli ɖe eme
+close_button|Tu
 keep_editing|Yi edzi nànɔ asitɔtrɔ wɔm
 habit_link_diary|Ŋkekegbalẽ me nyawo ŋɔŋlɔ
 save_button|Ðe Ðoƒe

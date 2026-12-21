@@ -2,6 +2,7 @@ back_button|Natrag
 next_button|Dalje
 today_label|Danas
 cancel_button|Poništiti
+close_button|Zatvori
 keep_editing|Nastavite s uređivanjem
 habit_link_diary|Dnevnički zapis
 save_button|Spremiti

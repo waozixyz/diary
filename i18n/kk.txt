@@ -2,6 +2,7 @@ back_button|Артқа
 next_button|Келесі
 today_label|Бүгін
 cancel_button|Болдырмау
+close_button|Жабу
 keep_editing|Өңдеуді жалғастырыңыз
 habit_link_diary|Күнделік жазбасы
 save_button|Сақтау

@@ -2,6 +2,7 @@ back_button|Tilbage
 next_button|Næste
 today_label|I dag
 cancel_button|Annuller
+close_button|Luk
 keep_editing|Fortsæt med at redigere
 habit_link_diary|Dagbogsoptegnelse
 save_button|Gem

@@ -2,6 +2,7 @@ back_button|Retourn
 next_button|Prosen
 today_label|Ozordi
 cancel_button|kennsel
+close_button|Ferme
 keep_editing|kontinyen edite
 habit_link_diary|lantre diary
 save_button|prezerv

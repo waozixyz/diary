@@ -20,6 +20,7 @@ import "ziran/mui/layout.css";
 import "ziran/mui/progress.css";
 import "ziran/mui/accordion.css";
 import "ziran/mui/platform.css";
+import { DiaryIcon } from "./icon";
 import { createJournalSession, JournalView } from "./journal";
 import { t } from "./locale";
 import "./standalone.css";
@@ -30,6 +31,7 @@ const language = signal(0),
   style = signal(""),
   themeClass = signal("mui");
 let frameAccounts: (() => boolean) | undefined;
+let journalShown = false;
 
 function startUi() {
   const appearance = profileTheme();
@@ -69,7 +71,18 @@ export function DiaryServiceFrame(): boolean {
   return diary.serviceFrame();
 }
 
+function startAccounts() {
+  if (frameAccounts === undefined) {
+    frameAccounts = startStandaloneAccounts(undefined, undefined, undefined, "diary");
+  }
+}
+
 function frame(time: number): boolean {
+  // Show the local journal first. Account access follows in the background.
+  if (journalShown) {
+    startAccounts();
+  }
+  journalShown = true;
   const uiChanged = frameUi(time);
   const diaryChanged = diary.frame();
   return uiChanged || diaryChanged;
@@ -80,9 +93,7 @@ function closeProfile() {
 }
 
 function openProfile() {
-  if (frameAccounts === undefined) {
-    frameAccounts = startStandaloneAccounts(undefined, undefined, undefined, "diary");
-  }
+  startAccounts();
   // Keep the same dialog state across journal and account refreshes for this visit.
   accountPage.value = (
     <ProfileScreen
@@ -122,12 +133,16 @@ function Diary() {
               title={t(locale, "diary_account")}
               onClick={openProfile}
             >
-              <ProfilePicture
-                choice={() => profilePicture("entity")}
-                size={40}
-                label={() => t(language.value, "diary_account")}
-                avatar={true}
-              />
+              {profilePicture("entity") === undefined ? (
+                <DiaryIcon name="account" />
+              ) : (
+                <ProfilePicture
+                  choice={() => profilePicture("entity")}
+                  size={40}
+                  label={() => t(language.value, "diary_account")}
+                  avatar={true}
+                />
+              )}
             </button>
           </header>
           <JournalView session={diary} locale={() => language.value} />

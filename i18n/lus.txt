@@ -2,6 +2,7 @@ back_button|Hnunglam
 next_button|A dawt leh
 today_label|Vawiin hian
 cancel_button|Cancel theih a ni
+close_button|Khar rawh
 keep_editing|Edit chhunzawm zel ang che
 habit_link_diary|Diary-a ziah luh
 save_button|Save rawh

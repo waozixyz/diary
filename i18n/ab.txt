@@ -2,6 +2,7 @@ back_button|Шьҭахьҟа
 next_button|Анаҩстәи
 today_label|Иахьа
 cancel_button|Аԥыхра
+close_button|Аркра
 keep_editing|Аредакциа ҟашәҵала
 habit_link_diary|Амшынҵа аҭагалара
 save_button|Аиқәырхара

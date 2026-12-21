@@ -2,6 +2,7 @@ back_button|Bak bak
 next_button|Di nɛks wan
 today_label|Tide
 cancel_button|Kansel fɔ di wok
+close_button|Klos
 keep_editing|Kip fɔ ɛdit
 habit_link_diary|Di ɛntrɛ na di dayari
 save_button|Sev

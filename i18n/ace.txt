@@ -2,6 +2,7 @@ back_button|Kembali
 next_button|Selanjutnya
 today_label|Uroe nyoe .
 cancel_button|Peubatal
+close_button|Tutôp
 keep_editing|Teutap tapeugot .
 habit_link_diary|Tuléh lam buku harian .
 save_button|Simpan

@@ -2,6 +2,7 @@ back_button|Πίσω
 next_button|Επόμενο
 today_label|Σήμερα
 cancel_button|Ακύρωση
+close_button|Κλείσιμο
 keep_editing|Συνεχίστε την επεξεργασία
 habit_link_diary|Καταχώρηση ημερολογίου
 save_button|Αποθήκευση

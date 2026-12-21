@@ -2,6 +2,7 @@ back_button|Пӧртылташ
 next_button|Умбакыже
 today_label|Таче
 cancel_button|Отменить
+close_button|Петыраш
 keep_editing|Редактироватлымашым умбакыже шуяш
 habit_link_diary|Дневникыш возымаш
 save_button|Аралаш

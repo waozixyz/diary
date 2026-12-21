@@ -2,6 +2,7 @@ back_button|Назад
 next_button|Далее
 today_label|Сегодня
 cancel_button|Отмена
+close_button|Закрыть
 keep_editing|Продолжить редактирование
 habit_link_diary|Запись в Дневнике
 save_button|Сохранить
@@ -58,4 +59,3 @@ diary_spelling_limit|Лимит онлайн-запросов на сегодн�
 diary_spelling_error|Сейчас не удаётся проверить орфографию. Попробуйте позже.
 diary_spelling_too_long|Эта запись слишком длинная, чтобы проверить её за один раз.
 diary_spelling_none|Орфографических ошибок не найдено.
-diary_spelling_ok|OK

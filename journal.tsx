@@ -1,11 +1,12 @@
 import { DiaryIcon } from "./icon";
 import { signal, viewport } from "ziran";
 import type { PointerEvent, Signal } from "ziran";
+import { Snackbar } from "ziran/mui/snackbar";
 import { today } from "ziran/time/time";
 import type { LinkProvider } from "ziran/app/links";
 import { dayName } from "./changes";
 import { adjacentDay, dateTitle, DiaryCalendar, firstOfMonth } from "./calendar";
-import { DiaryEditor, DiaryTools } from "./editor";
+import { DiaryEditor, DiaryNotices, DiaryTools } from "./editor";
 import { t } from "./locale";
 import type { DiaryScope } from "./scope";
 import { startDiary } from "./standalone";
@@ -190,11 +191,32 @@ export function JournalView(props: { session: DiarySession; locale: () => number
       onPointerUp={props.session.swipe.end}
       onPointerCancel={props.session.swipe.cancel}
     >
-      <p role="status" when={state === "guest"}>
-        {t(locale, "diary_sign_in")}
-      </p>
+      <Snackbar
+        id="diary-sign-in-notice"
+        open={() => diary.status.value === "guest"}
+        message={() => t(props.locale(), "diary_sign_in")}
+        closeLabel={() => t(props.locale(), "close_button")}
+        autoHideDuration={0}
+      />
+      <Snackbar
+        id="diary-load-notice"
+        open={() => diary.status.value === "failed"}
+        message={() => t(props.locale(), "diary_load_error")}
+        closeLabel={() => t(props.locale(), "close_button")}
+        autoHideDuration={0}
+      />
+      <Snackbar
+        id="diary-open-notice"
+        open={() => diary.error.value !== "" && diary.error.value !== "ok"}
+        message={() => t(props.locale(), "diary_load_error")}
+        closeLabel={() => t(props.locale(), "close_button")}
+        autoHideDuration={6000}
+        onClose={() => {
+          diary.error.value = "";
+        }}
+      />
+      <DiaryNotices locale={props.locale} />
       <div className="diary-toolbar" when={state === "failed"}>
-        <p role="alert">{t(locale, "diary_load_error")}</p>
         <button className="mui-text" onClick={diary.retry}>
           {t(locale, "diary_retry")}
         </button>
@@ -245,9 +267,6 @@ export function JournalView(props: { session: DiarySession; locale: () => number
             <DiaryTools locale={props.locale} />
           )}
         </div>
-        <p role="alert" when={diary.error.value !== "" && diary.error.value !== "ok"}>
-          {t(locale, "diary_load_error")}
-        </p>
         <div className={split ? "diary-panes diary-split" : "diary-panes"}>
           {calendarOpen.value ? (
             <DiaryCalendar

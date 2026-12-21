@@ -2,6 +2,7 @@ back_button|Zurück
 next_button|Weiter
 today_label|Heute
 cancel_button|Abbrechen
+close_button|Schließen
 keep_editing|Weiter bearbeiten
 habit_link_diary|Tagebucheintrag
 save_button|Speichern
@@ -58,6 +59,5 @@ diary_spelling_limit|Dein Online-Kontingent für heute ist aufgebraucht. Versuch
 diary_spelling_error|Die Rechtschreibung kann gerade nicht geprüft werden. Versuche es später noch einmal.
 diary_spelling_too_long|Dieser Eintrag ist zu lang, um ihn auf einmal zu prüfen.
 diary_spelling_none|Keine Rechtschreibfehler gefunden.
-diary_spelling_ok|OK
 
 diary_lists|Listen

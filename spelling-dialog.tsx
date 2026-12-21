@@ -1,4 +1,5 @@
 import { viewport } from "ziran";
+import { Snackbar } from "ziran/mui/snackbar";
 import { Dialog, DialogActions, DialogBody } from "ziran/ui/dialog";
 import { t } from "./locale";
 import {
@@ -47,20 +48,23 @@ export function SpellingPanel(props: { locale: number }) {
           </DialogActions>
         </Dialog>
       ) : undefined}
-      {spellingBusy.value || spellingStatus.value !== "" ? (
-        <div className="diary-spelling-notice">
-          <p role="status">
-            {label(spellingBusy.value ? "diary_spelling_wait" : spellingStatus.value)}
-          </p>
-          <button
-            className="mui-text"
-            id="diary-spelling-dismiss"
-            onClick={cancelSpelling}
-          >
-            {label(spellingBusy.value ? "cancel_button" : "diary_spelling_ok")}
-          </button>
-        </div>
-      ) : undefined}
+      <Snackbar
+        id="diary-spelling-progress"
+        open={() => spellingBusy.value}
+        message={() => label("diary_spelling_wait")}
+        closeLabel={() => label("close_button")}
+        autoHideDuration={0}
+        action={() => label("cancel_button")}
+        onAction={cancelSpelling}
+      />
+      <Snackbar
+        id="diary-spelling-result"
+        open={() => !spellingBusy.value && spellingStatus.value !== ""}
+        message={() => label(spellingStatus.value)}
+        closeLabel={() => label("close_button")}
+        autoHideDuration={6000}
+        onClose={cancelSpelling}
+      />
     </div>
   );
 }

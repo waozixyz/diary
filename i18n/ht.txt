@@ -2,6 +2,7 @@ back_button|Retounen
 next_button|Apre sa
 today_label|Jodi a
 cancel_button|Anile
+close_button|Fèmen
 keep_editing|Kontinye koreksyon
 habit_link_diary|Antre nan jounal pèsonèl
 save_button|Sove

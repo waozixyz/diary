@@ -2,6 +2,7 @@ back_button|Vissza
 next_button|Következő
 today_label|Ma
 cancel_button|Mégsem
+close_button|Bezárás
 keep_editing|Folytassa a szerkesztést
 habit_link_diary|Naplóbejegyzés
 save_button|Mentés
