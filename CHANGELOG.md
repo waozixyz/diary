@@ -12,6 +12,8 @@
   button shows the profile picture again without opening the profile, and a
   person icon until a picture is available.
 
+- Keep the calendar button visible while the calendar is open on Linux.
+
 - Document portable-runner editor checks and explicit Android runner execution;
   remove the scratch native-app build from the functional test instructions.
 
