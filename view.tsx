@@ -326,7 +326,10 @@ export function openDiaryDay(
   cancelSpelling();
   closeThumbnails();
   closeInlinePhotos();
-  editorState = richEditorState();
+  // Changes synced into the open day keep the cursor where it is.
+  if (day !== date.value) {
+    editorState = richEditorState();
+  }
   saveDay = save;
   openPhoto = show;
   listDayPhotos = list;

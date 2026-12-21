@@ -14,6 +14,9 @@
 
 - Keep the calendar button visible while the calendar is open on Linux.
 
+- Keep the cursor in place when another device changes the open day, so Insert
+  time no longer writes at the start of the entry.
+
 - Document portable-runner editor checks and explicit Android runner execution;
   remove the scratch native-app build from the functional test instructions.
 
