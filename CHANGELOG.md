@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Move Entity record encryption and seed derivation into the Entity package, preserving existing wire bytes.
+
 - Check new paragraph breaks in the middle and at the end of a long pasted
   entry, removed again with Backspace, by keyboard and input method, in
   standalone Diary and Inner Breeze. Unchanged text is not saved again.

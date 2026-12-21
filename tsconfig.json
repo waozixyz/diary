@@ -7,15 +7,38 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": false,
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2022"
+    ],
     "types": [],
     "paths": {
-      "ziran/*": ["../../ziran/modules/*"],
-      "waozi/entity/inbe-*": ["../entity/profile/inbe-*.ts"],
-      "waozi/entity/profile": ["../entity/profile/api.ts"],
-      "waozi/entity/wallet-funding": ["../entity/profile/walt-funding.tsx"]
+      "ziran/*": [
+        "../../ziran/modules/*"
+      ],
+      "waozi/entity/inbe-*": [
+        "../entity/profile/inbe-*.ts"
+      ],
+      "waozi/entity/profile": [
+        "../entity/profile/api.ts"
+      ],
+      "waozi/entity/wallet-funding": [
+        "../entity/profile/walt-funding.tsx"
+      ],
+      "waozi/entity/record": [
+        "../entity/account/encrypted/record.ts"
+      ],
+      "waozi/entity/encryption": [
+        "../entity/account/encrypted/entity.ts"
+      ]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", "../../ziran/types/ziran-core.d.ts"],
-  "exclude": ["modules", "build"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "../../ziran/types/ziran-core.d.ts"
+  ],
+  "exclude": [
+    "modules",
+    "build"
+  ]
 }
