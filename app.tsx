@@ -27,18 +27,12 @@ import "./standalone.css";
 const accountPage = signal<Element | undefined>(undefined);
 const diary = createJournalSession(closeProfile, undefined);
 const language = signal(0),
-  style = signal("visibility:hidden"),
+  style = signal(""),
   themeClass = signal("mui");
-let frameUi: ((time: number) => boolean) | undefined;
+let frameAccounts: (() => boolean) | undefined;
 
 function startUi() {
   const appearance = profileTheme();
-  const frameAccounts = startStandaloneAccounts(
-    undefined,
-    undefined,
-    undefined,
-    "diary"
-  );
   const storedLocale = readData<number>("entity", "language", 0);
   const deviceLocale = languageCodes[storedLocale] === undefined ? 0 : storedLocale;
   language.value = deviceLocale;
@@ -50,7 +44,7 @@ function startUi() {
       style.value = appearance.style();
       themeClass.value = appearance.className();
     }
-    const accountChanged = frameAccounts();
+    const accountChanged = frameAccounts?.() ?? false;
     const code = profileLanguage();
     let locale = deviceLocale;
     for (let i = 0; i < languageCodes.length; i++) {
@@ -65,6 +59,8 @@ function startUi() {
   };
 }
 
+const frameUi = startUi();
+
 export function DiaryService(request: string): string {
   return diary.service(request);
 }
@@ -74,13 +70,7 @@ export function DiaryServiceFrame(): boolean {
 }
 
 function frame(time: number): boolean {
-  const ui = frameUi;
-  let uiChanged = true;
-  if (ui === undefined) {
-    frameUi = startUi();
-  } else {
-    uiChanged = ui(time);
-  }
+  const uiChanged = frameUi(time);
   const diaryChanged = diary.frame();
   return uiChanged || diaryChanged;
 }
@@ -90,6 +80,9 @@ function closeProfile() {
 }
 
 function openProfile() {
+  if (frameAccounts === undefined) {
+    frameAccounts = startStandaloneAccounts(undefined, undefined, undefined, "diary");
+  }
   // Keep the same dialog state across journal and account refreshes for this visit.
   accountPage.value = (
     <ProfileScreen

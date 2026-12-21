@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Open the local journal before constructing the first view and initialize its
+  theme immediately. Start account management when the profile is opened.
+  Check local typing, saving and reopening in the packaged portable journal
+  without an account.
+
 - Move Entity record encryption and seed derivation into the Entity package, preserving existing wire bytes.
 
 - Check new paragraph breaks in the middle and at the end of a long pasted

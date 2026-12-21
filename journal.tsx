@@ -60,7 +60,9 @@ export function createJournalSession(
       return true;
     }
     calendarMonth.value = firstOfMonth(requestedDay);
-    if (!wideJournal()) calendarOpen.value = false;
+    if (!wideJournal()) {
+      calendarOpen.value = false;
+    }
     requestedDay = 0;
     return true;
   }
@@ -102,11 +104,14 @@ export function createJournalSession(
         calendarOpen.value ||
         start.scope !== diary.scopeRevision.value ||
         start.day !== (diaryDayDate() || today())
-      )
+      ) {
         return false;
+      }
       const dx = event.clientX - start.x,
         dy = event.clientY - start.y;
-      if (Math.abs(dx) < 36 || Math.abs(dx) < 1.5 * Math.abs(dy)) return false;
+      if (Math.abs(dx) < 36 || Math.abs(dx) < 1.5 * Math.abs(dy)) {
+        return false;
+      }
       openDay(adjacentDay(start.day, dx < 0 ? 1 : -1));
       return true;
     }
@@ -151,6 +156,9 @@ export function createJournalSession(
     }
   }
 
+  // Select the device's journal and open today before the first view is built.
+  // Subsequent frames retry asynchronous storage and keep account sync moving.
+  frame();
   return {
     diary,
     swipe,
