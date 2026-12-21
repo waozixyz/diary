@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Build one portable journal image before packaging for Android and document
+  using the identical image with the native Linux runner. Preserve Diary's
+  canonical Android package and installed-service identity.
+
 - Open the local journal before constructing the first view and initialize its
   theme immediately. Start account management when the profile is opened.
   Check local typing, saving and reopening in the packaged portable journal

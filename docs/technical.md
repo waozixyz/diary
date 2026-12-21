@@ -111,15 +111,27 @@ closure in Diary's lock and check and build the app:
 (cd ../waozi/diary && ../../ziran/ziran install)
 node_modules/.bin/tsc -p ../waozi/diary/tsconfig.json
 ./ziran check ../waozi/diary/app.tsx
-./ziran build ../waozi/diary/app.tsx -o ../waozi/diary/build/diary.zx
-./ziran build ../waozi/diary/app.tsx --target native -o ../waozi/diary/build/diary
 sh ../waozi/diary/android/build.sh build
+./ziran package ../waozi/diary/build/diary.zx --sdk-from ../waozi/diary/app.tsx -o ../waozi/diary/build/linux
 ```
 
-Launch `../waozi/diary/build/diary` directly. The Android command produces
+Launch `../waozi/diary/build/linux/ziran-ui --config ../waozi/diary/build/linux/launch.json`.
+Android's wrapper builds
+`diary.zx` and packages that portable image. To verify the identical image on
+both targets, build it once, package it with the Linux command above, then
+pass `../waozi/diary/build/diary.zx` to the SDK's `android/build.sh` with Diary's
+manifest. Retain the image digest with each target's measurements.
+The Android command produces
 `../waozi/diary/build/diary.apk` and `diary.symbols.zip` in the same flat
 directory. It uses debug signing by default. Set `ZIRAN_ANDROID_ABIS=x86_64`
 for an x86_64 emulator build or list additional ABIs in that variable.
+
+Diary retains package `xyz.waozi.diary` and the canonical installed-service
+provider `org.ziranlang.installedapp.diary`. A differently named development
+package cannot coexist with the installed Diary while exporting that same
+service identity. Do not rename or remove the provider or uninstall the real
+app to work around this conflict. Device verification must coordinate a fresh
+in-place development update that preserves the installed app's data and signer.
 When testing staged packages, point `ZIRAN_REGISTRY` at the coordinated registry
 that serves the artifacts in the lock.
 Use `../../ziran/ziran update` from the Diary directory when intentionally
