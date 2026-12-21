@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Document portable-runner editor checks and explicit Android runner execution;
+  remove the scratch native-app build from the functional test instructions.
+
 - Build one portable journal image before packaging for Android and document
   using the identical image with the native Linux runner. Preserve Diary's
   canonical Android package and installed-service identity.

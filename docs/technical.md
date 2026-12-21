@@ -241,22 +241,41 @@ export function diaryEntryText(document: string, day: number): string | undefine
   migration service and journal view.
 - `app.tsx` and `embedded.tsx` - standalone and embedded entry points.
 
-## Native editor regression
+## Portable editor regression
 
-From the Diary checkout, build the production entry point with a test-only
-linker wrapper. The wrapper delivers native IME replacements directly through
-ZX and times 120 Backspace events. The Return case uses the normal X11 key path.
-The runner starts a private Xvfb server and a separate temporary journal for
-each case, checks the stored chunk, restarts Diary and navigates between days.
+Functional editor checks use the production entry point as one portable image,
+executed through the shared runner. From the Diary checkout, keep the image in
+the project's normal `build/` directory and launch it on a private test display.
+Set `DIARY_TEST_PROFILE` to an isolated test-data directory before launching:
 
 ```sh
-scratch=$(mktemp -d)
-CC="$PWD/tools/editor-cc.sh" ../../ziran/ziran build app.tsx --target native -o "$scratch/editor"
-python3 tools/check-editor.py "$scratch/editor"
+../../ziran/ziran build app.tsx --target zx -o build/diary.zx
+env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
+  HARMONY_DESKTOP_RECOVERY=0 XDG_DATA_HOME="${DIARY_TEST_PROFILE:?Set an isolated test-data directory}" \
+  ZX_NAMESPACE_ROOT="$DIARY_TEST_PROFILE" \
+  xvfb-run -a ../../ziran/ziran run build/diary.zx
 ```
 
-Case names after the binary run a subset, for example `returns`. That case runs
-`tools/paragraph-returns.h`, which Inner Breeze also links into its embedded
+Use an isolated test journal for typing, autosave, process restart and day
+navigation checks. On Android, functional checks require an SDK with the explicit
+runner-execution APK mode:
+
+```sh
+ZIRAN_ANDROID_EXECUTION=runner ZIRAN_ANDROID_VERSION_CODE=10 android/build.sh build
+```
+
+Check the installed version before choosing the version code; never downgrade
+or replace an owner's journal data. The APK keeps Diary's canonical package,
+manifest, signer, icon and assets. Functional checks compile no per-app LLVM.
+Native/AOT compiler correctness and performance measurements use their explicit
+AOT build separately. If the SDK lacks runner execution, report that missing
+capability and stop.
+
+The existing `tools/check-editor.py` requires the native linker hooks supplied
+by `tools/editor-cc.sh`. Its automation must be ported to the shared runner
+before it can verify the portable image. Missing hooks are an error; do not
+compile a native app to run the functional check. The retained instrumented
+`returns` case uses `tools/paragraph-returns.h`, which Inner Breeze links into its embedded
 journal check (`tests/check-diary-ime.sh` there). It pastes 47 wrapped lines and
 a long closing paragraph, then adds three paragraph breaks mid-word in a middle
 paragraph, a few words before the end and at the very end, and removes each
