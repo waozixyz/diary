@@ -4,7 +4,7 @@ import { decodeHex } from "ziran/bytes/hex";
 import { copyObject, isObject } from "ziran/json/json";
 import { accountDocuments } from "ziran/storage/accounts";
 import type { AccountScope } from "ziran/storage/accounts";
-import type { DocumentStorage, DocumentVersion } from "ziran/storage/documents";
+import type { DocumentStorage, DocumentVersion, DocumentWrite } from "ziran/storage/documents";
 import { createInbox } from "ziran/sync/inbox";
 import type { Page, RemoteWrite } from "ziran/sync/inbox";
 import { acknowledge, emptyOutbox, enqueue, validOutbox } from "ziran/sync/outbox";
@@ -51,6 +51,8 @@ const outboxFile = "pending-v1.json";
 const replicaFile = "replica-v1.json";
 type WriteStatus = Status | "pending";
 import { diaryInk } from "./handwriting";
+import { decodeDiaryDraft, diaryDraftFile, encodeDiaryDraft } from "./drafts";
+import type { DiaryDraft } from "./drafts";
 import type { DiaryInk } from "./handwriting";
 export type DiaryWrite = Status | (() => WriteStatus);
 export type DiaryImportStatus =
@@ -74,6 +76,9 @@ export interface DiaryJournal {
     text: string,
     handwriting?: DiaryInk[]
   ) => DiaryWrite;
+  draft: () => DiaryDraft | undefined;
+  writeDraft: (draft: DiaryDraft) => DiaryWrite;
+  removeDraft: () => DiaryWrite;
   importRows: (
     key: string,
     changes: RemoteWrite[],
@@ -1141,6 +1146,37 @@ export function diaryAccount(
     return { status: "ok", exchange: { request, stage, finish } };
   }
 
+  // The open day's draft lives beside the outbox in this account's documents,
+  // with the same protection, and is never queued for upload. Writes replace
+  // the whole document atomically and never wait for or block a version.
+  function draftWrite(started: DocumentWrite | undefined): DiaryWrite {
+    if (released) {
+      return "unavailable";
+    }
+    if (started === undefined) {
+      return "failed";
+    }
+    const write = started;
+    function poll(): WriteStatus {
+      return write.failed() ? "failed" : write.done() ? "ok" : "pending";
+    }
+    const ready = poll();
+    return ready === "pending" ? poll : (ready as Status);
+  }
+  function draft(): DiaryDraft | undefined {
+    if (released) {
+      return undefined;
+    }
+    const loaded = scoped.read(diaryDraftFile);
+    return !loaded.ok || loaded.missing ? undefined : decodeDiaryDraft(loaded.text);
+  }
+  function writeDraft(value: DiaryDraft): DiaryWrite {
+    return draftWrite(released ? undefined : scoped.write(diaryDraftFile, encodeDiaryDraft(value)));
+  }
+  function removeDraft(): DiaryWrite {
+    return draftWrite(released ? undefined : scoped.remove(diaryDraftFile));
+  }
+
   function release() {
     released = true;
     if (photos !== undefined) {
@@ -1173,6 +1209,9 @@ export function diaryAccount(
     dayPhotos,
     photoDownload,
     save,
+    draft,
+    writeDraft,
+    removeDraft,
     importRows,
     importResult,
     reload,

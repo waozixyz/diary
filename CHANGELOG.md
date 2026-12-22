@@ -5,7 +5,8 @@
 - Correcting a word in the middle of an entry keeps the cursor there, also while Diary saves or another device changes the day.
 - Save, photo, sign-in and spelling messages are toasts at the top right; a failed save can be retried from its toast.
 - The journal opens at once, ready to type, without an account. Accounts and sync start in the background.
-- Diary text is saved while you type, at most two seconds after a change, not only when you pause.
+- Diary saves after a two second pause in typing.
+- Text being typed is kept on the device within two seconds, also if the app is closed hard while you type.
 - Saving no longer redraws the page, so typing stays smoother on slow phones.
 - Diary checks for account changes four times a second instead of on every frame.
 - Long pasted entries stay responsive, and Enter and Backspace add or remove exactly one line.

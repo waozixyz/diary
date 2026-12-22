@@ -2,7 +2,15 @@ import type { PhotoDownload } from "./attachments";
 import type { DiaryGalleryItem } from "./gallery";
 import { startDiaryPhoto } from "./photo";
 import type { PhotoAccess } from "./photo";
-import { openDiaryDay } from "./view";
+import {
+  discardDiaryDraft,
+  followDiaryDraftWrite,
+  openDiaryDay,
+  recoverDiaryDraft
+} from "./view";
+import type { DiaryDraftSlot } from "./view";
+import { recoveredDiaryText, storedDiaryText } from "./drafts";
+import type { DiaryDraft } from "./drafts";
 import { sameDiaryEntry } from "./records";
 import { diaryId, diarySource } from "./account";
 import type { DiaryWrite } from "./account";
@@ -13,8 +21,19 @@ export interface DiaryLink {
   read: () => LinkRead;
   day: (date: number) => { status: Status; document: string };
   save: (date: number, base: string, text: string) => DiaryWrite;
+  draft?: () => DiaryDraft | undefined;
+  writeDraft?: (draft: DiaryDraft) => DiaryWrite;
+  removeDraft?: () => DiaryWrite;
   dayPhotos?: (date: number, text: string) => DiaryGalleryItem[];
   photoDownload?: (destination: string, preview: boolean) => PhotoDownload | undefined;
+}
+
+function viewWrite(result: DiaryWrite): string | (() => string) {
+  if (typeof result === "string") {
+    return result as string;
+  }
+  const poll = result as () => string;
+  return poll;
 }
 
 export function diaryLinkProvider(
@@ -75,10 +94,14 @@ export function diaryLinkProvider(
       openPhoto === undefined || list === undefined
         ? undefined
         : (text) => (current() ? list(link.local_date, text) : []),
-      refresh
+      refresh,
+      draftSlot(link.local_date)
     );
     if (!opened) {
       return "failed";
+    }
+    if (!refresh) {
+      recover(link.local_date, saved.document);
     }
     // Rebind the save callback to the downloaded document as well as updating
     // the displayed text. An unchanged day keeps its cursor and undo history.
@@ -101,6 +124,57 @@ export function diaryLinkProvider(
       onOpen();
     }
     return "ok";
+  }
+
+  function draftSlot(date: number): DiaryDraftSlot | undefined {
+    const write = journal.writeDraft,
+      remove = journal.removeDraft;
+    if (write === undefined || remove === undefined) {
+      return undefined;
+    }
+    return {
+      write: (text: string, known: string[]) =>
+        current() ? viewWrite(write({ date, text, known })) : "unavailable",
+      remove: () => (current() ? viewWrite(remove()) : "unavailable")
+    };
+  }
+
+  // A draft newer than the stored version becomes a normal version. A day
+  // other than the open one is saved directly; the open day shows the text.
+  function recover(opened: number, document: string) {
+    const read = journal.draft,
+      remove = journal.removeDraft;
+    const draft = read === undefined ? undefined : read();
+    if (draft === undefined || remove === undefined) {
+      return;
+    }
+    const other = draft.date !== opened;
+    const day = other ? journal.day(draft.date) : { status: "ok", document };
+    if (day.status !== "ok" && day.status !== "missing") {
+      return;
+    }
+    const stored = storedDiaryText(day.document, draft.date);
+    if (stored === undefined) {
+      return;
+    }
+    const value = recoveredDiaryText(draft, stored);
+    if (!other) {
+      if (value === undefined) {
+        discardDiaryDraft();
+      } else {
+        recoverDiaryDraft(value);
+      }
+      return;
+    }
+    const saving = value === undefined ? "ok" : viewWrite(journal.save(draft.date, day.document, value));
+    followDiaryDraftWrite(saving, (status) => {
+      if (status !== "ok") {
+        return status;
+      }
+      changed();
+      request();
+      return viewWrite(remove());
+    });
   }
 
   return {

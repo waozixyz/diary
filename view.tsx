@@ -31,6 +31,7 @@ import { diaryDayEntry, diaryPhotoLines, diaryPhotoReferences } from "./records"
 import type { DiaryPhotoReference } from "./records";
 import type { DiaryPhoto } from "./photo";
 import "./view.css";
+import { diaryTextHash } from "./drafts";
 
 type SaveResult = string | (() => string);
 type SaveDay = (text: string) => SaveResult;
@@ -40,6 +41,10 @@ type OpenPhoto = (
   edge: number
 ) => DiaryPhoto | undefined;
 type ListDayPhotos = (text: string) => DiaryGalleryItem[];
+export interface DiaryDraftSlot {
+  write: (text: string, known: string[]) => SaveResult;
+  remove: () => SaveResult;
+}
 let saveDay: SaveDay | undefined;
 let openPhoto: OpenPhoto | undefined;
 let listDayPhotos: ListDayPhotos | undefined;
@@ -49,10 +54,18 @@ let savedText = "";
 const handwriting = signal<DiaryInk[]>([]);
 const autosaveDelay = 2000;
 const editQuietPeriod = 350;
-// The first unsaved edit fixes when the draft is saved: typing on does not
-// postpone it, so at most two seconds of typing are only on screen.
+// A version is saved after a two second pause, on leaving and on changing
+// the day. While typing goes on, a draft of the open day is written at most
+// two seconds after the first change it does not hold yet; it is removed once
+// a version holds the same text.
 let saveAt = 0;
 let editedAt = 0;
+let draftAt = 0;
+let draftSlot: DiaryDraftSlot | undefined;
+let draftStored = false;
+let draftRemoveDue = false;
+let draftOp: (() => string) | undefined;
+let draftThen: ((status: string) => SaveResult) | undefined;
 let checkPhotoLines = false;
 
 // Keep the live draft current. Only background work waits for a typing pause.
@@ -252,6 +265,7 @@ export function diaryPhotoFrame(): boolean {
 // Finish a running save, or start the one that is due. Frames and edits both
 // call it, so a save comes due even while queued keys keep frames waiting.
 function advanceSave() {
+  advanceDraft();
   if (pendingSave === undefined) {
     if (saveAt !== 0 && Date.now() >= saveAt) {
       persist();
@@ -268,6 +282,87 @@ function advanceSave() {
   saving.value = false;
   applySaveResult(result, completed);
   advanceSave();
+}
+
+// One draft operation at a time, so a removal never overtakes a newer draft.
+function advanceDraft() {
+  if (draftOp !== undefined) {
+    const status = draftOp();
+    if (status === "pending") {
+      return;
+    }
+    const then = draftThen;
+    draftOp = undefined;
+    draftThen = undefined;
+    finishDraftOp(status, then);
+    if (draftOp !== undefined) {
+      return;
+    }
+  }
+  if (draftSlot === undefined) {
+    return;
+  }
+  if (draftAt !== 0 && Date.now() >= draftAt) {
+    draftAt = 0;
+    if (text.value === savedText && pendingSave === undefined) {
+      return;
+    }
+    const known = [diaryTextHash(savedText)];
+    if (pendingSave !== undefined) {
+      known.push(diaryTextHash(pendingText));
+    }
+    draftStored = true;
+    startDraftOp(draftSlot.write(text.value, known));
+    return;
+  }
+  if (draftRemoveDue && draftAt === 0) {
+    draftRemoveDue = false;
+    draftStored = false;
+    startDraftOp(draftSlot.remove());
+  }
+}
+
+function startDraftOp(result: SaveResult, then?: (status: string) => SaveResult) {
+  if (typeof result === "string") {
+    finishDraftOp(result, then);
+  } else {
+    draftOp = result;
+    draftThen = then;
+  }
+}
+
+function finishDraftOp(status: string, then?: (status: string) => SaveResult) {
+  if (then !== undefined) {
+    startDraftOp(then(status));
+  } else if (status !== "ok") {
+    problem.value = status;
+  }
+}
+
+// Run a write that belongs to draft recovery in the draft queue, then `then`.
+export function followDiaryDraftWrite(
+  result: SaveResult,
+  then: (status: string) => SaveResult
+) {
+  startDraftOp(result, then);
+}
+
+// Open with a draft's text and save it as a normal version. The draft is
+// removed when that version is stored and nothing was typed since.
+export function recoverDiaryDraft(value: string) {
+  if (date.value === 0 || value === text.value) {
+    return;
+  }
+  text.value = value;
+  draftStored = true;
+  draftRemoveDue = false;
+  persist();
+}
+
+// The stored version already holds the draft.
+export function discardDiaryDraft() {
+  draftStored = true;
+  draftRemoveDue = true;
 }
 
 export function closeDiaryDay() {
@@ -290,6 +385,12 @@ export function closeDiaryDay() {
   savedText = "";
   saveAt = 0;
   editedAt = 0;
+  draftAt = 0;
+  draftSlot = undefined;
+  draftStored = false;
+  draftRemoveDue = false;
+  draftOp = undefined;
+  draftThen = undefined;
   references.value = [];
   galleryPage.value = 0;
   dayGallery.value = undefined;
@@ -322,7 +423,8 @@ export function openDiaryDay(
   save: SaveDay,
   show?: OpenPhoto,
   list?: ListDayPhotos,
-  refresh = false
+  refresh = false,
+  drafts?: DiaryDraftSlot
 ): boolean {
   if (!refresh && day === date.value) {
     return day !== 0;
@@ -341,7 +443,13 @@ export function openDiaryDay(
   // Changes synced into the open day keep the cursor where it is.
   if (day !== date.value) {
     editorState = richEditorState();
+    draftStored = false;
+    draftRemoveDue = false;
+    draftOp = undefined;
+    draftThen = undefined;
   }
+  draftSlot = drafts;
+  draftAt = 0;
   saveDay = save;
   openPhoto = show;
   listDayPhotos = list;
@@ -375,9 +483,11 @@ function edit(value: string) {
   text.value = value;
   problem.value = "";
   editedAt = Date.now();
-  if (saveAt === 0) {
-    saveAt = editedAt + autosaveDelay;
+  saveAt = editedAt + autosaveDelay;
+  if (draftAt === 0) {
+    draftAt = editedAt + autosaveDelay;
   }
+  draftRemoveDue = false;
   checkPhotoLines = openPhoto !== undefined;
   advanceSave();
 }
@@ -501,6 +611,9 @@ function DiaryGalleryPhoto(props: {
 function applySaveResult(result: string, completed: string) {
   if (result === "ok") {
     savedText = completed;
+    if (draftStored && completed === text.value) {
+      draftRemoveDue = true;
+    }
   }
   problem.value = result === "ok" ? "" : result;
 }
