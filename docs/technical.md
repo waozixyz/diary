@@ -42,8 +42,9 @@ The journal reads local entries while account sync runs in the background.
 The date header contains day navigation. The editor respects existing device
 preferences for tool order and visibility.
 
-Text saves after two seconds of idle time and before day navigation. Typing
-continues during pending writes. Navigation waits for those edits to save.
+Text saves at most two seconds after the first unsaved edit, also while
+typing goes on, and before day navigation. Typing continues during pending
+writes. Navigation waits for those edits to save.
 A failed save keeps the current entry and offers Retry.
 
 Photos appear inline. The gallery is available on days with photos or
@@ -233,8 +234,9 @@ export function diaryEntryText(document: string, day: number): string | undefine
 - `preview.ts` - the paginated Markdown and photo presentation.
 - `view.tsx` and `editor.tsx` - the day editor, autosave and gallery.
   Edits update the live draft immediately. Routine standalone sync polling and
-  photo reference scans resume after 350 ms of quiet. Autosave waits two
-  seconds from the latest edit. Leaving an entry still requests a save.
+  photo reference scans resume after 350 ms of quiet. Autosave runs at most
+  two seconds after the first unsaved edit, so typing on never postpones it.
+  Leaving an entry still requests a save.
 - `account.ts` - Diary's account-scoped replica and durable outbox.
 - `links.ts` - the Diary provider used by the editor and the link service.
 - `standalone.ts` and `journal.tsx` - shared account selection, signed sync,
@@ -286,7 +288,9 @@ does. Every step checks the focused paragraph, caret, whole document and the
 visible caret line. Placing the caret and input-method edits may use the
 Android host's own caret scroll; desktop keys may not. `tools/journal_outbox.py`
 checks the journal queued for sync, including every version still in the
-outbox. Edits at one target stay inside the two-second autosave window.
-Restored text is not saved again. No paragraph break or partial composition
-is ever saved; the input-method round may save only at the pause between
-targets, and saves its final text once.
+outbox. A save may fall inside a target's edits once they last longer than
+two seconds; after each target's pause the saved text is exactly the text on
+screen, an entry the edits restored is not saved again, and the final text is
+saved once. `tools/check-typing-save.py` types without a pause for 30 seconds,
+kills the portable image hard and requires everything typed up to three
+seconds before (two for the save, one for keys still queued) in the journal.

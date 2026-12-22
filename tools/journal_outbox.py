@@ -57,11 +57,11 @@ def saved_versions(root):
 def check_returns(step, root, folder):
     """Run paragraph-returns.h through step(key, timeout) and check each save.
 
-    Diary saves two seconds after the last edit. Each target's edits must stay
-    within that window. A paragraph break, a partial composition or any other
-    transient text is never saved. Returns and Backspaces that restore the
-    entry write nothing; the input-method round may save only at the pause
-    between targets and saves its final text once.
+    Diary saves at most two seconds after the first unsaved edit, also while
+    edits go on, so a target's edits that last longer may save text in
+    between. After each pause the saved text is exactly the text on screen:
+    Returns and Backspaces that restore the entry leave it restored, without a
+    further save once it is restored, and the final text is saved once.
     """
     folder = Path(folder)
 
@@ -78,14 +78,14 @@ def check_returns(step, root, folder):
         time.sleep(.1)
     assert stored(root) == paste, 'pasted entry was not saved'
     baseline = saved_versions(root)
-    before = outbox(root)
     burst(step('s', 120), 'returns keys restored the entry')
-    assert outbox(root) == before, 'saved while restoring the entry'
+    time.sleep(2.5)
+    assert stored(root) == paste, 'the restored entry is not what was saved'
+    restored = outbox(root)
     time.sleep(3)
-    assert outbox(root) == before, 'an unchanged entry was saved again'
+    assert outbox(root) == restored, 'an unchanged entry was saved again'
     burst(step('i', 120), 'returns ime kept 3 words')
     expected = (folder / 'expected.txt').read_bytes().decode()
-    quiet = {(folder / ('quiet-%d.txt' % i)).read_bytes().decode() for i in (1, 2)}
     for _ in range(200):
         if stored(root) == expected:
             break
@@ -95,9 +95,8 @@ def check_returns(step, root, folder):
     time.sleep(2.5)
     assert outbox(root) == after, 'the final entry was saved more than once'
     extra = saved_versions(root) - baseline
-    assert expected in extra and extra <= quiet | {expected}, \
-        'a transient entry was saved: %r' % [text[-120:] for text in extra - quiet - {expected}]
-    print('paragraph returns saved %d pause point(s) and the final entry once'
+    assert expected in extra, 'the final entry is not among the saved versions'
+    print('paragraph returns saved %d version(s) before the final entry, which was saved once'
           % len(extra - {expected}), flush=True)
 
 

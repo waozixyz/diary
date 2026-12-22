@@ -49,14 +49,17 @@ let savedText = "";
 const handwriting = signal<DiaryInk[]>([]);
 const autosaveDelay = 2000;
 const editQuietPeriod = 350;
+// The first unsaved edit fixes when the draft is saved: typing on does not
+// postpone it, so at most two seconds of typing are only on screen.
 let saveAt = 0;
+let editedAt = 0;
 let checkPhotoLines = false;
 
 // Keep the live draft current. Only background work waits for a typing pause.
 export function diaryEditing(): boolean {
-  if (!saveAt) return false;
-  const remaining = saveAt - Date.now();
-  return remaining > autosaveDelay - editQuietPeriod && remaining <= autosaveDelay;
+  if (!editedAt) return false;
+  const since = Date.now() - editedAt;
+  return since >= 0 && since < editQuietPeriod;
 }
 
 let dayOpened = false;
@@ -242,22 +245,29 @@ export function diaryPhotoFrame(): boolean {
   const photoChanged = embedsChanged || galleryChanged || inlineChanged;
   // Saving shows only its failures; a save that works leaves the page as it is.
   const shownProblem = problem.value;
+  advanceSave();
+  return opened || photoChanged || problem.value !== shownProblem;
+}
+
+// Finish a running save, or start the one that is due. Frames and edits both
+// call it, so a save comes due even while queued keys keep frames waiting.
+function advanceSave() {
   if (pendingSave === undefined) {
     if (saveAt !== 0 && Date.now() >= saveAt) {
       persist();
     }
-    return opened || photoChanged || problem.value !== shownProblem;
+    return;
   }
   const result = pendingSave();
   if (result === "pending") {
-    return opened || photoChanged;
+    return;
   }
   const completed = pendingText;
   pendingSave = undefined;
   pendingText = "";
   saving.value = false;
   applySaveResult(result, completed);
-  return opened || photoChanged || problem.value !== shownProblem;
+  advanceSave();
 }
 
 export function closeDiaryDay() {
@@ -279,6 +289,7 @@ export function closeDiaryDay() {
   saved = [];
   savedText = "";
   saveAt = 0;
+  editedAt = 0;
   references.value = [];
   galleryPage.value = 0;
   dayGallery.value = undefined;
@@ -340,6 +351,7 @@ export function openDiaryDay(
   savedText = diaryEntryMarkdown(entry.text, saved);
   handwriting.value = diaryInk(document);
   saveAt = 0;
+  editedAt = 0;
   text.value = savedText;
   references.value = show === undefined ? [] : diaryPhotoReferences(savedText, saved);
   updateInlinePhotos();
@@ -362,8 +374,12 @@ function edit(value: string) {
   }
   text.value = value;
   problem.value = "";
-  saveAt = Date.now() + autosaveDelay;
+  editedAt = Date.now();
+  if (saveAt === 0) {
+    saveAt = editedAt + autosaveDelay;
+  }
   checkPhotoLines = openPhoto !== undefined;
+  advanceSave();
 }
 
 function refreshPhotoLines(): boolean {
