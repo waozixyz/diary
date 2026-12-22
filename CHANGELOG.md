@@ -17,6 +17,9 @@
 - Keep the cursor in place when another device changes the open day, so Insert
   time no longer writes at the start of the entry.
 
+- Pin Entity 27f62ef and the settled SDK cohort. Correcting a word in the
+  middle of an entry keeps the cursor there instead of jumping to the end.
+
 - Document portable-runner editor checks and explicit Android runner execution;
   remove the scratch native-app build from the functional test instructions.
 
