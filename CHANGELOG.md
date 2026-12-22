@@ -2,13 +2,14 @@
 
 ## Unreleased
 
+- An open Diary uses almost no power while nothing changes.
+- A day edited in a second Diary window appears in the first one.
 - Correcting a word in the middle of an entry keeps the cursor there, also while Diary saves or another device changes the day.
 - Save, photo, sign-in and spelling messages are toasts at the top right; a failed save can be retried from its toast.
 - The journal opens at once, ready to type, without an account. Accounts and sync start in the background.
 - Diary saves after a two second pause in typing.
 - Text being typed is kept on the device within two seconds, also if the app is closed hard while you type.
 - Saving no longer redraws the page, so typing stays smoother on slow phones.
-- Diary checks for account changes four times a second instead of on every frame.
 - Long pasted entries stay responsive, and Enter and Backspace add or remove exactly one line.
 - The cursor and navigation stay visible when the Android keyboard opens or closes.
 - The account button shows your profile picture, or a person icon until there is one.

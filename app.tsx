@@ -7,6 +7,7 @@ import {
   ProfileScreen,
   profilePicture,
   profileLanguage,
+  standaloneAccountsDue,
   startStandaloneAccounts
 } from "waozi/entity/profile";
 import "ziran/mui/palette.css";
@@ -77,7 +78,9 @@ function startAccounts() {
   }
 }
 
-function frame(time: number): boolean {
+const longestSleep = 3600000;
+
+function frame(time: number): boolean | { nextFrame: number } {
   // Show the local journal first. Account access follows in the background.
   if (journalShown) {
     startAccounts();
@@ -85,7 +88,12 @@ function frame(time: number): boolean {
   journalShown = true;
   const uiChanged = frameUi(time);
   const diaryChanged = diary.frame();
-  return uiChanged || diaryChanged;
+  if (uiChanged || diaryChanged || frameAccounts === undefined) {
+    return uiChanged || diaryChanged;
+  }
+  const wait = Math.min(standaloneAccountsDue(), diary.due()) - Date.now();
+  const next = Math.min(time + wait, profileTheme().due?.() ?? time, time + longestSleep);
+  return next > time ? { nextFrame: next } : false;
 }
 
 function closeProfile() {

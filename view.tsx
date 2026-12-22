@@ -4,6 +4,7 @@ import {
   spellingBusy,
   spellingDialog,
   spellingFrame,
+  spellingWaiting,
   spellingStatus
 } from "./spelling";
 import { SpellingPanel } from "./spelling-dialog";
@@ -247,6 +248,44 @@ function frameThumbnails(): boolean {
     }
   }
   return changed;
+}
+
+function photoBusy(photo: DiaryPhoto | undefined): boolean {
+  const state = photo?.status();
+  return state === "fetching" || state === "decoding";
+}
+
+/** When diaryPhotoFrame() has work again, in Date.now() milliseconds. */
+export function diaryPhotoDue(): number {
+  if (dayOpened || checkPhotoLines || pendingSave !== undefined || spellingWaiting()) {
+    return 0;
+  }
+  for (let i = 0; i < galleryThumbs.length; i++) {
+    if (photoBusy(galleryThumbs[i])) {
+      return 0;
+    }
+  }
+  for (let i = 0; i < inlinePhotos.length; i++) {
+    if (photoBusy(inlinePhotos[i].image)) {
+      return 0;
+    }
+  }
+  const saveDue = saveAt === 0 ? Infinity : saveAt;
+  return Math.min(saveDue, draftDue());
+}
+
+/** When advanceDraft() has work again, in Date.now() milliseconds. */
+function draftDue(): number {
+  if (draftOp !== undefined) {
+    return 0;
+  }
+  if (draftSlot === undefined) {
+    return Infinity;
+  }
+  if (draftAt !== 0) {
+    return draftAt;
+  }
+  return draftRemoveDue ? 0 : Infinity;
 }
 
 export function diaryPhotoFrame(): boolean {

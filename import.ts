@@ -203,5 +203,9 @@ export function diaryImporter(
     return "pending";
   }
 
-  return { frame, request };
+  return {
+    frame,
+    request,
+    pending: () => attempt !== undefined && attempt.status === "pending"
+  };
 }

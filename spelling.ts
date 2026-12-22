@@ -191,6 +191,11 @@ export function agreeSpelling() {
   }
 }
 
+/** spellingFrame() waits for a saved agreement or a reply. */
+export function spellingWaiting(): boolean {
+  return write !== undefined || request !== undefined;
+}
+
 export function spellingFrame(): boolean {
   if (write) {
     if (write.failed() || write.conflict()) {

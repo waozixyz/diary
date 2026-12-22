@@ -29,6 +29,7 @@ import {
   closeDiaryDay,
   diaryDaySaved,
   diaryEditing,
+  diaryPhotoDue,
   diaryPhotoFrame,
   refreshDiaryGallery
 } from "./view";
@@ -41,6 +42,8 @@ interface SelectedDiary extends LinkServiceSession {
   sync?: AccountSync;
   journal: DiaryJournal;
   changed: () => void;
+  /** Shows what another window or process wrote. */
+  follow: () => void;
 }
 
 export interface DiaryRuntime {
@@ -51,6 +54,7 @@ export interface DiaryRuntime {
   scopeRevision: Signal<number>;
   links: LinkProvider;
   frame: () => boolean;
+  due: () => number;
   open: (day: number, reveal?: boolean) => Status;
   retry: () => void;
   service: (request: string) => string;
@@ -82,6 +86,7 @@ export function startDiary(
   let signedOut = false;
   let openingDefault = false;
   let nextSelection = 0;
+  let selectedChanges: number | undefined;
   let requestedScope: DiaryScope | undefined;
   function localStorage(): DocumentStorage {
     const existing = device;
@@ -110,6 +115,8 @@ export function startDiary(
       selectedScope === undefined ? undefined : diaryScope(selectedScope());
     requestedScope = requested;
     nextSelection = Date.now() + selectionInterval;
+    // Counted before the reads, so a change during them selects again.
+    selectedChanges = identity.changes?.();
     signedOut = false;
     if (!identity.ready() || !storage.ready()) {
       checkedDocument = undefined;
@@ -181,6 +188,14 @@ export function startDiary(
   }
 
   // Reading the account goes through storage, too slow to repeat on every frame.
+  // Storage reports a changed account. Look on a timer only where it can't.
+  function accountUnchanged(): boolean {
+    const changes = identity.changes?.();
+    return (
+      status.value === "ok" && changes !== undefined && changes === selectedChanges
+    );
+  }
+
   function selectionDue(): boolean {
     if (status.value === "pending") {
       return true;
@@ -194,6 +209,9 @@ export function startDiary(
       ) {
         return true;
       }
+    }
+    if (accountUnchanged()) {
+      return false;
     }
     const time = Date.now();
     return time >= nextSelection || time < nextSelection - selectionInterval;
@@ -246,10 +264,37 @@ export function startDiary(
     }
   }
 
+  // Another window or process can write the same journal. Unsaved typing goes
+  // first: its save reads the stored entry again.
+  function followJournal(
+    source: DocumentStorage,
+    journal: DiaryJournal,
+    changed: () => void
+  ): () => void {
+    let seen = source.changes?.();
+    return () => {
+      const count = source.changes?.();
+      if (count === undefined || count === seen || !diaryDaySaved() || diaryEditing()) {
+        return;
+      }
+      seen = count;
+      const before = journal.achievementDays()?.revision;
+      journal.reload();
+      if (journal.achievementDays()?.revision !== before) {
+        changed();
+        refreshDiaryGallery();
+      }
+    };
+  }
+
   function connectLocal(selection: DiaryScope, user: string) {
     const scope = localStorageScope(user),
       journal = diaryAccount(localStorage(), scope);
     const refresh = () => show(journal.read());
+    const follow = followJournal(localStorage(), journal, () => {
+      provider.refreshOpen();
+      refresh();
+    });
     const provider = diaryLinkProvider(
       journal,
       () => {
@@ -267,6 +312,7 @@ export function startDiary(
       provider,
       journal,
       changed: refresh,
+      follow,
       servicePending: () => false
     };
     refresh();
@@ -278,6 +324,10 @@ export function startDiary(
       uploading = false,
       initialSync = true;
     const current = () => active !== undefined && active.provider === provider;
+    const follow = followJournal(storage, journal, () => {
+      provider.refreshOpen();
+      refresh();
+    });
     function requestUpload() {
       uploading = true;
       sync.request();
@@ -353,6 +403,7 @@ export function startDiary(
       accountDocument,
       servicePending: () => reading || uploading,
       journal,
+      follow,
       changed: () => {
         refresh();
         if (journal.store.uploads(1).writes.length > 0) {
@@ -544,6 +595,7 @@ export function startDiary(
     }
     importer.frame();
     const current = active;
+    current?.follow();
     // Transport runs independently. Defer polling and applying routine Mesh
     // replies while typing. Explicit service requests keep their own pump.
     if (current !== undefined && !diaryEditing()) {
@@ -556,6 +608,17 @@ export function startDiary(
       days !== dates.value ||
       issue !== error.value ||
       scope !== scopeRevision.value
+    );
+  }
+
+  function due(): number {
+    if (status.value === "pending" || importer.pending()) {
+      return 0;
+    }
+    return Math.min(
+      accountUnchanged() ? Infinity : nextSelection,
+      active?.sync?.due() ?? Infinity,
+      diaryPhotoDue()
     );
   }
 
@@ -580,6 +643,7 @@ export function startDiary(
     },
     links: scopedLinks,
     frame,
+    due,
     open,
     retry,
     service,

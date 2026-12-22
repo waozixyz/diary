@@ -34,6 +34,8 @@ export interface DiarySession {
   toggleCalendar: () => void;
   openDate: () => void;
   frame: () => boolean;
+  /** When frame() has work again, in Date.now() milliseconds. */
+  due: () => number;
   service: (request: string) => string;
   serviceFrame: () => boolean;
 }
@@ -173,6 +175,7 @@ export function createJournalSession(
     toggleCalendar,
     openDate,
     frame,
+    due: () => (startupPending || requestedDay !== 0 ? 0 : diary.due()),
     service: diary.service,
     serviceFrame: diary.serviceFrame
   };
