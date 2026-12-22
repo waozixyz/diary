@@ -240,12 +240,13 @@ export function diaryPhotoFrame(): boolean {
   const galleryChanged = frameThumbnails();
   const inlineChanged = frameInlinePhotos();
   const photoChanged = embedsChanged || galleryChanged || inlineChanged;
+  // Saving shows only its failures; a save that works leaves the page as it is.
+  const shownProblem = problem.value;
   if (pendingSave === undefined) {
-    const saveDue = saveAt !== 0 && Date.now() >= saveAt;
-    if (saveDue) {
+    if (saveAt !== 0 && Date.now() >= saveAt) {
       persist();
     }
-    return opened || photoChanged || saveDue;
+    return opened || photoChanged || problem.value !== shownProblem;
   }
   const result = pendingSave();
   if (result === "pending") {
@@ -256,7 +257,7 @@ export function diaryPhotoFrame(): boolean {
   pendingText = "";
   saving.value = false;
   applySaveResult(result, completed);
-  return true;
+  return opened || photoChanged || problem.value !== shownProblem;
 }
 
 export function closeDiaryDay() {
