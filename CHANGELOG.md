@@ -7,6 +7,7 @@
 - The journal opens at once, ready to type, without an account. Accounts and sync start in the background.
 - Diary saves after a two second pause in typing.
 - Saving no longer redraws the page, so typing stays smoother on slow phones.
+- Diary checks for account changes four times a second instead of on every frame.
 - Long pasted entries stay responsive, and Enter and Backspace add or remove exactly one line.
 - The cursor and navigation stay visible when the Android keyboard opens or closes.
 - The account button shows your profile picture, or a person icon until there is one.

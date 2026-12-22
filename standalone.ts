@@ -57,6 +57,9 @@ export interface DiaryRuntime {
   serviceFrame: () => boolean;
 }
 
+// An account chosen in another app appears within this many milliseconds.
+const selectionInterval = 250;
+
 function localStorageScope(user: string): AccountScope {
   return { owner: user, node: "local:breeze" };
 }
@@ -78,6 +81,8 @@ export function startDiary(
   let revision = "";
   let signedOut = false;
   let openingDefault = false;
+  let nextSelection = 0;
+  let requestedScope: DiaryScope | undefined;
   function localStorage(): DocumentStorage {
     const existing = device;
     if (existing !== undefined) {
@@ -103,6 +108,8 @@ export function startDiary(
   function select() {
     const requested =
       selectedScope === undefined ? undefined : diaryScope(selectedScope());
+    requestedScope = requested;
+    nextSelection = Date.now() + selectionInterval;
     signedOut = false;
     if (!identity.ready() || !storage.ready()) {
       checkedDocument = undefined;
@@ -171,6 +178,25 @@ export function startDiary(
     }
     clear("pending");
     connect(scope, selection.text, keys);
+  }
+
+  // Reading the account goes through storage, too slow to repeat on every frame.
+  function selectionDue(): boolean {
+    if (status.value === "pending") {
+      return true;
+    }
+    if (selectedScope !== undefined) {
+      const requested = diaryScope(selectedScope());
+      if (
+        requested === undefined || requestedScope === undefined
+          ? requested !== requestedScope
+          : !sameDiaryScope(requested, requestedScope)
+      ) {
+        return true;
+      }
+    }
+    const time = Date.now();
+    return time >= nextSelection || time < nextSelection - selectionInterval;
   }
 
   function clear(next: string) {
@@ -513,7 +539,9 @@ export function startDiary(
       days = dates.value,
       issue = error.value,
       scope = scopeRevision.value;
-    select();
+    if (selectionDue()) {
+      select();
+    }
     importer.frame();
     const current = active;
     // Transport runs independently. Defer polling and applying routine Mesh
