@@ -9,7 +9,7 @@
     }
   },
   "dependencies": {
-    "waozi/entity": "27f62efa58047e09e1bf356e122992270423ab41",
+    "waozi/entity": "91791ee5c018c3a0501c5fc1c01e289dcedc8d58",
     "ziran/app": "997f9ce73364fea8cdef71b7503e0f958f7ae2d0",
     "ziran/bytes": "088119b7cfea01cd8d94c22e28276c6c62181f70",
     "ziran/crypto": "116a47f5c40fccab383102b158623a94950d6673",

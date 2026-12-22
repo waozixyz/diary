@@ -133,7 +133,7 @@
   flex-shrink: 0;
 }
 
-.diary-journal .diary-icon-button[aria-pressed="true"] {
+.diary-icon-button[aria-pressed="true"] {
   background: var(--mui-secondary-container);
   color: var(--mui-secondary-on-container);
 }
