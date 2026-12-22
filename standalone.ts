@@ -192,7 +192,9 @@ export function startDiary(
   function accountUnchanged(): boolean {
     const changes = identity.changes?.();
     return (
-      status.value === "ok" && changes !== undefined && changes === selectedChanges
+      (status.value === "ok" || status.value === "guest") &&
+      changes !== undefined &&
+      changes === selectedChanges
     );
   }
 
