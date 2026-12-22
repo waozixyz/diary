@@ -9,22 +9,22 @@
     }
   },
   "dependencies": {
-    "waozi/entity": "b7ecbd3a6f8cb6d7d06c1447b771769687f2f54f",
-    "ziran/app": "4bf210a5bc7fc536ac2422e35155b778c773ae78",
-    "ziran/bytes": "0847116f626f56eb972a52086e4a75115bdd0dcc",
-    "ziran/crypto": "165255f29b8761847a707531646498811b78e935",
-    "ziran/graphics": "8a346c5df6b640bda13659d0ff5d2731bdaa5d0e",
-    "ziran/http": "5fe18429dace37c2e10ae0d66f3bcc4a9a948785",
-    "ziran/i18n": "897bee9b9e2d92d88b8a0a5ef804f7a05db50bf5",
-    "ziran/json": "69ee1a4baf46c4e3bbd741dc116e4ac4c7ae661d",
-    "ziran/mesh": "5e897b91b4e29e533bb89cb433eaa438bf2b3208",
-    "ziran/mldsa44": "5c3d8fd0740e34fa2b59e52af26bb4bb1e92f3f4",
+    "waozi/entity": "ce1603dd55c3b06910e268b55f5ecf0d3352346c",
+    "ziran/app": "eb5348fc77197dc6d8b3dd3405ddeb9a12cb17f9",
+    "ziran/bytes": "fcd4cac70a5eaf325b79238ff231937976428601",
+    "ziran/crypto": "44261ed74a239e1f89d85cdc2ff1c99e9cb9f457",
+    "ziran/graphics": "f1e6407b64a5994adae51fcf42b7942b28a0d0cb",
+    "ziran/http": "275ccbc0abb56e369ca83c071249dfdb78f02c18",
+    "ziran/i18n": "553c674ac2a9a71b31b69d96107ed3e98d82ab00",
+    "ziran/json": "c33f4930fe596e1c9f86dd00fda06939d18ac5a6",
+    "ziran/mesh": "77beac8bc58d4ed55ce1f86ef5f1c66d7292a311",
+    "ziran/mldsa44": "ba1d205283c493b35f4c6f802fff59b88858635c",
     "ziran/rpc": "241940b310b2eeaceb832d2fe9b2fed2de6f5f09",
-    "ziran/storage": "b0e6c79899fb16a7358392f4eddba583fd367b45",
+    "ziran/storage": "de58053baef013d3a4688cf4f07636aa3264e97a",
     "ziran/sync": "6035dd58af72d9c04c66469778161ca8006716bc",
-    "ziran/text": "d07db29b134316318f6d9aa3f6715bc9a2b42dae",
-    "ziran/time": "7639f7bca9e36951c5d3449e78809fcfcd15bf45",
-    "ziran/ui": "41629f51c7dcf4bd4a32ed6de3b67e3242e87e6a",
-    "ziran/icons": "76edabace8ec75d50ab0aeed096da95c7ea82006"
+    "ziran/text": "4a7c1fa629c6c72616468fa1a8c5f4364d38034b",
+    "ziran/time": "2aa6e0f67b37f1b7f8efda6c83dbeb091b0c5693",
+    "ziran/ui": "3a596c1c8964e882b1b301261a2738b980966721",
+    "ziran/icons": "147e2e15a860be28d5e013a2a54c9020a7ca04b3"
   }
 }
