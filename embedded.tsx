@@ -21,11 +21,14 @@ export type { DiaryScope } from "./scope";
 
 export type EmbeddedDiarySession = DiarySession;
 
+/** While SYNCENABLED answers false, the journal stays usable on this device and nothing
+    goes to or comes from the account, photos included. Without it Diary always syncs. */
 export function createEmbeddedDiary(
   selectedScope: () => DiaryScope | undefined,
-  onOpen: () => void
+  onOpen: () => void,
+  syncEnabled?: () => boolean
 ): EmbeddedDiarySession {
-  return createJournalSession(onOpen, selectedScope);
+  return createJournalSession(onOpen, selectedScope, syncEnabled);
 }
 
 export function EmbeddedDiary(props: {

@@ -44,13 +44,21 @@ interface SelectedDiary extends LinkServiceSession {
   selection: DiaryScope;
   accountDocument?: string;
   servicePending: () => boolean;
-  sync?: AccountSync;
-  uploads?: PhotoUploads;
+  exchange?: AccountExchange;
   access?: PhotoAccess;
   journal: DiaryJournal;
   changed: () => void;
   /** Shows what another window or process wrote. */
   follow: () => void;
+}
+
+/** All traffic of an open journal with its account. */
+interface AccountExchange {
+  frame: (photos: boolean) => void;
+  /** Ends or resumes it at once when the host has switched it. */
+  follow: () => void;
+  due: () => number;
+  stop: () => void;
 }
 
 export interface DiaryRuntime {
@@ -79,7 +87,8 @@ function localStorageScope(user: string): AccountScope {
 
 export function startDiary(
   onOpen: () => void,
-  selectedScope: (() => DiaryScope | undefined) | undefined
+  selectedScope: (() => DiaryScope | undefined) | undefined,
+  syncEnabled: () => boolean = () => true
 ): DiaryRuntime {
   const identity = documents("entity"),
     storage = documents("diary");
@@ -233,8 +242,7 @@ export function startDiary(
     if (previous !== undefined) {
       active = undefined;
       spellingAccount(undefined);
-      previous.uploads?.stop();
-      previous.sync?.stop();
+      previous.exchange?.stop();
       closeDiaryDay();
       previous.journal.release();
       dates.value = [];
@@ -335,19 +343,26 @@ export function startDiary(
     let reading = false,
       uploading = false,
       initialSync = true;
+    /** Undefined while the host keeps Diary from the account. */
+    let sync: AccountSync | undefined;
+    let uploads: PhotoUploads | undefined;
+    let ending = false;
     const current = () => active !== undefined && active.provider === provider;
     const follow = followJournal(storage, journal, () => {
       provider.refreshOpen();
       refresh();
     });
     function requestUpload() {
-      uploading = true;
-      sync.request();
+      if (sync !== undefined) {
+        uploading = true;
+        sync.request();
+      }
     }
     const access: PhotoAccess = {
-      session: () => sync.session(),
+      paused: () => !syncEnabled(),
+      session: () => (syncEnabled() ? sync?.session() : undefined),
       authorizeBlob: (namespace, address, action) =>
-        sync.authorizeBlob(namespace, address, action)
+        syncEnabled() ? sync?.authorizeBlob(namespace, address, action) : undefined
     };
     const provider = diaryLinkProvider(
       journal,
@@ -361,7 +376,7 @@ export function startDiary(
       opened
     );
     provider.read = () => {
-      if (!reading && initialSync) {
+      if (!reading && initialSync && sync !== undefined) {
         reading = true;
         sync.request();
       }
@@ -370,46 +385,87 @@ export function startDiary(
     function refresh() {
       show(journal.read());
     }
-    const sync = accountSync(
-      scope.node,
-      keys,
-      identity,
-      journal.store,
-      current,
-      (failure) => {
-        reading = false;
-        // Mesh schedules its own retries. A network failure says nothing about
-        // the local journal and must not replace it with an error screen.
-        if (failure) {
-          uploading = false;
-          return;
+    function startSync(): AccountSync {
+      return accountSync(
+        scope.node,
+        keys,
+        identity,
+        journal.store,
+        current,
+        (failure) => {
+          reading = false;
+          // Mesh schedules its own retries. A network failure says nothing about
+          // the local journal and must not replace it with an error screen.
+          if (failure) {
+            uploading = false;
+            return;
+          }
+          initialSync = false;
+          provider.refreshOpen();
+          refreshDiaryGallery();
+          const outbox = journal.store.uploads(1);
+          if (outbox.status === "ok") {
+            uploading = outbox.writes.length > 0;
+          }
+          refresh();
+        },
+        {
+          accepts: acceptsDiary,
+          open: journal.openRecord,
+          seal: journal.sealRecord
         }
-        initialSync = false;
-        provider.refreshOpen();
-        refreshDiaryGallery();
-        const outbox = journal.store.uploads(1);
-        if (outbox.status === "ok") {
-          uploading = outbox.writes.length > 0;
+      );
+    }
+    function stopSync() {
+      uploads?.stop();
+      sync?.stop();
+      uploads = undefined;
+      sync = undefined;
+      reading = uploading = false;
+    }
+    const exchange: AccountExchange = {
+      follow() {
+        const enabled = syncEnabled();
+        if (enabled && sync === undefined) {
+          sync = startSync();
+          uploads = startPhotoUploads(
+            journal.uploads,
+            access,
+            requestUpload,
+            diaryStorageFull
+          );
+        } else if (!enabled && sync !== undefined) {
+          stopSync();
+          ending = true;
         }
-        refresh();
+        // A write to this device that had begun still ends, and may bring a day.
+        if (ending && !journal.writing()) {
+          ending = false;
+          provider.refreshOpen();
+          refreshDiaryGallery();
+          refresh();
+        }
       },
-      {
-        accepts: acceptsDiary,
-        open: journal.openRecord,
-        seal: journal.sealRecord
-      }
-    );
-    const uploads = startPhotoUploads(
-      journal.uploads,
-      access,
-      requestUpload,
-      diaryStorageFull
-    );
+      frame(photos) {
+        sync?.frame();
+        if (photos) {
+          uploads?.frame();
+        }
+      },
+      due() {
+        if (ending || syncEnabled() !== (sync !== undefined)) {
+          return 0;
+        }
+        return Math.min(sync?.due() ?? Infinity, uploads?.due() ?? Infinity);
+      },
+      stop: stopSync
+    };
+    exchange.follow();
     if (scope.node === spellingOrigin) {
       spellingAccount({
         keys,
         storage,
-        session: () => sync.session(),
+        session: access.session,
         current: () => {
           select();
           return current();
@@ -420,8 +476,7 @@ export function startDiary(
       scope,
       selection: scope,
       provider,
-      sync,
-      uploads,
+      exchange,
       access,
       accountDocument,
       servicePending: () => reading || uploading,
@@ -553,10 +608,11 @@ export function startDiary(
     select();
     const importing = importer.frame();
     const current = active;
+    current?.exchange?.follow();
     if (current === undefined || !current.servicePending()) {
       return importing;
     }
-    current.sync?.frame();
+    current.exchange?.frame(false);
     return importing || current.servicePending();
   }
 
@@ -645,11 +701,11 @@ export function startDiary(
     importer.frame();
     const current = active;
     current?.follow();
+    current?.exchange?.follow();
     // Transport runs independently. Defer polling and applying routine Mesh
     // replies while typing. Explicit service requests keep their own pump.
     if (current !== undefined && !diaryEditing()) {
-      current.sync?.frame();
-      current.uploads?.frame();
+      current.exchange?.frame(true);
     }
     const changed = diaryPhotoFrame();
     return (
@@ -667,8 +723,7 @@ export function startDiary(
     }
     return Math.min(
       accountUnchanged() ? Infinity : nextSelection,
-      active?.sync?.due() ?? Infinity,
-      active?.uploads?.due() ?? Infinity,
+      active?.exchange?.due() ?? Infinity,
       diaryPhotoDue()
     );
   }

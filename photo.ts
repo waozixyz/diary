@@ -28,6 +28,8 @@ export interface DiaryPhoto {
 }
 
 export interface PhotoAccess {
+  /** The host keeps Diary from the account for now; what is under way ends. */
+  paused?: () => boolean;
   session: () => BoundSession | undefined;
   authorizeBlob: (
     namespace: "entity" | "inbe",
@@ -191,6 +193,9 @@ export function startDiaryPhoto(
         reader = file;
         return beginChunk(target, chunk) ? readKept(file, chunk.size) : failed();
       }
+    }
+    if (access?.paused?.() === true) {
+      return failed();
     }
     const active = access?.session();
     if (active === undefined) {

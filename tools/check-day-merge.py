@@ -3,7 +3,7 @@
 
 Needs build/photo-sync-device, built from tools/check-photo-sync.ts. OLD_DEVICE names
 the same program of an earlier Diary, to try both versions with each other. Runs in
-its own network namespace with temporary data only."""
+its own network namespace with temporary data only, JOBS accounts at once."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -45,10 +45,9 @@ def main():
                 return f'FAIL {case.__doc__}: {error}'
             finally:
                 if account is not None:
-                    account.node.kill()
-                    account.node.wait(timeout=10)
+                    account.close()
 
-        with ThreadPoolExecutor(3) as pool:
+        with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as pool:
             results = list(pool.map(run, enumerate(CASES)))
     print('\n'.join(results))
     if any(not result.startswith('PASS') for result in results):
@@ -58,7 +57,8 @@ def main():
 class Account:
     """A node and any number of devices, each with a folder and a program of its own."""
 
-    def __init__(self, root, port):
+    def __init__(self, root, port, node_port=None):
+        node_port = node_port or port
         self.root, self.origin, self.program = root, f'http://127.0.0.1:{port}', {}
         self.clean = clean = {
             key: value for key, value in os.environ.items()
@@ -66,25 +66,32 @@ class Account:
             ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS')}
         clean.update(HOME=str(root), XDG_CONFIG_HOME=str(root / 'config'),
                      HARMONY_DESKTOP_RECOVERY='0', NO_PROXY='*', no_proxy='*')
-        env = dict(clean, XDG_DATA_HOME=str(root / 'node-data'), MESH_ADDR=f'127.0.0.1:{port}',
-                   MESH_DB=str(root / 'mesh.db'), MESH_NODE_IDENTITY_KEY_FILE=str(root / 'node.key'),
-                   MESH_TOKEN_SECRET_HEX='00' * 32, MESH_LAN_ONLY='1', MESH_LAN_NETWORKS='127.0.0.1/8',
-                   MESH_BASE_URL=self.origin, MESH_LAN_DISCOVERY='0', MESH_NODE_SYNC_INTERVAL_SECONDS='0')
-        self.node = subprocess.Popen([str(MESH)], env=env, cwd=root, stdout=subprocess.DEVNULL,
-                                     stderr=open(root / 'node.log', 'ab'))
-        deadline = time.monotonic() + 10
-        while True:
-            assert self.node.poll() is None and time.monotonic() < deadline, \
-                (root / 'node.log').read_text(errors='replace')[-2000:]
-            try:
-                socket.create_connection(('127.0.0.1', port), timeout=.2).close()
-                break
-            except OSError:
-                time.sleep(.05)
+        self.port, self.server = node_port, dict(
+            clean, XDG_DATA_HOME=str(root / 'node-data'), MESH_ADDR=f'127.0.0.1:{node_port}',
+            MESH_DB=str(root / 'mesh.db'), MESH_NODE_IDENTITY_KEY_FILE=str(root / 'node.key'),
+            MESH_TOKEN_SECRET_HEX='00' * 32, MESH_LAN_ONLY='1', MESH_LAN_NETWORKS='127.0.0.1/8',
+            MESH_BASE_URL=self.origin, MESH_LAN_DISCOVERY='0', MESH_NODE_SYNC_INTERVAL_SECONDS='0')
+        self.serve()
         self.run('a', 'init')
         for device in 'bco':
             shutil.copyfile(self.folder('a') / 'fixture-keys.json',
                             self.folder(device) / 'fixture-keys.json')
+
+    def serve(self):
+        """Starts the node, also again with what it holds."""
+        log = self.root / 'node.log'
+        with log.open('ab') as output:
+            self.node = subprocess.Popen([str(MESH)], env=self.server, cwd=self.root,
+                                         stdout=subprocess.DEVNULL, stderr=output)
+        deadline = time.monotonic() + 10
+        while True:
+            assert self.node.poll() is None and time.monotonic() < deadline, \
+                log.read_text(errors='replace')[-2000:]
+            try:
+                socket.create_connection(('127.0.0.1', self.port), timeout=.2).close()
+                return
+            except OSError:
+                time.sleep(.05)
 
     def folder(self, device):
         path = self.root / device / 'ziran/diary-photo-sync-test'
@@ -92,7 +99,7 @@ class Account:
         return path
 
     def run(self, device, mode, killed=None, **values):
-        control = dict(mode=mode, origin=self.origin, day=DAY, wait=12000, **values)
+        control = dict(dict(mode=mode, origin=self.origin, day=DAY, wait=12000), **values)
         (self.folder(device) / 'control.json').write_text(json.dumps(control))
         try:
             done = subprocess.run([REFUSE, self.program.get(device, NEW)],
@@ -104,7 +111,10 @@ class Account:
         assert done.returncode == 0, done.stdout[-1500:] + done.stderr[-1500:]
         if mode == 'init':
             return None
-        return json.loads((self.folder(device) / 'result.json').read_text())['text']
+        return self.result(device)['text']
+
+    def result(self, device):
+        return json.loads((self.folder(device) / 'result.json').read_text())
 
     def sync(self, devices):
         return [self.run(device, 'sync') for device in devices]
@@ -112,12 +122,19 @@ class Account:
     def write(self, device, *texts):
         self.run(device, 'write', texts=texts)
 
+    def stop(self):
+        self.node.terminate()
+        self.node.wait(timeout=10)
+
+    def close(self):
+        self.node.kill()
+        self.node.wait(timeout=10)
+
     def ends(self, label, wanted, devices='ab'):
         """Every device shows the text after two rounds, and it stays."""
         self.sync(devices + devices)
         found = self.sync(devices)
-        self.node.terminate()
-        self.node.wait(timeout=10)
+        self.stop()
         return f'PASS {label}' if all(text == wanted for text in found) else \
             f'FAIL {label}: {found} instead of {wanted!r}'
 
@@ -201,8 +218,7 @@ def at_once(account):
             wanted.update(pool.map(work, 'abc'))
     account.sync('abcabc')
     found = account.sync('abc')
-    account.node.terminate()
-    account.node.wait(timeout=10)
+    account.stop()
     lines = [line for line in found[0].split('\n') if line]
     good = len(set(found)) == 1 and sorted(lines) == sorted(wanted)
     return ('PASS' if good else 'FAIL') + ' three devices write and sync at once, some are killed' + \

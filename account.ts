@@ -169,6 +169,8 @@ export interface DiaryJournal {
     leftOut: DiaryBackupPhoto[]
   ) => { result: DiaryWrite; plan: DiaryBackupPlan | undefined };
   importResult: (key: string) => DiaryImportStatus;
+  /** Whether a save or a sync still writes to this device. */
+  writing: () => boolean;
   reload: () => void;
   release: () => void;
 }
@@ -403,8 +405,8 @@ export function diaryAccount(
   const kept = photoFiles(scope.owner, scope.node);
   let generation = 0,
     server = 0,
-    released = false,
-    writing = false;
+    released = false;
+  let running: (() => WriteStatus) | undefined;
   let replicaText: string | undefined;
   let projectedOutbox: string | undefined;
   let storageFailed = false;
@@ -837,6 +839,12 @@ export function diaryAccount(
     return items;
   }
 
+  /** Whether a write to the outbox or the replica runs. It looks for itself, because a
+      sync that is stopped meanwhile doesn't ask for its result any more. */
+  function writing(): boolean {
+    return running !== undefined && running() === "pending";
+  }
+
   function writeDocument(
     name: string,
     text: string,
@@ -849,7 +857,6 @@ export function diaryAccount(
     }
     const write = started;
     let status: WriteStatus = "pending";
-    writing = true;
     function poll(): WriteStatus {
       if (status !== "pending") {
         return status;
@@ -864,9 +871,12 @@ export function diaryAccount(
         }
         status = "ok";
       }
-      writing = status === "pending";
+      if (status !== "pending") {
+        running = undefined;
+      }
       return status;
     }
+    running = poll;
     const ready = poll();
     if (ready === "pending") {
       return poll;
@@ -880,7 +890,7 @@ export function diaryAccount(
     return () => {
       let result = started;
       if (result === undefined) {
-        if (writing) {
+        if (writing()) {
           return "pending";
         }
         result = start();
@@ -900,7 +910,7 @@ export function diaryAccount(
     const day = dayName(date);
     const folder = photoFolder(date);
     return {
-      result: writing
+      result: writing()
         ? afterWriting(() => recordPhotos(day, items))
         : recordPhotos(day, items),
       embeds: items.map((item) => folder + item.photo.file)
@@ -1139,7 +1149,7 @@ export function diaryAccount(
   /** The entry was saved without this photo. Only a photo that Diary added and no
    * other entry shows goes to the trash; the account's storage follows. */
   function removePhoto(id: string): DiaryWrite {
-    if (writing) {
+    if (writing()) {
       return afterWriting(() => removePhoto(id));
     }
     const saved = released ? undefined : currentOutbox();
@@ -1172,7 +1182,7 @@ export function diaryAccount(
   // Which photos the account already has is only known after the first sync.
   function photoTask(skipped: Record<string, boolean>): PhotoTask | undefined {
     const saved =
-      local || released || writing || replicaText === undefined
+      local || released || writing() || replicaText === undefined
         ? undefined
         : loadPending();
     if (saved === undefined) {
@@ -1214,7 +1224,7 @@ export function diaryAccount(
   }
 
   function photoStored(id: string, blobs: PhotoBlob[]): DiaryWrite {
-    if (writing) {
+    if (writing()) {
       return afterWriting(() => photoStored(id, blobs));
     }
     const saved = released ? undefined : currentOutbox();
@@ -1263,7 +1273,7 @@ export function diaryAccount(
     kind: "trash" | "restore",
     gone: boolean
   ): DiaryWrite {
-    if (writing) {
+    if (writing()) {
       return afterWriting(() => photoMoved(id, kind, gone));
     }
     const saved = released ? undefined : currentOutbox();
@@ -1323,7 +1333,7 @@ export function diaryAccount(
     text: string,
     handwriting?: DiaryInk[]
   ): DiaryWrite {
-    if (writing) {
+    if (writing()) {
       return afterWriting(() => save(date, base, text, handwriting));
     }
     if (released) {
@@ -1563,7 +1573,7 @@ export function diaryAccount(
     placed: DiaryBackupPhoto[],
     leftOut: DiaryBackupPhoto[]
   ): { result: DiaryWrite; plan: DiaryBackupPlan | undefined } {
-    if (writing || released) {
+    if (writing() || released) {
       return { result: released ? "unavailable" : "conflict", plan: undefined };
     }
     const saved = currentOutbox();
@@ -1779,7 +1789,7 @@ export function diaryAccount(
     changes: RemoteWrite[],
     syncEnabled: boolean
   ): DiaryImportStatus | (() => DiaryImportStatus) {
-    if (writing) {
+    if (writing()) {
       return "retry";
     }
     if (released) {
@@ -1902,7 +1912,7 @@ export function diaryAccount(
     status: Status;
     exchange: Exchange | undefined;
   } {
-    if (local || released || writing) {
+    if (local || released || writing()) {
       return { status: "unavailable", exchange: undefined };
     }
     storageFailed = !restore();
@@ -2093,7 +2103,7 @@ export function diaryAccount(
         // entries. Acknowledging first could lose the only local copy.
         const result =
           pendingReplica === undefined
-            ? writing
+            ? writing()
               ? "pending"
               : saveReplica()
             : pendingReplica();
@@ -2221,6 +2231,7 @@ export function diaryAccount(
     backupDays: exportDays,
     planBackup,
     importBackup,
+    writing,
     reload,
     release
   };

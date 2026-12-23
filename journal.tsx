@@ -42,9 +42,10 @@ export interface DiarySession {
 
 export function createJournalSession(
   onOpen: () => void,
-  selectedScope: (() => DiaryScope | undefined) | undefined
+  selectedScope: (() => DiaryScope | undefined) | undefined,
+  syncEnabled?: () => boolean
 ): DiarySession {
-  const diary = startDiary(onOpen, selectedScope);
+  const diary = startDiary(onOpen, selectedScope, syncEnabled);
   const dateInput = signal("");
   const invalidDate = signal(false);
   const dayPage = signal(0);

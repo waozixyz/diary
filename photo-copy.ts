@@ -193,16 +193,17 @@ export function copyPhoto(
     if (sources.length === plan.chunks.length) {
       return sources.length === 0 ? end("missing") : open();
     }
-    if (transfer !== 0) {
-      return receive(plan.chunks[sources.length].size);
-    }
     const chunk = plan.chunks[sources.length];
-    const kept = plan.sealed?.path(chunk.address, chunk.size);
+    const kept =
+      transfer === 0 ? plan.sealed?.path(chunk.address, chunk.size) : undefined;
     if (kept !== undefined) {
       sources.push(kept);
       return "working";
     }
-    return request(chunk.address, chunk.size);
+    if (access?.paused?.() === true) {
+      return end("offline");
+    }
+    return transfer === 0 ? request(chunk.address, chunk.size) : receive(chunk.size);
   }
 
   return { frame: () => (state === "working" ? advance() : state), stop };

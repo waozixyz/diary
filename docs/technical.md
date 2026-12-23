@@ -110,7 +110,13 @@ that shows the Diary tab when a day opens. Register `session.links` with the
 host's Habits link store to share the same journal. Render
 `<EmbeddedDiary session={session} locale={locale} />` in the host's theme.
 Call `session.frame()` from the host's frame callback even while the tab is
-hidden. The account scope must match the Entity selection in the host's
+hidden. An optional third argument returns whether Diary may use the network.
+While it returns `false`, records, photos and backups stay on this device and
+running transfers end at once; everything local works on, and what waits is
+sent after it returns `true` again. Spelling correction needs the network too.
+`../../ziran/tools/private-app python3 -B tools/check-sync-pause.py` tests this
+and needs `build/sync-pause-device`, built from `tools/check-sync-pause.tsx`
+with `--target native`. The account scope must match the Entity selection in the host's
 storage. Local scope uses the historical Breeze `localUser`.
 
 Call `session.service(JSON.stringify({endpoint, scope, request}))` to submit

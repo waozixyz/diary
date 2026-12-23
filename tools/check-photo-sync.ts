@@ -18,6 +18,7 @@ import type { DiaryJournal, DiaryWrite } from "../account";
 import type { PhotoAccess } from "../photo";
 import type { NewPhoto } from "../adding";
 import { photoFiles } from "../photo-files";
+import { diaryInk } from "../handwriting";
 import { diaryDayEntry, withoutDiaryPhoto } from "../records";
 import { startPhotoUploads } from "../uploads";
 import { fileLibrary } from "ziran/files/workspace";
@@ -48,7 +49,7 @@ function settled(result: DiaryWrite): void {
 }
 
 /** Writes bytes made from a seed into the journal's own photo folder. */
-function picture(folder: string, seed: number, size: number): string {
+export function picture(folder: string, seed: number, size: number): string {
   const bytes: number[] = [];
   for (let i = 0; i < size; i++) {
     bytes.push((i * seed + (i >> 8) * 3 + seed) & 255);
@@ -97,11 +98,12 @@ export function main(): void {
   const folder = "diary-" + sha256(scope.owner + "\n" + scope.node).slice(0, 40);
   if (control.mode === "add") {
     check(journal.photoRoot() !== undefined, "a folder for photos");
-    const photo = picture(folder, control.seed, 300000);
+    const size: number = control.size ?? 300000;
+    const photo = picture(folder, control.seed, size);
     const preview = picture(folder, control.seed + 1, 9000);
     const items: NewPhoto[] = [
       {
-        photo: { file: photo, width: 640, height: 480, bytes: 300000 },
+        photo: { file: photo, width: 640, height: 480, bytes: size },
         preview: { file: preview, width: 64, height: 48, bytes: 9000 }
       }
     ];
@@ -142,6 +144,13 @@ export function main(): void {
         text + (text ? "\n" : "") + control.text
       )
     );
+  }
+  if (control.mode === "draw") {
+    const before = journal.day(day).document;
+    const drawings = diaryInk(before).concat([
+      { width: 100, height: 100, paths: [control.path] }
+    ]);
+    settled(journal.save(day, before, dayText(journal, day), drawings));
   }
   if (control.mode === "write") {
     for (const text of control.texts as string[]) {
@@ -245,6 +254,15 @@ export function main(): void {
             opened !== undefined && encodeHex(digestSha256(opened) ?? []) === plan.hash,
             "the blob opens to the photo"
           );
+          if (control.keep > photos.length && reply.state === "done") {
+            // Stays on this device as after looking at it.
+            const chunk = plan.chunks[0];
+            const kept = plan.sealed?.create(chunk.address, chunk.size);
+            for (let i = 0; i < reply.bytes.length; i += 65536) {
+              kept?.write(reply.bytes.slice(i, i + 65536));
+            }
+            kept?.finish();
+          }
           photos.push(plan.hash);
         }
       }
@@ -261,6 +279,7 @@ export function main(): void {
       JSON.stringify({
         text,
         photos: journal.dayPhotos(day, text).map((item) => item.hash),
+        drawings: diaryInk(journal.day(day).document).map((ink) => ink.paths[0]),
         waiting: journal.uploads.photosWaiting(),
         trashed: journal.trashedPhotos(),
         folder: kept.root(),
