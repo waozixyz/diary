@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An entry is no longer there twice after a quick change to another day while typing.
 - Entries brought over from the older app show at once, not only after the next start.
 - Undo, redo and days that cannot be used have no border.
 - Photos from another device stay on this one, encrypted, and are there offline.

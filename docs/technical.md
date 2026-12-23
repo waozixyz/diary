@@ -268,7 +268,10 @@ export function diaryEntryText(document: string, day: number): string | undefine
   seconds from the latest edit; the draft is written at most two seconds
   after the first change it does not hold. Leaving an entry still requests a
   save.
-- `drafts.ts` - the open day's draft record and how a draft is recovered.
+- `drafts.ts` - the open day's draft record and how a draft is recovered. Before a
+  version is saved, a draft on disk is brought up to date, so it is never older.
+  `tools/check-draft.ts` and `tools/check-draft-days.ts` test this without a
+  display, the second with a kill after every write to storage.
 - `account.ts` - Diary's account-scoped replica and durable outbox.
 - `links.ts` - the Diary provider used by the editor and the link service.
 - `standalone.ts` and `journal.tsx` - shared account selection, signed sync,

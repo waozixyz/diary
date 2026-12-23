@@ -1747,19 +1747,23 @@ export function diaryAccount(
     const ready = poll();
     return ready === "pending" ? poll : (ready as Status);
   }
+  // Slow storage still reads a draft whose removal is on its way.
+  let draftRemoved = false;
   function draft(): DiaryDraft | undefined {
-    if (released) {
+    if (released || draftRemoved) {
       return undefined;
     }
     const loaded = scoped.read(diaryDraftFile);
     return !loaded.ok || loaded.missing ? undefined : decodeDiaryDraft(loaded.text);
   }
   function writeDraft(value: DiaryDraft): DiaryWrite {
+    draftRemoved = false;
     return draftWrite(
       released ? undefined : scoped.write(diaryDraftFile, encodeDiaryDraft(value))
     );
   }
   function removeDraft(): DiaryWrite {
+    draftRemoved = true;
     return draftWrite(released ? undefined : scoped.remove(diaryDraftFile));
   }
 

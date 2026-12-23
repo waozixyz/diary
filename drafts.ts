@@ -54,8 +54,9 @@ export function storedDiaryText(document: string, date: number): string | undefi
 }
 
 // The text to open the day with: undefined when the stored version already
-// holds the draft. If the stored text changed elsewhere since the draft
-// began, keep both, the stored text first, as Diary reconciles offline days.
+// holds the draft, also as a part of a longer text. If the stored text changed
+// elsewhere since the draft began, keep both, the stored text first, as Diary
+// reconciles offline days.
 export function recoveredDiaryText(draft: DiaryDraft, stored: string): string | undefined {
   if (draft.text === stored) {
     return undefined;
@@ -63,7 +64,10 @@ export function recoveredDiaryText(draft: DiaryDraft, stored: string): string | 
   if (stored === "" || draft.known.indexOf(diaryTextHash(stored)) >= 0) {
     return draft.text;
   }
-  return draft.text === "" ? stored : stored + "\n\n" + draft.text;
+  if (stored.includes(draft.text.trim())) {
+    return undefined;
+  }
+  return draft.text.includes(stored.trim()) ? draft.text : stored + "\n\n" + draft.text;
 }
 
 export function diaryTextHash(text: string): string {

@@ -76,12 +76,15 @@ const editQuietPeriod = 350;
 // A version is saved after a two second pause, on leaving and on changing
 // the day. While typing goes on, a draft of the open day is written at most
 // two seconds after the first change it does not hold yet; it is removed once
-// a version holds the same text.
+// a version holds the same text. A draft is brought up to date before a version
+// is saved, so that a draft on disk is never older than the version beside it.
 let saveAt = 0;
 let editedAt = 0;
 let draftAt = 0;
 let draftSlot: DiaryDraftSlot | undefined;
 let draftStored = false;
+/** What the draft on disk holds, where this view wrote it. */
+let draftText: string | undefined;
 let draftRemoveDue = false;
 let draftOp: (() => string) | undefined;
 let draftThen: ((status: string) => SaveResult) | undefined;
@@ -559,22 +562,31 @@ function advanceDraft() {
   }
   if (draftAt !== 0 && Date.now() >= draftAt) {
     draftAt = 0;
-    if (text.value === savedText && pendingSave === undefined) {
+    if (text.value !== savedText || pendingSave !== undefined) {
+      writeDraft(text.value);
       return;
     }
-    const known = [diaryTextHash(savedText)];
-    if (pendingSave !== undefined) {
-      known.push(diaryTextHash(pendingText));
-    }
-    draftStored = true;
-    startDraftOp(draftSlot.write(text.value, known));
-    return;
+    // Everything the draft held was typed away again.
+    draftRemoveDue = draftStored;
   }
   if (draftRemoveDue && draftAt === 0) {
     draftRemoveDue = false;
     draftStored = false;
     startDraftOp(draftSlot.remove());
   }
+}
+
+function writeDraft(value: string) {
+  if (draftSlot === undefined) {
+    return;
+  }
+  draftStored = true;
+  draftText = value;
+  const known = [diaryTextHash(savedText)];
+  if (pendingSave !== undefined) {
+    known.push(diaryTextHash(pendingText));
+  }
+  startDraftOp(draftSlot.write(value, known));
 }
 
 function startDraftOp(result: SaveResult, then?: (status: string) => SaveResult) {
@@ -609,7 +621,9 @@ export function recoverDiaryDraft(value: string) {
     return;
   }
   text.value = value;
+  // The draft on disk may hold only a part of this text.
   draftStored = true;
+  draftText = undefined;
   draftRemoveDue = false;
   persist();
 }
@@ -617,6 +631,7 @@ export function recoverDiaryDraft(value: string) {
 // The stored version already holds the draft.
 export function discardDiaryDraft() {
   draftStored = true;
+  draftText = undefined;
   draftRemoveDue = true;
 }
 
@@ -716,6 +731,10 @@ export function openDiaryDay(
   closeInlinePhotos();
   // Changes synced into the open day keep the cursor where it is.
   if (day !== date.value) {
+    // Its version holds the draft's text; storage finishes this without the view.
+    if (draftStored && date.value !== 0) {
+      draftSlot?.remove();
+    }
     editorState = richEditorState();
     draftStored = false;
     draftRemoveDue = false;
@@ -749,7 +768,8 @@ export function openDiaryDay(
   return true;
 }
 
-function edit(value: string) {
+/** The open day's text as it is typed. */
+export function edit(value: string) {
   if (value === text.value) {
     return;
   }
@@ -903,15 +923,45 @@ function persist() {
     return;
   }
   const source = text.value;
-  const result = saveDay(source);
-  if (typeof result === "string") {
+  const poll = saveAfterDraft(saveDay, source);
+  const result = poll();
+  if (result !== "pending") {
     applySaveResult(result, source);
   } else {
-    pendingSave = result;
+    pendingSave = poll;
     pendingText = source;
     saving.value = true;
     problem.value = "";
   }
+}
+
+// Bring an older draft up to date, then save the version. Advancing the draft
+// queue is left to advanceDraft(), which every caller of the poll runs first.
+function saveAfterDraft(save: SaveDay, source: string): () => string {
+  const older = draftText;
+  let due = draftStored && older !== source;
+  let running: (() => string) | undefined;
+  return () => {
+    if (running !== undefined) {
+      return running();
+    }
+    if (draftOp !== undefined) {
+      return "pending";
+    }
+    if (due && draftText === older) {
+      due = false;
+      writeDraft(source);
+      if (draftOp !== undefined) {
+        return "pending";
+      }
+    }
+    const result = save(source);
+    if (typeof result === "string") {
+      return result;
+    }
+    running = result;
+    return running();
+  };
 }
 
 // The toast closes after its action runs. Saving on the next frame lets another
