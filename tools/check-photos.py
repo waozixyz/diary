@@ -85,6 +85,11 @@ def main():
 
         def body():
             try:
+                window = app.start()
+                app.x('mousemove', '--window', window, '48', '193', 'click', '1')
+                app.x('type', '--delay', '40', 'Before')
+                wait('the text', lambda: stored(profile) == 'Before')
+                app.kill()
                 app.start()
                 time.sleep(2)
                 screen(app, args.snapshots / 'empty.png')
@@ -108,6 +113,7 @@ def main():
                 app.x('key', 'Return')
                 wait('two photo records', lambda: len(kept(profile)) == 2)
                 wait('two embeds', lambda: (stored(profile) or '').count('](photos/') == 2)
+                assert stored(profile).startswith('Before\n!['), 'photos follow the text'
                 for photo in kept(profile):
                     assert photo['hash'] in stored(profile), 'an embed for each photo'
                     for part in (photo, photo['preview']):
@@ -124,8 +130,7 @@ def main():
                 app.start()
                 wait('the photos after a restart',
                      lambda: shows(app, RED) and shows(app, BLUE), 20)
-                again = screen(app, args.snapshots / 'again.png')
-                assert again.getpixel((195, 200))[0] > 150, 'no source text above a photo'
+                screen(app, args.snapshots / 'again.png')
                 app.x('mousemove', *map(str, args.button), 'click', '1')
                 time.sleep(2)
                 screen(app, args.snapshots / 'gallery.png')

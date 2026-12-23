@@ -310,6 +310,8 @@ function frameAdding(): boolean {
       richEditorCommand(editorState, "insertBlock", line);
     }
   }
+  // Inserting puts the cursor below the photo. No keyboard should cover it.
+  focus("diary-photos");
   persist();
   return true;
 }
@@ -643,7 +645,7 @@ function toggleGallery() {
     dayGallery.value = undefined;
   } else if (listDayPhotos !== undefined) {
     dayGallery.value = listDayPhotos(text.value);
-    focus("diary-gallery-toggle");
+    focus("diary-photos");
   }
 }
 
@@ -883,7 +885,7 @@ export function DiaryDayTools(props: { labels: DiaryLabels }) {
           if (galleryAvailable.value || dayGallery.value !== undefined) {
             return (
               <DiaryAction
-                id="diary-gallery-toggle"
+                id="diary-photos"
                 icon="gallery"
                 label={labels.gallery}
                 selected={dayGallery.value !== undefined}
@@ -893,7 +895,7 @@ export function DiaryDayTools(props: { labels: DiaryLabels }) {
           }
           return photoTarget === undefined ? undefined : (
             <DiaryAction
-              id="diary-add-photo"
+              id="diary-photos"
               icon="photo"
               label={labels.attachment}
               disabled={() => addingPhotos.value !== ""}
