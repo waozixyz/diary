@@ -52,6 +52,9 @@ diary_photos_smaller|Fotos werden kleiner und ohne Standort gespeichert. Die Ori
 diary_photo_format|Dieses Bild kann hier nicht gelesen werden. Wähle ein JPEG-, PNG- oder WebP-Bild.
 diary_photo_failed|Das Foto konnte nicht hinzugefügt werden.
 diary_storage_full|Dein Speicher ist voll. Das Foto bleibt auf diesem Gerät.
+diary_photo|Foto
+diary_photo_remove|Foto entfernen
+diary_photo_removed|Foto entfernt
 diary_spelling_title|Rechtschreibung mit KI korrigieren?
 diary_spelling_send|Wenn du auf die Sterne tippst, sendet Inner Breeze den Text dieses Eintrags zur Rechtschreibkorrektur mit GLM von Z.ai an api.waozi.xyz. Fotos werden nicht zur Prüfung gesendet.
 diary_spelling_usage|Jede Prüfung zählt zum kostenlosen täglichen KI-Kontingent deines Kontos. Änderungen kannst du rückgängig machen. Bei Ablehnung bleibt die KI aus.

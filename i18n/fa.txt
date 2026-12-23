@@ -43,3 +43,6 @@ diary_photos_smaller|Photos are saved smaller, without location. The originals s
 diary_photo_format|This picture can’t be read here. Choose a JPEG, PNG or WebP picture.
 diary_photo_failed|The photo could not be added.
 diary_storage_full|Your storage is full. The photo stays on this device.
+diary_photo|Photo
+diary_photo_remove|Remove photo
+diary_photo_removed|Photo removed

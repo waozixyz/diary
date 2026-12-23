@@ -585,6 +585,38 @@ export function diaryPhotoLines(content: string): string {
   return lines.join("\n");
 }
 
+/** The text without this photo; a line that held only the photo goes with it. */
+export function withoutDiaryPhoto(content: string, destination: string): string {
+  const lines: string[] = [];
+  for (const line of content.split("\n")) {
+    if (!line.includes("](") || !line.includes(destination)) {
+      lines.push(line);
+      continue;
+    }
+    const bytes = encodeUtf8(line);
+    const rest: number[] = [];
+    for (let i = 0; i < bytes.length; i++) {
+      const embed = embedAt(bytes, i);
+      const target = embed.valid
+        ? decodeUtf8(sliceBytes(bytes, embed.targetStart, embed.targetEnd))
+        : undefined;
+      if (
+        target !== undefined &&
+        (embed.library ? target : "diary:" + target) === destination
+      ) {
+        i = embed.end - 1;
+      } else {
+        rest.push(bytes[i]);
+      }
+    }
+    const left = decodeUtf8(rest) ?? line;
+    if (left.trim() !== "") {
+      lines.push(left);
+    }
+  }
+  return lines.join("\n");
+}
+
 export function diaryPhotoReferences(
   content: string,
   saved: DiaryPhotoReference[]

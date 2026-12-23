@@ -19,19 +19,21 @@ export interface PhotoBlob {
   size: number;
 }
 
-export interface WaitingPhoto {
-  id: string;
-  parts: PhotoPart[];
-}
+/** What the account's storage still has to learn about one photo. */
+export type PhotoTask =
+  | { kind: "store"; id: string; parts: PhotoPart[] }
+  | { kind: "trash" | "restore"; id: string; addresses: string[] };
 
 /** The part of a journal that keeps photos until the account has them. */
 export interface PhotoQueue {
   photosWaiting: () => boolean;
-  waitingPhoto: (skipped: Record<string, boolean>) => WaitingPhoto | undefined;
+  photoTask: (skipped: Record<string, boolean>) => PhotoTask | undefined;
   sealPhoto: (part: PhotoPart) => (() => FileSealing) | undefined;
   discardSealed: (part: PhotoPart) => void;
-  /** Hands the photo to the ordinary sync, with a blob for each of its parts. */
-  photoUploaded: (id: string, blobs: PhotoBlob[]) => DiaryWrite;
+  /** Hands a stored photo to the ordinary sync, with a blob for each of its parts. */
+  photoStored: (id: string, blobs: PhotoBlob[]) => DiaryWrite;
+  /** Its blobs were moved to the trash or back, or are gone. */
+  photoMoved: (id: string, kind: "trash" | "restore", gone: boolean) => DiaryWrite;
 }
 
 export interface PhotoUploads {
@@ -51,7 +53,7 @@ function storageFull(body: string): boolean {
   return parsed.ok && isObject(parsed.value) && parsed.value.code === "storage_full";
 }
 
-/** Sends one photo after another. Nothing about a transfer is stored: the same
+/** Works on one photo after another. Nothing about a transfer is stored: the same
  * picture always has the same address, so after an interruption it is sent again. */
 export function startPhotoUploads(
   queue: PhotoQueue,
@@ -59,8 +61,10 @@ export function startPhotoUploads(
   uploaded: () => void,
   full: () => void
 ): PhotoUploads {
-  let photo: WaitingPhoto | undefined;
+  let task: PhotoTask | undefined;
   let blobs: PhotoBlob[] = [];
+  let moved = 0,
+    gone = false;
   let sealing: (() => FileSealing) | undefined;
   let sealed: PhotoBlob | undefined;
   let authorization: BlobReadAuthorizationOperation | undefined;
@@ -78,10 +82,12 @@ export function startPhotoUploads(
       cancel(transfer);
       transfer = 0;
     }
-    if (photo !== undefined && blobs.length < photo.parts.length) {
-      queue.discardSealed(photo.parts[blobs.length]);
+    if (task?.kind === "store" && blobs.length < task.parts.length) {
+      queue.discardSealed(task.parts[blobs.length]);
     }
-    photo = undefined;
+    task = undefined;
+    moved = 0;
+    gone = false;
     sealing = undefined;
     sealed = undefined;
     saving = undefined;
@@ -108,9 +114,9 @@ export function startPhotoUploads(
     uploaded();
   }
 
-  function send(current: WaitingPhoto, blob: PhotoBlob) {
+  function send(address: string, action: "store" | "trash" | "restore", file?: string) {
     if (authorization === undefined) {
-      authorization = access.authorizeBlob("entity", blob.address, "store");
+      authorization = access.authorizeBlob("entity", address, action);
       if (authorization === undefined) {
         later();
         return;
@@ -125,18 +131,29 @@ export function startPhotoUploads(
       later();
       return;
     }
-    const request = start({
-      url: prepared.url,
-      method: "PUT",
-      headers: [
-        ...prepared.headers,
-        { name: "Content-Type", value: "application/octet-stream" }
-      ],
-      body: "",
-      bodyFile: current.parts[blobs.length].target,
-      timeout: 120000,
-      maxBytes: 4096
-    });
+    const headers = [
+      ...prepared.headers,
+      { name: "Content-Type", value: "application/octet-stream" }
+    ];
+    const request =
+      file === undefined
+        ? start({
+            url: prepared.url,
+            method: "POST",
+            headers,
+            body: "",
+            timeout: 45000,
+            maxBytes: 4096
+          })
+        : start({
+            url: prepared.url,
+            method: "PUT",
+            headers,
+            body: "",
+            bodyFile: file,
+            timeout: 120000,
+            maxBytes: 4096
+          });
     if (request.state === "started") {
       transfer = request.id;
     } else {
@@ -144,17 +161,15 @@ export function startPhotoUploads(
     }
   }
 
-  function receive(current: WaitingPhoto, blob: PhotoBlob) {
+  /** The answer's status once it is there; a failure waits before the next try. */
+  function receive(expected: number[]): number {
     const reply = poll(transfer);
     if (reply.state === "pending") {
-      return;
+      return 0;
     }
     transfer = 0;
-    if (reply.state === "done" && reply.status === 204) {
-      queue.discardSealed(current.parts[blobs.length]);
-      blobs.push(blob);
-      sealed = undefined;
-      return;
+    if (reply.state === "done" && expected.includes(reply.status)) {
+      return reply.status;
     }
     const noSpace =
       reply.state === "done" && reply.status === 413 && storageFull(reply.body);
@@ -166,6 +181,29 @@ export function startPhotoUploads(
         full();
       }
     }
+    return 0;
+  }
+
+  function record(result: DiaryWrite) {
+    if (typeof result === "string") {
+      finished(result as string);
+    } else {
+      saving = result as () => string;
+    }
+  }
+
+  function move(kind: "trash" | "restore", id: string, addresses: string[]) {
+    if (moved === addresses.length) {
+      record(queue.photoMoved(id, kind, gone));
+    } else if (transfer === 0) {
+      send(addresses[moved], kind);
+    } else {
+      const status = receive([204, 404]);
+      if (status !== 0) {
+        gone = gone || status === 404;
+        moved++;
+      }
+    }
   }
 
   function advance() {
@@ -173,28 +211,29 @@ export function startPhotoUploads(
       finished(saving());
       return;
     }
-    if (photo === undefined) {
+    const current = task;
+    if (current === undefined) {
       if (access.session() === undefined) {
         return;
       }
-      photo = queue.waitingPhoto(skipped);
-      if (photo === undefined) {
+      task = queue.photoTask(skipped);
+      if (task === undefined) {
         skipped = {};
         later();
       }
       return;
     }
-    if (blobs.length === photo.parts.length) {
-      const result = queue.photoUploaded(photo.id, blobs);
-      if (typeof result === "string") {
-        finished(result as string);
-      } else {
-        saving = result as () => string;
-      }
+    if (current.kind !== "store") {
+      move(current.kind, current.id, current.addresses);
       return;
     }
+    if (blobs.length === current.parts.length) {
+      record(queue.photoStored(current.id, blobs));
+      return;
+    }
+    const part = current.parts[blobs.length];
     if (sealed === undefined) {
-      sealing ??= queue.sealPhoto(photo.parts[blobs.length]);
+      sealing ??= queue.sealPhoto(part);
       const result = sealing?.();
       if (result?.state === "pending") {
         return;
@@ -202,28 +241,31 @@ export function startPhotoUploads(
       sealing = undefined;
       if (result === undefined || result.state === "failed") {
         // Its file can't be read. The others need not wait for it.
-        skipped[photo.id] = true;
+        skipped[current.id] = true;
         reset();
         return;
       }
       sealed = { address: result.address, size: result.size };
     }
+    const blob = sealed;
     if (transfer === 0) {
-      send(photo, sealed);
-    } else {
-      receive(photo, sealed);
+      send(blob.address, "store", part.target);
+    } else if (receive([204]) !== 0) {
+      queue.discardSealed(part);
+      blobs.push(blob);
+      sealed = undefined;
     }
   }
 
   function due(): number {
-    return photo !== undefined || queue.photosWaiting() ? next : Infinity;
+    return task !== undefined || queue.photosWaiting() ? next : Infinity;
   }
 
   function frame() {
     if (Date.now() < due()) {
       return;
     }
-    next = Date.now() + (photo === undefined ? 1000 : step);
+    next = Date.now() + (task === undefined ? 1000 : step);
     advance();
   }
 

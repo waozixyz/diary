@@ -43,3 +43,6 @@ diary_photos_smaller|Kuvat tallennetaan pienempinä ja ilman sijaintia. Alkuper�
 diary_photo_format|Tätä kuvaa ei voi lukea täällä. Valitse JPEG-, PNG- tai WebP-kuva.
 diary_photo_failed|Kuvaa ei voitu lisätä.
 diary_storage_full|Tallennustilasi on täynnä. Kuva pysyy tällä laitteella.
+diary_photo|Kuva
+diary_photo_remove|Poista kuva
+diary_photo_removed|Kuva poistettu

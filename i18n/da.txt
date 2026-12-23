@@ -43,3 +43,6 @@ diary_photos_smaller|Billeder gemmes mindre og uden placering. Originalerne ænd
 diary_photo_format|Billedet kan ikke læses her. Vælg et JPEG-, PNG- eller WebP-billede.
 diary_photo_failed|Billedet kunne ikke tilføjes.
 diary_storage_full|Dit lager er fuldt. Billedet bliver på denne enhed.
+diary_photo|Billede
+diary_photo_remove|Fjern billede
+diary_photo_removed|Billede fjernet

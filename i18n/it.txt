@@ -43,3 +43,6 @@ diary_photos_smaller|Le foto vengono salvate più piccole e senza posizione. Gli
 diary_photo_format|Questa immagine non può essere letta qui. Scegli un’immagine JPEG, PNG o WebP.
 diary_photo_failed|Impossibile aggiungere la foto.
 diary_storage_full|Il tuo spazio è pieno. La foto resta su questo dispositivo.
+diary_photo|Foto
+diary_photo_remove|Rimuovi foto
+diary_photo_removed|Foto rimossa

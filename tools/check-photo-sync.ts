@@ -18,7 +18,7 @@ import type { DiaryJournal, DiaryWrite } from "../account";
 import type { PhotoAccess } from "../photo";
 import type { NewPhoto } from "../adding";
 import { photoFiles } from "../photo-files";
-import { diaryDayEntry } from "../records";
+import { diaryDayEntry, withoutDiaryPhoto } from "../records";
 import { startPhotoUploads } from "../uploads";
 import { fileLibrary } from "ziran/files/workspace";
 import { sha256 } from "ziran/crypto/sha256";
@@ -110,8 +110,28 @@ export function main(): void {
     const before = journal.day(day).document;
     const text = dayText(journal, day);
     settled(
-      journal.save(day, before, text + (text ? "\n" : "") + "![](" + added.embeds[0] + ")")
+      journal.save(
+        day,
+        before,
+        text + (text ? "\n" : "") + "![](" + added.embeds[0] + ")"
+      )
     );
+  }
+  if (control.mode === "remove") {
+    // The first photo of the entry leaves it, like the button in the viewer.
+    const text = dayText(journal, day);
+    const hash = text.slice(text.indexOf("photos/") + 18, text.indexOf("photos/") + 82);
+    const embed = "photos/" + text.slice(text.indexOf("photos/") + 7).split(")")[0];
+    settled(
+      journal.save(day, journal.day(day).document, withoutDiaryPhoto(text, embed))
+    );
+    settled(journal.removePhoto(hash));
+  }
+  if (control.mode === "name") {
+    // An entry shows a photo of the account again, without its file.
+    const before = journal.day(day).document;
+    const text = dayText(journal, day);
+    settled(journal.save(day, before, text + (text ? "\n" : "") + control.text));
   }
   let full = false,
     failures = 0,
@@ -158,7 +178,7 @@ export function main(): void {
       const left = journal.store.uploads(1);
       if (
         syncs > 0 &&
-        (full || !journal.uploads.photosWaiting()) &&
+        (full || uploads.due() === Infinity) &&
         left.writes.length === 0
       ) {
         break;
@@ -173,7 +193,7 @@ export function main(): void {
           const plan = journal.photoDownload(item.destination, preview);
           check(
             plan !== undefined && plan.file === undefined && plan.chunks.length === 1,
-            "a photo of another device is fetched"
+            "a photo of another device is fetched " + JSON.stringify(plan ?? item)
           );
           if (plan === undefined) {
             return;
@@ -227,6 +247,7 @@ export function main(): void {
         text,
         photos: journal.dayPhotos(day, text).map((item) => item.hash),
         waiting: journal.uploads.photosWaiting(),
+        trashed: journal.trashedPhotos(),
         folder: kept.root(),
         full,
         failures,

@@ -20,7 +20,7 @@ import { resolvePhotoDownload } from "./attachments";
 import type { NewPhoto } from "./adding";
 import { photoFiles } from "./photo-files";
 import type { PhotoDownload } from "./attachments";
-import type { PhotoBlob, PhotoPart, PhotoQueue, WaitingPhoto } from "./uploads";
+import type { PhotoBlob, PhotoPart, PhotoQueue, PhotoTask } from "./uploads";
 import type { EncryptedRecord } from "waozi/entity/inbe-record";
 import {
   diaryCellId,
@@ -91,6 +91,9 @@ export interface DiaryJournal {
     date: number,
     items: NewPhoto[]
   ) => { result: DiaryWrite; embeds: string[] };
+  removePhoto: (id: string) => DiaryWrite;
+  /** Photos Diary moved to the trash of the account. */
+  trashedPhotos: () => string[];
   save: (
     date: number,
     base: string,
@@ -290,6 +293,10 @@ function replicaRow(value: unknown): Cell | undefined {
   });
 }
 
+// Marks the photos Diary added. It never throws away a photo of another app.
+const photoOrigin = "diary";
+const trashSeconds = 30 * 86400;
+
 function sealedName(hash: string): string {
   return hash + ".sealed";
 }
@@ -323,6 +330,10 @@ export function diaryAccount(
   let qualified: number[] = [];
   let photosCount = 0;
   let photosWaiting = false;
+  /** Photos of an entry that another device moved to the trash. */
+  let trashedInUse: string[] = [];
+  /** Photos the account has lost for good; they are not asked for again. */
+  const lostPhotos: Record<string, boolean> = {};
   let gallery:
     { date: number; markdown: string; items: DiaryGalleryItem[] } | undefined;
 
@@ -346,7 +357,7 @@ export function diaryAccount(
   ): Record<string, Cell> | undefined {
     const projected = copyObject(source) as Record<string, Cell>;
     const retained = pending.retained;
-    photosWaiting = false;
+    photosWaiting = isObject(pending.unused) && Object.keys(pending.unused).length > 0;
     if (isObject(retained)) {
       const keys = Object.keys(retained);
       for (let i = 0; i < keys.length; i++) {
@@ -357,7 +368,8 @@ export function diaryAccount(
           return undefined;
         }
         const photo = item.row.collection === photoCollection;
-        photosWaiting = photosWaiting || photo;
+        photosWaiting =
+          photosWaiting || (photo && !item.row.document.includes('"trashed":true'));
         // A photo added here stays, even if another device threw it away later.
         if (
           existing === undefined ||
@@ -396,6 +408,44 @@ export function diaryAccount(
     return documents;
   }
 
+  /** Whether a day shows the photo. A day that can't be read might. */
+  function dayShowing(id: string): boolean {
+    for (const key of Object.keys(files)) {
+      const name = key.slice(diaryFilePrefix.length);
+      if (
+        key.slice(0, diaryFilePrefix.length) !== diaryFilePrefix ||
+        name.length !== 15 ||
+        name.slice(10) !== ".json"
+      ) {
+        continue;
+      }
+      const date = Number(name.slice(0, 4) + name.slice(5, 7) + name.slice(8, 10));
+      const day = readDay(files, date);
+      if (day.status === "failed" || day.document.includes(id)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Another device threw a photo away while an entry here shows it again.
+  function trashedPhotosInUse(): string[] {
+    const result: string[] = [];
+    for (const key of Object.keys(visibleRows)) {
+      const row = visibleRows[key].row;
+      if (
+        row.collection === photoCollection &&
+        !lostPhotos[row.id] &&
+        row.document.includes('"trashed_from"') &&
+        rowPhoto(row)?.trashed === true &&
+        dayShowing(row.id)
+      ) {
+        result.push(row.id);
+      }
+    }
+    return result;
+  }
+
   function publish(source: Record<string, Cell>) {
     const documents = dayFiles(source);
     const photoDays: number[] = [];
@@ -415,6 +465,8 @@ export function diaryAccount(
     photosCount = photoDays.length;
     files = documents;
     visibleRows = source;
+    trashedInUse = local ? [] : trashedPhotosInUse();
+    photosWaiting = photosWaiting || trashedInUse.length > 0;
     gallery = undefined;
     generation++;
   }
@@ -566,11 +618,11 @@ export function diaryAccount(
     row: RemoteWrite | undefined
   ): PhotoDownload | undefined {
     const hash = destination.slice(18, 82);
-    if (row === undefined || !photoAvailable(hash, row, undefined)) {
-      return undefined;
-    }
-    const photo = parseJson(row.document).value;
-    if (!isObject(photo)) {
+    const photo = rowPhoto(row);
+    if (
+      photo === undefined ||
+      (photo.trashed_from !== photoOrigin && !photoAvailable(hash, row, undefined))
+    ) {
       return undefined;
     }
     const content = preview && isObject(photo.preview) ? photo.preview : photo;
@@ -768,6 +820,7 @@ export function diaryAccount(
           : parseJson(existing.row.document).value;
       const record: Record<string, unknown> = isObject(old) ? copyObject(old) : {};
       delete record.trashed;
+      delete record.trashed_from;
       delete record.blobs;
       record.hash = hash;
       record.size = photo.bytes;
@@ -783,6 +836,7 @@ export function diaryAccount(
         record.taken_at = time;
         record.added_at = time;
         record.day = day;
+        record.from = photoOrigin;
       }
       const row: RemoteWrite = {
         collection: photoCollection,
@@ -813,62 +867,226 @@ export function diaryAccount(
     });
   }
 
-  // Which photos the account already has is only known after the first sync.
-  function waitingPhoto(skipped: Record<string, boolean>): WaitingPhoto | undefined {
+  function rowPhoto(row: RemoteWrite | undefined): Record<string, unknown> | undefined {
+    const photo =
+      row === undefined || row.deleted_at !== 0
+        ? undefined
+        : parseJson(row.document).value;
+    return isObject(photo) ? photo : undefined;
+  }
+
+  /** Whether an entry or a draft on this device shows the photo. */
+  function photoNamed(id: string, pending: Outbox): boolean {
+    if (dayShowing(id)) {
+      return true;
+    }
+    const loaded = scoped.read(diaryDraftFile);
+    return (
+      !loaded.ok ||
+      (!loaded.missing && loaded.text.includes(id)) ||
+      JSON.stringify(pending.drafts ?? {}).includes(id)
+    );
+  }
+
+  /** The addresses of all blobs of a photo; none while it was never uploaded. */
+  function photoAddresses(photo: Record<string, unknown>): string[] {
+    const result: string[] = [];
+    for (const content of [photo, photo.preview]) {
+      const chunks = isObject(content) ? content.blobs : undefined;
+      if (Array.isArray(chunks)) {
+        for (const chunk of chunks as unknown[]) {
+          if (isObject(chunk) && photoHash(chunk.address)) {
+            result.push(chunk.address);
+          }
+        }
+      }
+    }
+    return result;
+  }
+
+  /** The files of a photo that are on this device: the photo, then its preview. */
+  function photoParts(photo: Record<string, unknown>): PhotoPart[] {
     const root = kept.root();
+    const parts: PhotoPart[] = [];
+    for (const content of [photo, photo.preview]) {
+      if (
+        root === undefined ||
+        !isObject(content) ||
+        !photoHash(content.hash) ||
+        typeof content.size !== "number"
+      ) {
+        continue;
+      }
+      const hash = content.hash;
+      const source = kept.path(hash, content.size);
+      if (source !== undefined) {
+        parts.push({ hash, source, target: root + "/" + sealedName(hash) });
+      }
+    }
+    return parts;
+  }
+
+  /** Deletes the files of photos that have been in Diary's trash for 30 days. */
+  function sweepPhotos(pending: Outbox, retained: Record<string, unknown>) {
+    const limit = (now() - trashSeconds) * 1000;
+    for (const key of Object.keys(visibleRows)) {
+      const row = visibleRows[key].row;
+      if (
+        row.collection !== photoCollection ||
+        row.updated_at > limit ||
+        !row.document.includes('"trashed_from"')
+      ) {
+        continue;
+      }
+      const photo = rowPhoto(row);
+      if (photo?.trashed !== true || photoNamed(row.id, pending)) {
+        continue;
+      }
+      for (const part of photoParts(photo)) {
+        kept.remove(part.hash + ".jpg");
+      }
+      delete retained[key];
+    }
+  }
+
+  function changedOutbox(
+    saved: SavedOutbox,
+    changes: Write[],
+    fields: Record<string, unknown>
+  ): DiaryWrite {
+    const next = enqueue(saved.value, changes);
+    if (next === undefined) {
+      return "failed";
+    }
+    for (const key of Object.keys(fields)) {
+      next[key] = fields[key];
+    }
+    const documents = project(rows, next);
+    if (documents === undefined) {
+      return "failed";
+    }
+    const content = JSON.stringify(next);
+    return writeDocument(outboxFile, content, saved.expected, () => {
+      projectedOutbox = content;
+      publish(documents);
+    });
+  }
+
+  function currentOutbox(): SavedOutbox | undefined {
+    const saved = loadPending();
+    storageFailed = saved === undefined || !restore(saved);
+    return storageFailed ? undefined : saved;
+  }
+
+  function trashedPhoto(photo: Record<string, unknown>): Record<string, unknown> {
+    return { ...photo, trashed: true, trashed_from: photoOrigin };
+  }
+
+  function keptPhotoAgain(photo: Record<string, unknown>): Record<string, unknown> {
+    const result = copyObject(photo);
+    delete result.trashed;
+    delete result.trashed_from;
+    return result;
+  }
+
+  function photoRow(
+    id: string,
+    photo: Record<string, unknown>,
+    before: RemoteWrite
+  ): RemoteWrite {
+    return {
+      collection: photoCollection,
+      id,
+      updated_at: Math.max(now() * 1000, before.updated_at + 1000),
+      deleted_at: 0,
+      document: JSON.stringify(photo)
+    };
+  }
+
+  /** The entry was saved without this photo. Only a photo that Diary added and no
+   * other entry shows goes to the trash; the account's storage follows. */
+  function removePhoto(id: string): DiaryWrite {
+    if (writing) {
+      return afterWriting(() => removePhoto(id));
+    }
+    const saved = released ? undefined : currentOutbox();
+    if (saved === undefined) {
+      return released ? "unavailable" : "failed";
+    }
+    const row = visibleRows[indexKey(photoCollection, id)]?.row;
+    const photo = rowPhoto(row);
+    if (
+      row === undefined ||
+      photo === undefined ||
+      photo.from !== photoOrigin ||
+      photo.trashed === true ||
+      photoNamed(id, saved.value)
+    ) {
+      return "ok";
+    }
+    const pending = saved.value;
+    const retained = isObject(pending.retained) ? copyObject(pending.retained) : {};
+    sweepPhotos(pending, retained);
+    if (photoAddresses(photo).length > 0) {
+      const unused = isObject(pending.unused) ? copyObject(pending.unused) : {};
+      unused[id] = now();
+      return changedOutbox(saved, [], { unused, retained });
+    }
+    retained[indexKey(photoCollection, id)] = photoRow(id, trashedPhoto(photo), row);
+    return changedOutbox(saved, [], { retained });
+  }
+
+  // Which photos the account already has is only known after the first sync.
+  function photoTask(skipped: Record<string, boolean>): PhotoTask | undefined {
     const saved =
-      local || released || writing || replicaText === undefined || root === undefined
+      local || released || writing || replicaText === undefined
         ? undefined
         : loadPending();
-    const retained = saved?.value.retained;
+    if (saved === undefined) {
+      return undefined;
+    }
+    const pending = saved.value;
+    const unused = isObject(pending.unused) ? pending.unused : {};
+    for (const id of Object.keys(unused).concat(trashedInUse)) {
+      const photo = rowPhoto(visibleRows[indexKey(photoCollection, id)]?.row);
+      if (skipped[id] !== true) {
+        return {
+          kind: photoNamed(id, pending) ? "restore" : "trash",
+          id,
+          addresses: photo === undefined ? [] : photoAddresses(photo)
+        };
+      }
+    }
+    const retained = pending.retained;
     if (!isObject(retained)) {
       return undefined;
     }
     for (const key of Object.keys(retained)) {
       const row = replicaRow(retained[key])?.row;
+      const photo = row?.collection === photoCollection ? rowPhoto(row) : undefined;
       if (
         row === undefined ||
-        row.collection !== photoCollection ||
-        skipped[row.id] === true
+        photo === undefined ||
+        skipped[row.id] === true ||
+        (photo.trashed === true && !photoNamed(row.id, pending))
       ) {
         continue;
       }
-      const photo = parseJson(row.document).value;
-      if (!isObject(photo) || !isObject(photo.preview)) {
-        continue;
-      }
-      const parts: PhotoPart[] = [];
-      for (const content of [photo, photo.preview]) {
-        const source =
-          photoHash(content.hash) && typeof content.size === "number"
-            ? kept.path(content.hash, content.size)
-            : undefined;
-        if (source !== undefined) {
-          parts.push({
-            hash: content.hash as string,
-            source,
-            target: root + "/" + sealedName(content.hash as string)
-          });
-        }
-      }
+      const parts = photoParts(photo);
       if (parts.length === 2) {
-        return { id: row.id, parts };
+        return { kind: "store", id: row.id, parts };
       }
     }
     return undefined;
   }
 
-  function photoUploaded(id: string, blobs: PhotoBlob[]): DiaryWrite {
+  function photoStored(id: string, blobs: PhotoBlob[]): DiaryWrite {
     if (writing) {
-      return afterWriting(() => photoUploaded(id, blobs));
+      return afterWriting(() => photoStored(id, blobs));
     }
-    if (released) {
-      return "unavailable";
-    }
-    const saved = loadPending();
-    storageFailed = saved === undefined || !restore(saved);
-    if (storageFailed || saved === undefined) {
-      return "failed";
+    const saved = released ? undefined : currentOutbox();
+    if (saved === undefined) {
+      return released ? "unavailable" : "failed";
     }
     const pending = saved.value;
     const retained = isObject(pending.retained) ? copyObject(pending.retained) : {};
@@ -886,12 +1104,12 @@ export function diaryAccount(
       known.updated_at < row.updated_at ||
       !photoAvailable(id, known, undefined)
     ) {
-      const photo = parseJson(row.document).value;
-      if (!isObject(photo) || !isObject(photo.preview) || blobs.length !== 2) {
+      const photo = rowPhoto(row);
+      if (photo === undefined || !isObject(photo.preview) || blobs.length !== 2) {
         return "failed";
       }
       row.document = JSON.stringify({
-        ...photo,
+        ...keptPhotoAgain(photo),
         blobs: [blobs[0]],
         preview: { ...photo.preview, blobs: [blobs[1]] }
       });
@@ -901,20 +1119,60 @@ export function diaryAccount(
       );
       changes.push(pendingWrite(row));
     }
-    const next = enqueue(pending, changes);
-    if (next === undefined) {
-      return "failed";
+    return changedOutbox(saved, changes, { retained });
+  }
+
+  // The blobs move first and the record follows, so a device that sees a trashed
+  // photo it still shows always restores blobs that are already in the trash.
+  function photoMoved(
+    id: string,
+    kind: "trash" | "restore",
+    gone: boolean
+  ): DiaryWrite {
+    if (writing) {
+      return afterWriting(() => photoMoved(id, kind, gone));
     }
-    next.retained = retained;
-    const documents = project(rows, next);
-    if (documents === undefined) {
-      return "failed";
+    const saved = released ? undefined : currentOutbox();
+    if (saved === undefined) {
+      return released ? "unavailable" : "failed";
     }
-    const content = JSON.stringify(next);
-    return writeDocument(outboxFile, content, saved.expected, () => {
-      projectedOutbox = content;
-      publish(documents);
-    });
+    const pending = saved.value;
+    const unused = isObject(pending.unused) ? copyObject(pending.unused) : {};
+    const index = indexKey(photoCollection, id);
+    const row = visibleRows[index]?.row;
+    const photo = rowPhoto(row);
+    if (kind === "trash" && photoNamed(id, pending)) {
+      // Used again while the blobs moved. The next task brings them back.
+      return "ok";
+    }
+    delete unused[id];
+    if (row === undefined || photo === undefined) {
+      return changedOutbox(saved, [], { unused });
+    }
+    if (kind === "restore" && (gone || photoAddresses(photo).length === 0)) {
+      if (photoParts(photo).length !== 2) {
+        lostPhotos[id] = true;
+        return changedOutbox(saved, [], { unused });
+      }
+      const again = keptPhotoAgain(photo);
+      delete again.blobs;
+      const preview = isObject(photo.preview) ? copyObject(photo.preview) : {};
+      delete preview.blobs;
+      again.preview = preview;
+      const retained = isObject(pending.retained) ? copyObject(pending.retained) : {};
+      retained[index] = photoRow(id, again, row);
+      return changedOutbox(saved, [], { unused, retained });
+    }
+    const trashed = kind === "trash";
+    const changes =
+      (photo.trashed === true) === trashed
+        ? []
+        : [
+            pendingWrite(
+              photoRow(id, trashed ? trashedPhoto(photo) : keptPhotoAgain(photo), row)
+            )
+          ];
+    return changedOutbox(saved, changes, { unused });
   }
 
   function save(
@@ -1501,13 +1759,24 @@ export function diaryAccount(
     photoDownload,
     photoRoot: () => (released ? undefined : kept.root()),
     addPhotos,
+    removePhoto,
+    trashedPhotos: () =>
+      Object.keys(visibleRows)
+        .map((key) => visibleRows[key].row)
+        .filter(
+          (row) =>
+            row.collection === photoCollection &&
+            rowPhoto(row)?.trashed_from === photoOrigin
+        )
+        .map((row) => row.id),
     sealRecord,
     uploads: {
       photosWaiting: () => photosWaiting,
-      waitingPhoto,
+      photoTask,
       sealPhoto: (part) => photos?.sealFile(part.hash, part.source, part.target),
       discardSealed: (part) => kept.remove(sealedName(part.hash)),
-      photoUploaded
+      photoStored,
+      photoMoved
     },
     save,
     draft,

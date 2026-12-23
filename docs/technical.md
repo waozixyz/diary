@@ -65,6 +65,14 @@ an interrupted upload starts again and nothing is stored twice. Without an accou
 nothing is sent. `python3 tools/check-photo-sync.py` tests this with a private node
 and needs `build/photo-sync-device`, built from `tools/check-photo-sync.ts`.
 
+A photo opens large when it is pressed, and can be removed there; for eight seconds a
+message offers to undo that. Removing takes the embed out of the entry at once. The
+photo itself goes to the account's trash only if Diary added it (`from: "diary"` in its
+record) and no entry or draft on this device names it. Its blobs move first, then the
+record with `trashed` and `trashed_from`. A device that still shows a trashed photo
+takes it back, so two offline devices never lose one. The node deletes trashed blobs
+after 30 days; local files go on a removal after that.
+
 Photos appear inline. The gallery is available on days with photos or
 attachments. Choosing a photo inserts its Markdown at the retained caret and
 saves through the account outbox. Photos outside the viewport release their

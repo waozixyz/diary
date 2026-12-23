@@ -43,3 +43,6 @@ diary_photos_smaller|A fényképek kisebb méretben, helyadatok nélkül kerüln
 diary_photo_format|Ez a kép itt nem olvasható. Válasszon JPEG-, PNG- vagy WebP-képet.
 diary_photo_failed|A fényképet nem sikerült hozzáadni.
 diary_storage_full|A tárhelyed megtelt. A fotó ezen az eszközön marad.
+diary_photo|Fotó
+diary_photo_remove|Fotó eltávolítása
+diary_photo_removed|Fotó eltávolítva

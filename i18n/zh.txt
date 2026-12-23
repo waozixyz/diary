@@ -52,6 +52,9 @@ diary_photos_smaller|照片会缩小保存，且不含位置信息。原图保�
 diary_photo_format|此处无法读取这张图片。请选择 JPEG、PNG 或 WebP 图片。
 diary_photo_failed|无法添加照片。
 diary_storage_full|存储空间已满。照片会保留在此设备上。
+diary_photo|照片
+diary_photo_remove|移除照片
+diary_photo_removed|照片已移除
 diary_spelling_title|使用 AI 纠正拼写？
 diary_spelling_send|点击星光图标时，Inner Breeze 会将本篇日记的文字发送至 api.waozi.xyz，由 Z.ai 的 GLM 纠正拼写。检查时不会发送照片。
 diary_spelling_usage|每次检查都会使用你账户的每日免费 AI 额度。你可以撤销修改。拒绝后 AI 将保持关闭。

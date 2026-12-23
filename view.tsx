@@ -28,10 +28,22 @@ import { embedAt } from "./embeds";
 import { DiaryIcon } from "./icon";
 import type { DiaryIconName } from "./icon";
 import type { DiaryGalleryItem } from "./gallery";
-import { diaryDayEntry, diaryPhotoLines, diaryPhotoReferences } from "./records";
+import {
+  diaryDayEntry,
+  diaryPhotoLines,
+  diaryPhotoReferences,
+  withoutDiaryPhoto
+} from "./records";
 import type { DiaryPhotoReference } from "./records";
 import type { DiaryPhoto } from "./photo";
 import { startAddingPhotos } from "./adding";
+import {
+  PhotoViewer,
+  closeViewer,
+  openViewer,
+  viewerBusy,
+  viewerFrame
+} from "./viewer";
 import type { PhotoAdding, PhotoProblem, PhotoTarget } from "./adding";
 import "./view.css";
 import { diaryTextHash } from "./drafts";
@@ -53,6 +65,7 @@ let saveDay: SaveDay | undefined;
 let openPhoto: OpenPhoto | undefined;
 let listDayPhotos: ListDayPhotos | undefined;
 let photoTarget: OpenPhotoTarget | undefined;
+let dropPhoto: ((hash: string) => SaveResult) | undefined;
 let pendingSave: (() => string) | undefined;
 let pendingText = "";
 let savedText = "";
@@ -112,6 +125,98 @@ const addingInterval = 100;
 let galleryThumbs: (DiaryPhoto | undefined)[] = [];
 let nextThumb = 0;
 let editorState = richEditorState();
+
+/** A photo taken out of the open entry; the person can still take that back. */
+interface RemovedPhoto {
+  destination: string;
+  before: string;
+  after: string;
+}
+const removedPhoto = signal<RemovedPhoto | undefined>(undefined);
+// Photos to give up once the entry is stored without them.
+let givingUp: string[] = [];
+let givingUpWrite: (() => string) | undefined;
+
+function removePhoto(destination: string) {
+  forgetRemoved();
+  const before = text.value;
+  const after = withoutDiaryPhoto(before, destination);
+  if (after === before) {
+    return;
+  }
+  richEditorCommand(editorState, "replaceAll", after);
+  leaveEntry();
+  removedPhoto.value = { destination, before, after };
+  persist();
+}
+
+// A photo that failed keeps its Retry button; pressing around it does nothing.
+function showPhoto(markdown: string): boolean {
+  const photo = diaryPhotoReferences(markdown, [])[0];
+  if (photo === undefined) {
+    return false;
+  }
+  const inline = inlinePhotos.find((item) => item.destination === photo.destination);
+  if (inline !== undefined && !photoFailed(inline)) {
+    openViewer(photo.destination, photo.name, () =>
+      openPhoto?.(photo.destination, false, 0)
+    );
+  }
+  return true;
+}
+
+// Without this a phone would open its keyboard, or the cursor's block its source.
+function leaveEntry() {
+  richEditorCommand(editorState, "leave");
+  focus("diary-photos");
+}
+
+function takeBackPhoto() {
+  const photo = removedPhoto.value;
+  removedPhoto.value = undefined;
+  if (photo === undefined) {
+    return;
+  }
+  if (text.value === photo.after) {
+    richEditorCommand(editorState, "replaceAll", photo.before);
+  } else {
+    const line = diaryEmbedLine(photo.destination, "");
+    if (line !== undefined) {
+      richEditorCommand(editorState, "insertBlock", line);
+    }
+  }
+  leaveEntry();
+  persist();
+}
+
+// Only photos of the library have a record that can go to the trash.
+function forgetRemoved() {
+  const photo = removedPhoto.value;
+  removedPhoto.value = undefined;
+  if (photo !== undefined && photo.destination.slice(0, 7) === "photos/") {
+    givingUp.push(photo.destination.slice(18, 82));
+  }
+}
+
+function giveUpPhotos(): boolean {
+  if (givingUpWrite !== undefined) {
+    if (givingUpWrite() !== "pending") {
+      givingUpWrite = undefined;
+    }
+    return false;
+  }
+  if (
+    givingUp.length === 0 ||
+    dropPhoto === undefined ||
+    pendingSave !== undefined ||
+    text.value !== savedText
+  ) {
+    return false;
+  }
+  const result = dropPhoto(givingUp.pop() ?? "");
+  givingUpWrite = typeof result === "string" ? undefined : result;
+  return true;
+}
 
 interface InlinePhoto {
   destination: string;
@@ -328,7 +433,15 @@ function photoBusy(photo: DiaryPhoto | undefined): boolean {
 
 /** When diaryPhotoFrame() has work again, in Date.now() milliseconds. */
 export function diaryPhotoDue(): number {
-  if (dayOpened || checkPhotoLines || pendingSave !== undefined || spellingWaiting()) {
+  if (
+    dayOpened ||
+    checkPhotoLines ||
+    pendingSave !== undefined ||
+    spellingWaiting() ||
+    viewerBusy() ||
+    givingUpWrite !== undefined ||
+    (givingUp.length > 0 && text.value === savedText)
+  ) {
     return 0;
   }
   for (let i = 0; i < galleryThumbs.length; i++) {
@@ -367,7 +480,10 @@ export function diaryPhotoFrame(): boolean {
   const galleryChanged = frameThumbnails();
   const inlineChanged = frameInlinePhotos();
   const photosAdded = frameAdding();
-  const photoChanged = embedsChanged || galleryChanged || inlineChanged || photosAdded;
+  const viewerChanged = viewerFrame();
+  giveUpPhotos();
+  const photoChanged =
+    embedsChanged || galleryChanged || inlineChanged || photosAdded || viewerChanged;
   // Saving shows only its failures; a save that works leaves the page as it is.
   const shownProblem = problem.value;
   advanceSave();
@@ -479,6 +595,12 @@ export function discardDiaryDraft() {
 
 export function closeDiaryDay() {
   stopAdding();
+  closeViewer();
+  // Leaving the day keeps a photo that was not given up yet in the library.
+  removedPhoto.value = undefined;
+  givingUp = [];
+  givingUpWrite = undefined;
+  dropPhoto = undefined;
   photoProblem.value = "";
   photoTarget = undefined;
   handwriting.value = [];
@@ -544,7 +666,8 @@ export function openDiaryDay(
   list?: ListDayPhotos,
   refresh = false,
   drafts?: DiaryDraftSlot,
-  target?: OpenPhotoTarget
+  target?: OpenPhotoTarget,
+  drop?: (hash: string) => SaveResult
 ): boolean {
   if (!refresh && day === date.value) {
     return day !== 0;
@@ -578,6 +701,7 @@ export function openDiaryDay(
   openPhoto = show;
   listDayPhotos = list;
   photoTarget = target;
+  dropPhoto = drop;
   saved = entry.photos;
   galleryPage.value = 0;
   dayGallery.value = undefined;
@@ -794,6 +918,9 @@ export interface DiaryLabels {
   retry: string;
   close: string;
   unavailable: string;
+  photo: string;
+  removePhoto: string;
+  photoRemoved: string;
   adding: string;
   smaller: string;
   cancel: string;
@@ -952,7 +1079,7 @@ function inlinePhotoBlock(
       {source === undefined ? (
         <div className="diary-photo-placeholder">{reference.name}</div>
       ) : (
-        <img src={source} alt={reference.name} />
+        <img src={source} alt={reference.name === "" ? labels.photo : reference.name} />
       )}
       <button
         className="mui-text"
@@ -1026,9 +1153,17 @@ export function DiaryDayView(props: { labels: DiaryLabels }) {
             renderBlock={(markdown: string, index: number) =>
               inlinePhotoBlock(markdown, index, labels)
             }
+            onBlockPress={showPhoto}
           />
         </div>
       )}
+      <PhotoViewer
+        label={labels.photo}
+        closeLabel={labels.close}
+        removeLabel={labels.removePhoto}
+        unavailable={labels.unavailable}
+        onRemove={removePhoto}
+      />
       <SpellingPanel locale={labels.locale} />
     </section>
   );
@@ -1070,6 +1205,16 @@ export function DiaryDayNotices(props: { labels: DiaryLabels }) {
         onClose={() => {
           smallerNotice.value = false;
         }}
+      />
+      <Snackbar
+        id="diary-photo-removed"
+        open={() => removedPhoto.value !== undefined}
+        message={() => labels.photoRemoved}
+        closeLabel={labels.close}
+        autoHideDuration={8000}
+        action={() => labels.undo}
+        onAction={takeBackPhoto}
+        onClose={forgetRemoved}
       />
       <Snackbar
         id="diary-photo-problem"

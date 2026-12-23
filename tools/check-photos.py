@@ -76,6 +76,11 @@ def main():
     parser.add_argument('--snapshots', type=Path, required=True)
     parser.add_argument('--button', type=int, nargs=2, required=True,
                         help='where the photo button is in the window')
+    parser.add_argument('--photo', type=int, nargs=2, required=True,
+                        help='where a photo of the entry is')
+    parser.add_argument('--remove', type=int, nargs=2,
+                        help='where the large view removes it')
+    parser.add_argument('--undo', type=int, nargs=2, help='where its toast takes that back')
     parser.add_argument('command', nargs=argparse.REMAINDER)
     args = parser.parse_args()
     args.snapshots.mkdir(parents=True, exist_ok=True)
@@ -134,6 +139,20 @@ def main():
                 app.x('mousemove', *map(str, args.button), 'click', '1')
                 time.sleep(2)
                 screen(app, args.snapshots / 'gallery.png')
+                app.x('mousemove', *map(str, args.button), 'click', '1')
+                wait('the entry again', lambda: shows(app, RED) and shows(app, BLUE))
+                app.x('mousemove', *map(str, args.photo), 'click', '1')
+                time.sleep(2)
+                screen(app, args.snapshots / 'large.png')
+                if args.remove:
+                    first = stored(profile)
+                    app.x('mousemove', *map(str, args.remove), 'click', '1')
+                    wait('one photo less', lambda: (stored(profile) or '').count('](photos/') == 1)
+                    time.sleep(1)
+                    screen(app, args.snapshots / 'removed.png')
+                    app.x('mousemove', *map(str, args.undo), 'click', '1')
+                    wait('the photo back', lambda: stored(profile) == first)
+                    assert len(kept(profile)) == 2
                 assert {path: path.read_bytes() for path in Path(chosen).iterdir()} == originals
             except Exception:
                 screen(app, args.snapshots / 'failed.png')

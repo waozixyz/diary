@@ -52,6 +52,9 @@ diary_photos_smaller|Les photos sont enregistrées en plus petit et sans positio
 diary_photo_format|Cette image ne peut pas être lue ici. Choisissez une image JPEG, PNG ou WebP.
 diary_photo_failed|La photo n’a pas pu être ajoutée.
 diary_storage_full|Votre stockage est plein. La photo reste sur cet appareil.
+diary_photo|Photo
+diary_photo_remove|Retirer la photo
+diary_photo_removed|Photo retirée
 diary_spelling_title|Corriger l’orthographe avec l’IA ?
 diary_spelling_send|Lorsque vous touchez les étoiles, Inner Breeze envoie le texte de cette entrée à api.waozi.xyz pour que GLM de Z.ai en corrige l’orthographe. Les photos sont exclues de la vérification.
 diary_spelling_usage|Chaque vérification utilise une partie du quota quotidien gratuit d’IA de votre compte. Vous pouvez annuler les corrections. En cas de refus, l’IA reste désactivée.

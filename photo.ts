@@ -28,7 +28,7 @@ export interface PhotoAccess {
   authorizeBlob: (
     namespace: "entity" | "inbe",
     address: string,
-    action?: "store" | "trash"
+    action?: "store" | "trash" | "restore"
   ) => BlobReadAuthorizationOperation | undefined;
 }
 

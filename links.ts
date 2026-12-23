@@ -32,6 +32,7 @@ export interface DiaryLink {
     date: number,
     items: NewPhoto[]
   ) => { result: DiaryWrite; embeds: string[] };
+  removePhoto?: (hash: string) => DiaryWrite;
 }
 
 function viewWrite(result: DiaryWrite): string | (() => string) {
@@ -66,6 +67,7 @@ export function diaryLinkProvider(
     const download = journal.photoDownload;
     const list = journal.dayPhotos;
     const add = journal.addPhotos;
+    const drop = journal.removePhoto;
     const folder = journal.photoRoot;
     const openPhoto =
       download === undefined
@@ -120,6 +122,23 @@ export function diaryLinkProvider(
                     return { result: viewWrite(added.result), embeds: added.embeds };
                   }
                 };
+          },
+      drop === undefined
+        ? undefined
+        : (hash) => {
+            const result = current() ? viewWrite(drop(hash)) : "unavailable";
+            if (typeof result === "string") {
+              request();
+              return result;
+            }
+            return () => {
+              const status = result();
+              if (status === "ok") {
+                changed();
+                request();
+              }
+              return status;
+            };
           }
     );
     if (!opened) {
@@ -191,7 +210,10 @@ export function diaryLinkProvider(
       }
       return;
     }
-    const saving = value === undefined ? "ok" : viewWrite(journal.save(draft.date, day.document, value));
+    const saving =
+      value === undefined
+        ? "ok"
+        : viewWrite(journal.save(draft.date, day.document, value));
     followDiaryDraftWrite(saving, (status) => {
       if (status !== "ok") {
         return status;

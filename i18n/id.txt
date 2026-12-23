@@ -43,3 +43,6 @@ diary_photos_smaller|Foto disimpan lebih kecil dan tanpa lokasi. Foto asli tidak
 diary_photo_format|Gambar ini tidak dapat dibaca di sini. Pilih gambar JPEG, PNG, atau WebP.
 diary_photo_failed|Foto tidak dapat ditambahkan.
 diary_storage_full|Penyimpanan Anda penuh. Foto tetap di perangkat ini.
+diary_photo|Foto
+diary_photo_remove|Hapus foto
+diary_photo_removed|Foto dihapus

@@ -53,6 +53,9 @@ diary_photos_smaller|Photos are saved smaller, without location. The originals s
 diary_photo_format|This picture can’t be read here. Choose a JPEG, PNG or WebP picture.
 diary_photo_failed|The photo could not be added.
 diary_storage_full|Your storage is full. The photo stays on this device.
+diary_photo|Photo
+diary_photo_remove|Remove photo
+diary_photo_removed|Photo removed
 diary_spelling_title|Use AI to correct spelling?
 diary_spelling_send|When you tap the sparkles, Inner Breeze sends this entry’s text to api.waozi.xyz for spelling correction by Z.ai’s GLM. Photos are excluded from the check.
 diary_spelling_usage|Each check uses your account’s free daily AI allowance. You can undo changes. Declining keeps AI off.

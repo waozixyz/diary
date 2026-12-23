@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -74,6 +75,21 @@ def scenario(root):
     def blobs():
         return [path for path in (root / 'mesh.db.blobs').rglob('*') if path.is_file()]
 
+    def trash():
+        """Blobs in the node's trash, read from a copy so the node is undisturbed."""
+        copy = root / 'copy'
+        shutil.rmtree(copy, ignore_errors=True)
+        copy.mkdir()
+        for path in root.glob('mesh.db*'):
+            if path.is_file():
+                shutil.copyfile(path, copy / path.name)
+        with sqlite3.connect(copy / 'mesh.db') as database:
+            return database.execute(
+                'SELECT count(*) FROM server_blobs WHERE trashed_at>0').fetchone()[0]
+
+    def trashed(result):
+        return result['trashed']
+
     run('a', 'init')
     document('b', 'x').parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(document('a', 'fixture-keys.json'), document('b', 'fixture-keys.json'))
@@ -137,6 +153,53 @@ def scenario(root):
         later = run('a', 'sync')
         assert not later['waiting'] and len(blobs()) == 4, later
         print('PASS with room again the photo follows')
+
+        # Removing: the photo with seed 7 is named twice, so it stays.
+        run('b', 'sync')
+        embed = later['text'].split('\n')[0]
+        old = first['photos'][0]
+        assert old in embed
+        other = run('a', 'name', day=DAY + 1, text=embed)
+        assert old in other['text']
+        run('a', 'sync')
+        kept = run('a', 'remove')
+        assert old not in kept['text'], kept
+        still = run('a', 'sync')
+        assert not trashed(still) and not still['waiting'], still
+        print('PASS a photo that another entry shows is not thrown away')
+
+        # B has the same state and shows it in a third entry while offline. A removes the
+        # last one it knows: the photo goes to the trash and B takes it out again.
+        run('b', 'sync')
+        run('b', 'name', day=DAY + 2, text=embed)
+        run('a', 'remove', day=DAY + 1)
+        gone = run('a', 'sync', day=DAY + 1)
+        assert trashed(gone) == [old] and not gone['waiting'], gone
+        assert trash() == 2, trash()
+        back = run('b', 'sync', day=DAY + 2)
+        assert not back['waiting'], back
+        run('a', 'sync')
+        both = [run(device, 'sync', day=DAY + 2) for device in 'ab']
+        assert trash() == 0 and all(not trashed(one) for one in both), (trash(), both)
+        assert all(old in one['text'] and one['photos'] for one in both), both
+        print('PASS removed on one device and shown again on another: the photo is not lost')
+
+        # Now nobody shows it any more.
+        run('b', 'remove', day=DAY + 2)
+        last = run('b', 'sync', day=DAY + 2)
+        assert trashed(last) == [old] and trash() == 2 and not last['waiting'], (trash(), last)
+        assert len(blobs()) == 4, 'the trash keeps the bytes'
+        run('b', 'add', seed=7, day=DAY + 3)
+        again = run('b', 'sync', day=DAY + 3)
+        assert trash() == 0 and not trashed(again) and len(blobs()) == 4, (trash(), again)
+        print('PASS a photo without an entry is in the trash, adding it again takes it out')
+
+        # A photo that never left the device needs no node to be removed.
+        run('b', 'add', seed=21, day=DAY + 4)
+        run('b', 'remove', day=DAY + 4)
+        never = run('b', 'sync', day=DAY + 4)
+        assert not never['waiting'] and len(blobs()) == 4, never
+        print('PASS a photo removed before its upload is never sent')
     finally:
         stop(node)
 
