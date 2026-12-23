@@ -58,6 +58,15 @@ version; if another device changed the day since the draft began, both texts
 are kept, the synced one first.
 A failed save keeps the current entry and offers Retry.
 
+A version of a day names the versions it was written from: `origins` in its manifest
+holds the start of their hashes, the newest first. When a sync brings a version that
+does not know the one here, both were written at the same time and `merge.ts` joins
+them line by line against the newest version they have in common. A line that one
+device removed is gone, a line that both changed stays in both forms. The older app
+versions write no `origins`; theirs only replaces a day without changes of its own.
+`tools/check-merge.ts` tests the joining, `python3 tools/check-day-merge.py` the
+whole way between devices and a private node. It needs `build/photo-sync-device`.
+
 The photo button opens the system's picker for up to ten pictures; on a day with
 photos it is inside the gallery. Each picture is kept as an upright JPEG of at
 most 2560 pixels with a 512 pixel copy, without location or other metadata. The

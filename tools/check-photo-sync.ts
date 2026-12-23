@@ -133,6 +133,21 @@ export function main(): void {
     const text = dayText(journal, day);
     settled(journal.save(day, before, text + (text ? "\n" : "") + control.text));
   }
+  if (control.mode === "append") {
+    const text = dayText(journal, day);
+    settled(
+      journal.save(
+        day,
+        journal.day(day).document,
+        text + (text ? "\n" : "") + control.text
+      )
+    );
+  }
+  if (control.mode === "write") {
+    for (const text of control.texts as string[]) {
+      settled(journal.save(day, journal.day(day).document, text));
+    }
+  }
   let full = false,
     failures = 0,
     syncs = 0,

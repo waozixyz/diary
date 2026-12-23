@@ -28,9 +28,16 @@ import {
   diaryCollection,
   diaryFileKey,
   diaryFilePrefix,
+  commonDocument,
   dayName,
+  dayVersion,
+  diaryFileDate,
+  knowsVersion,
+  originsOf,
+  writtenApart,
   writeDiaryDay
 } from "./changes";
+import { mergeDiaryInk, mergeDiaryText } from "./merge";
 import { diaryFileNameValid } from "./embeds";
 import { diaryDayPhotos, diaryEntryMarkdown } from "./gallery";
 import type { DiaryGalleryItem } from "./gallery";
@@ -331,6 +338,8 @@ export function diaryAccount(
   let qualified: number[] = [];
   let photosCount = 0;
   let photosWaiting = false;
+  /** Versions of days written since the start that no upload has taken along. */
+  const unseen: Record<string, boolean> = {};
   /** Photos of an entry that another device moved to the trash. */
   let trashedInUse: string[] = [];
   /** Photos the account has lost for good; they are not asked for again. */
@@ -1241,7 +1250,15 @@ export function diaryAccount(
     if (before.status === "missing" && text === "" && handwriting === undefined) {
       return "ok";
     }
-    const edits = writeDiaryDay(date, before.document, text, handwriting);
+    const version = dayVersion(files[diaryFileKey(date)]);
+    // Nobody else saw a version that was never on its way.
+    const origins =
+      version === undefined
+        ? []
+        : unseen[version.hash] && version.origins !== undefined
+          ? version.origins
+          : originsOf([version]);
+    const edits = writeDiaryDay(date, before.document, text, handwriting, origins);
     if (edits === undefined) {
       return "invalid";
     }
@@ -1265,6 +1282,10 @@ export function diaryAccount(
     return writeDocument(outboxFile, content, saved.expected, () => {
       projectedOutbox = content;
       publish(documents);
+      const written = dayVersion(files[diaryFileKey(date)]);
+      if (written !== undefined) {
+        unseen[written.hash] = true;
+      }
     });
   }
 
@@ -1316,73 +1337,119 @@ export function diaryAccount(
     return enqueue(pending, writes);
   }
 
-  // The first pull can reveal an existing entry after an offline save. Keep
-  // both texts, including legacy attachments, even if the node's clock wins.
-  // Persist the reconciled outbox before the snapshot. Replaying a pull after
-  // interruption cannot append a second copy of the same draft.
-  function reconcileDrafts(
+  // A day can change on two devices that don't know of each other. Whatever comes
+  // in is joined with the version here before it replaces it, so that both stay.
+  // The outbox with the result is stored before the snapshot; after an interruption
+  // the result already knows the incoming version and isn't joined a second time.
+  function joinDays(
     saved: SavedOutbox,
+    changes: RemoteWrite[],
     remote: Record<string, Cell>
-  ): DiaryWrite {
-    const drafts = saved.value.drafts;
-    if (!isObject(drafts)) {
-      return "ok";
-    }
-    const keys = Object.keys(drafts);
-    if (keys.length === 0) {
-      return "ok";
-    }
-    const incoming = dayFiles(remote);
-    let pending = saved.value;
-    for (let index = 0; index < keys.length; index++) {
-      const key = keys[index],
-        date = drafts[key];
-      if (typeof date !== "number" || diaryFileKey(date) !== key) {
-        return "failed";
-      }
-      const previous = remote[indexKey(diaryCollection, key)];
-      if (previous === undefined) {
+  ): DiaryWrite | undefined {
+    const drafts = isObject(saved.value.drafts) ? saved.value.drafts : {};
+    let pending = saved.value,
+      incoming: Record<string, string> | undefined;
+    for (const change of changes) {
+      const key = change.id,
+        date = change.collection === diaryCollection ? diaryFileDate(key) : 0,
+        here = date === 0 ? undefined : dayVersion(files[key]);
+      if (here === undefined || change.deleted_at !== 0) {
         continue;
       }
-      const draft = readDay(files, date),
-        existing = readDay(incoming, date);
-      const entry = diaryDayEntry(draft.document, date);
-      if (entry === undefined || existing.status === "failed") {
-        return "failed";
+      const row = remote[indexKey(diaryCollection, key)],
+        shown = visibleRows[indexKey(diaryCollection, key)],
+        there = dayVersion(row.value);
+      if (there === undefined || there.hash === here.hash || shown === undefined) {
+        continue;
       }
-      const localText = diaryEntryMarkdown(entry.text, entry.photos);
-      let text = localText;
-      if (existing.status === "ok") {
-        const other = diaryDayEntry(existing.document, date);
-        if (other === undefined) {
+      let waiting = false;
+      for (const write of pending.writes) {
+        waiting = waiting || (write.collection === diaryCollection && write.id === key);
+      }
+      if (waiting && here.origins === undefined && drafts[key] === undefined) {
+        // An import has its own rule for days that exist already.
+        continue;
+      }
+      if (knowsVersion(there, here)) {
+        continue;
+      }
+      const newer = knowsVersion(here, there);
+      if (newer && waiting && shown.row.updated_at > row.row.updated_at) {
+        continue;
+      }
+      if (!newer && !waiting && !writtenApart(there, here)) {
+        // Written by an older app, which had this version.
+        continue;
+      }
+      incoming = incoming ?? dayFiles(remote);
+      const mine = readDay(files, date),
+        other = readDay(incoming, date),
+        mineEntry = diaryDayEntry(mine.document, date),
+        otherEntry = diaryDayEntry(other.document, date);
+      if (mineEntry === undefined) {
+        continue;
+      }
+      const mineFirst =
+        shown.row.updated_at < row.row.updated_at ||
+        (shown.row.updated_at === row.row.updated_at && here.hash < there.hash);
+      const origins = originsOf([here, there]);
+      let edits: { key: string; value: string }[] | undefined;
+      let last = here;
+      if (!newer && otherEntry !== undefined) {
+        const documents = [mine.document, other.document],
+          texts = [
+            diaryEntryMarkdown(mineEntry.text, mineEntry.photos),
+            diaryEntryMarkdown(otherEntry.text, otherEntry.photos)
+          ],
+          first = mineFirst ? 0 : 1;
+        const base =
+          commonDocument(incoming, date, here, there) ??
+          commonDocument(files, date, here, there);
+        const baseEntry = base === undefined ? undefined : diaryDayEntry(base, date);
+        const ink = mergeDiaryInk(
+          baseEntry === undefined ? undefined : diaryInk(base ?? ""),
+          diaryInk(documents[first]),
+          diaryInk(documents[1 - first])
+        );
+        last = mineFirst ? there : here;
+        edits = writeDiaryDay(
+          date,
+          documents[1 - first],
+          mergeDiaryText(
+            baseEntry === undefined
+              ? undefined
+              : diaryEntryMarkdown(baseEntry.text, baseEntry.photos),
+            texts[first],
+            texts[1 - first]
+          ),
+          ink.length > 0 || diaryInk(documents[1 - first]).length > 0 ? ink : undefined,
+          origins
+        );
+        if (edits === undefined) {
           return "failed";
         }
-        const original = diaryEntryMarkdown(other.text, other.photos);
-        if (original !== "" && original !== localText) {
-          text = localText === "" ? original : original + "\n\n" + localText;
+      }
+      if (edits === undefined || edits.length === 0) {
+        // One version already is the result. Only what it knows is new.
+        const manifest = parseJson(last === here ? files[key] : row.value).value;
+        if (!isObject(manifest)) {
+          return "failed";
         }
+        const again = copyObject(manifest);
+        again.origins = origins;
+        edits = [{ key, value: JSON.stringify(again) }];
       }
-      const localInk = diaryInk(draft.document);
-      let mergedInk: DiaryInk[] | undefined;
-      if (localInk.length > 0) {
-        mergedInk = diaryInk(existing.document);
-        for (const ink of localInk) {
-          const encoded = JSON.stringify(ink);
-          let found = false;
-          for (const existingInk of mergedInk)
-            found = found || JSON.stringify(existingInk) === encoded;
-          if (!found) mergedInk.push(ink);
-        }
-      }
-      const edits = writeDiaryDay(date, existing.document, text, mergedInk);
-      if (edits === undefined) {
-        return "failed";
-      }
-      const next = queueDay(pending, edits, previous);
+      const next = queueDay(pending, edits, mineFirst ? row : shown);
       if (next === undefined) {
         return "failed";
       }
       pending = next;
+    }
+    if (pending === saved.value && Object.keys(drafts).length === 0) {
+      return undefined;
+    }
+    if (pending === saved.value) {
+      pending = copyObject(pending) as Outbox;
     }
     pending.drafts = {};
     const content = JSON.stringify(pending);
@@ -1550,9 +1617,18 @@ export function diaryAccount(
       return { status: "failed", exchange: undefined };
     }
     const staged = inbox;
+    for (const write of outgoing.writes) {
+      const version =
+        diaryFileDate(write.id) === 0
+          ? undefined
+          : dayVersion(cell({ ...write })?.value);
+      if (version !== undefined) {
+        delete unseen[version.hash];
+      }
+    }
     let finished = false,
       first = true;
-    let pendingDrafts: (() => WriteStatus) | undefined;
+    let pendingDays: (() => WriteStatus) | undefined;
     let pendingReplica: (() => WriteStatus) | undefined;
     let pendingAck: (() => WriteStatus) | undefined;
     let replicaCommitted = false;
@@ -1611,7 +1687,9 @@ export function diaryAccount(
         ) {
           return "failed";
         }
-        sent.push(uploaded.sequence);
+        if (!sent.includes(uploaded.sequence)) {
+          sent.push(uploaded.sequence);
+        }
       }
       if (
         baseline !== undefined &&
@@ -1625,17 +1703,19 @@ export function diaryAccount(
       if (pending === undefined) {
         return "failed";
       }
-      if (
-        baseline === undefined &&
-        isObject(pending.value.drafts) &&
-        Object.keys(pending.value.drafts).length > 0
-      ) {
-        const result = reconcileDrafts(pending, updated);
-        if (typeof result === "string") {
-          return result === "ok" ? saveReplica() : (result as Status);
+      if (!local) {
+        // What this device wrote since the exchange began is not projected yet.
+        if (!restore(pending)) {
+          return "failed";
         }
-        pendingDrafts = result as () => WriteStatus;
-        return "pending";
+        const joined = joinDays(pending, changes, updated);
+        if (typeof joined === "string") {
+          return joined === "ok" ? saveReplica() : (joined as Status);
+        }
+        if (joined !== undefined) {
+          pendingDays = joined as () => WriteStatus;
+          return "pending";
+        }
       }
       const documents = project(updated, pending.value);
       if (documents === undefined) {
@@ -1692,12 +1772,12 @@ export function diaryAccount(
         return pendingAck();
       }
       if (!replicaCommitted) {
-        if (pendingDrafts !== undefined) {
-          const outcome = pendingDrafts();
+        if (pendingDays !== undefined) {
+          const outcome = pendingDays();
           if (outcome !== "ok") {
             return outcome as WriteStatus;
           }
-          pendingDrafts = undefined;
+          pendingDays = undefined;
         }
         // Let the editor commit a draft before projecting an incoming day.
         // Always finish an already-started storage write so saves cannot deadlock.

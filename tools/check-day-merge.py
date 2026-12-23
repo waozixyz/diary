@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""One day written on two devices of a synthetic account, with a private Mesh node.
+
+Needs build/photo-sync-device, built from tools/check-photo-sync.ts. OLD_DEVICE names
+the same program of an earlier Diary, to try both versions with each other. Runs in
+its own network namespace with temporary data only."""
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+import random
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+PROJECT = Path(__file__).resolve().parents[1]
+REFUSE = str(PROJECT.parents[1] / 'ziran/tools/refuse-user-data')
+MESH = PROJECT.parent / 'mesh-server/mesh'
+NEW = str(PROJECT / 'build/photo-sync-device')
+OLD = os.environ.get('OLD_DEVICE')
+DAY = 20261201
+
+
+def main():
+    if len(sys.argv) == 1:
+        namespace = os.readlink('/proc/self/ns/net')
+        subprocess.run(['unshare', '-rn', sys.executable, '-B', __file__, namespace], check=True)
+        return
+    assert os.readlink('/proc/self/ns/net') != sys.argv[1], 'network isolation required'
+    subprocess.run(['ip', 'link', 'set', 'lo', 'up'], check=True)
+    with tempfile.TemporaryDirectory(prefix='diary-day-merge-') as folder:
+        root = Path(folder)
+
+        def run(item):
+            number, case = item
+            (root / str(number)).mkdir()
+            try:
+                return case(Account(root / str(number), 18294 + number))
+            except Exception as error:
+                return f'FAIL {case.__doc__}: {error}'
+
+        with ThreadPoolExecutor(3) as pool:
+            results = list(pool.map(run, enumerate(CASES)))
+    print('\n'.join(results))
+    if any(not result.startswith('PASS') for result in results):
+        raise SystemExit(1)
+
+
+class Account:
+    """A node and any number of devices, each with a folder and a program of its own."""
+
+    def __init__(self, root, port):
+        self.root, self.origin, self.program = root, f'http://127.0.0.1:{port}', {}
+        self.clean = clean = {
+            key: value for key, value in os.environ.items()
+            if not key.startswith(('MESH_', 'DAOCHI_')) and key not in
+            ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS')}
+        clean.update(HOME=str(root), XDG_CONFIG_HOME=str(root / 'config'),
+                     HARMONY_DESKTOP_RECOVERY='0', NO_PROXY='*', no_proxy='*')
+        env = dict(clean, XDG_DATA_HOME=str(root / 'node-data'), MESH_ADDR=f'127.0.0.1:{port}',
+                   MESH_DB=str(root / 'mesh.db'), MESH_NODE_IDENTITY_KEY_FILE=str(root / 'node.key'),
+                   MESH_TOKEN_SECRET_HEX='00' * 32, MESH_LAN_ONLY='1', MESH_LAN_NETWORKS='127.0.0.1/8',
+                   MESH_BASE_URL=self.origin, MESH_LAN_DISCOVERY='0', MESH_NODE_SYNC_INTERVAL_SECONDS='0')
+        self.node = subprocess.Popen([str(MESH)], env=env, cwd=root, stdout=subprocess.DEVNULL,
+                                     stderr=open(root / 'node.log', 'ab'))
+        deadline = time.monotonic() + 10
+        while True:
+            assert self.node.poll() is None and time.monotonic() < deadline, \
+                (root / 'node.log').read_text(errors='replace')[-2000:]
+            try:
+                socket.create_connection(('127.0.0.1', port), timeout=.2).close()
+                break
+            except OSError:
+                time.sleep(.05)
+        self.run('a', 'init')
+        for device in 'bco':
+            shutil.copyfile(self.folder('a') / 'fixture-keys.json',
+                            self.folder(device) / 'fixture-keys.json')
+
+    def folder(self, device):
+        path = self.root / device / 'ziran/diary-photo-sync-test'
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    def run(self, device, mode, killed=None, **values):
+        control = dict(mode=mode, origin=self.origin, day=DAY, wait=12000, **values)
+        (self.folder(device) / 'control.json').write_text(json.dumps(control))
+        try:
+            done = subprocess.run([REFUSE, self.program.get(device, NEW)],
+                                  env=dict(self.clean, XDG_DATA_HOME=str(self.root / device)),
+                                  text=True, capture_output=True, timeout=killed or 40)
+        except subprocess.TimeoutExpired:
+            assert killed is not None, 'takes too long'
+            return None
+        assert done.returncode == 0, done.stdout[-1500:] + done.stderr[-1500:]
+        if mode == 'init':
+            return None
+        return json.loads((self.folder(device) / 'result.json').read_text())['text']
+
+    def sync(self, devices):
+        return [self.run(device, 'sync') for device in devices]
+
+    def write(self, device, *texts):
+        self.run(device, 'write', texts=texts)
+
+    def ends(self, label, wanted, devices='ab'):
+        """Every device shows the text after two rounds, and it stays."""
+        self.sync(devices + devices)
+        found = self.sync(devices)
+        self.node.terminate()
+        self.node.wait(timeout=10)
+        return f'PASS {label}' if all(text == wanted for text in found) else \
+            f'FAIL {label}: {found} instead of {wanted!r}'
+
+
+def first_sync(account):
+    """before the first sync"""
+    account.write('a', 'Walk')
+    time.sleep(1.1)  # the order goes by the second
+    account.write('b', 'Swim')
+    return account.ends('both write a new day before their first sync', 'Walk\n\nSwim')
+
+
+def new_day(account):
+    """a new day"""
+    account.sync('ab')
+    account.write('a', 'Walk')
+    time.sleep(1.1)  # the order goes by the second
+    account.write('b', 'Swim')
+    return account.ends('both write a new day later on', 'Walk\n\nSwim', 'ba')
+
+
+def together(account):
+    """the same day"""
+    account.write('a', 'Walk\n\nSwim')
+    account.sync('ab')
+    account.write('b', 'Walk\n\nSwim\nRun')
+    account.write('a', 'Early\nWalk\n\nSwim')
+    return account.ends('both write on in the same day', 'Early\nWalk\n\nSwim\nRun')
+
+
+def removed(account):
+    """a removed line"""
+    account.write('a', 'Early\nWalk\nSwim')
+    account.sync('ab')
+    account.write('a', 'Early\nSwim')
+    account.write('b', 'Early\nWalk\nSwim\nSleep')
+    return account.ends('one removes a line, the other adds one', 'Early\nSwim\nSleep')
+
+
+def in_turn(account):
+    """in turn"""
+    account.write('a', 'one', 'one two', 'one two three')
+    account.sync('ab')
+    account.write('b', 'one two three four')
+    account.sync('ba')
+    account.write('a', 'one two three four five', 'one two')
+    return account.ends('one after the other, nothing is doubled', 'one two')
+
+
+def emptied(account):
+    """an emptied day"""
+    account.write('a', 'one')
+    account.sync('ab')
+    account.write('b', '')
+    return account.ends('an emptied day stays empty', '')
+
+
+def third(account):
+    """a third device"""
+    account.write('a', 'A')
+    account.sync('abc')
+    account.write('c', 'A\nfrom C')
+    for text in ('A\nB1', 'A\nB1\nB2', 'A\nB1\nB2\nB3'):
+        account.write('b', text)
+        account.sync('b')
+    account.sync('a')
+    return account.ends('a third device comes back later', 'A\nfrom C\nB1\nB2\nB3', 'cab')
+
+
+def at_once(account):
+    """at the same moment"""
+    wanted = set()
+    chance = random.Random(7)
+    with ThreadPoolExecutor(3) as pool:
+        for turn in range(8):
+            def work(device, turn=turn, cut=chance.random() < .3, after=chance.random() * .4):
+                line = f'{device}{turn}'
+                account.run(device, 'append', text=line)
+                account.run(device, 'sync', killed=after if cut else None)
+                return line
+            wanted.update(pool.map(work, 'abc'))
+    account.sync('abcabc')
+    found = account.sync('abc')
+    account.node.terminate()
+    account.node.wait(timeout=10)
+    lines = [line for line in found[0].split('\n') if line]
+    good = len(set(found)) == 1 and sorted(lines) == sorted(wanted)
+    return ('PASS' if good else 'FAIL') + ' three devices write and sync at once, some are killed' + \
+        ('' if good else f': {found}, lost {wanted - set(lines)}')
+
+
+def older_together(account):
+    """an older app at the same time"""
+    account.program['o'] = OLD
+    account.write('o', 'old')
+    account.sync('oa')
+    account.write('a', 'old\nnew')
+    time.sleep(1.1)
+    account.write('o', 'old\nolder')
+    account.sync('o')
+    return account.ends('an older app wrote at the same time', 'old\nnew\nolder', 'ao')
+
+
+def older_in_turn(account):
+    """an older app in turn"""
+    account.program['o'] = OLD
+    account.write('a', 'one\ntwo')
+    account.sync('ao')
+    account.write('o', 'two')
+    return account.ends('an older app removes a line', 'two', 'oa')
+
+
+CASES = [first_sync, new_day, together, removed, in_turn, emptied, third, at_once]
+if OLD:
+    CASES += [older_together, older_in_turn]
+
+if __name__ == '__main__':
+    main()

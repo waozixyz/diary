@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When two devices write on the same day, both texts stay and are put together. Before, the later one replaced the other.
 - An entry is no longer there twice after a quick change to another day while typing.
 - An inserted time gets a space where it would touch other text.
 - The account page has a switch to withdraw the agreement to AI spelling correction. After that Diary asks again before it sends an entry.
