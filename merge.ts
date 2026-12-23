@@ -115,7 +115,49 @@ function both(base: string[], first: string[], second: string[]): string[] {
       return [first[0], second[0].slice(base[0].length).trim()];
     }
   }
-  return first.concat(second);
+  return together(first, second);
+}
+
+/** All lines of both. One that both have stays once, also where two devices had
+    joined the same lines in a different order. */
+function together(first: string[], second: string[]): string[] {
+  const found = partners(first, second),
+    taken: boolean[] = second.map(() => false);
+  for (const at of found) {
+    if (at >= 0) {
+      taken[at] = true;
+    }
+  }
+  for (let i = 0; i < first.length; i++) {
+    if (found[i] >= 0 || first[i].trim() === "") {
+      continue;
+    }
+    for (let j = 0; j < second.length; j++) {
+      if (!taken[j] && second[j] === first[i]) {
+        taken[j] = true;
+        break;
+      }
+    }
+  }
+  const result: string[] = [];
+  let at = 0;
+  for (let i = 0; i <= first.length; i++) {
+    const until = i === first.length ? second.length : found[i];
+    if (until < 0) {
+      result.push(first[i]);
+      continue;
+    }
+    for (; at < until; at++) {
+      if (!taken[at]) {
+        result.push(second[at]);
+      }
+    }
+    if (i < first.length) {
+      result.push(first[i]);
+      at = until + 1;
+    }
+  }
+  return result;
 }
 
 /** The lines both have, as a stand-in where the common origin is not known. */

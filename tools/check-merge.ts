@@ -25,6 +25,7 @@ export function main() {
   expect("A\nB\nC", "A\nC", "A\nB\nC\nD", "A\nC\nD", "a removed line stays removed");
   expect("A\nB\nC", "A\nC", "A\nB2\nC", "A\nB2\nC", "removed here, changed there");
   expect("A\nB\nC", "A\nB1\nC", "A\nB2\nC", "A\nB1\nB2\nC", "the same line changed twice");
+  expect("A", "A\nX\nY\nZ", "A\nY\nQ\nX", "A\nX\nY\nZ\nQ", "joined in another order");
   expect(undefined, "A\nB\nX", "A\nB\nY", "A\nB\nX\nY", "shared lines stay once");
   expect(undefined, "A\nB", "A\nB\nC", "A\nB\nC", "one holds the other");
   expect(undefined, "no", "I know", "no\n\nI know", "a word inside another is no copy");

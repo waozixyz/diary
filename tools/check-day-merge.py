@@ -37,10 +37,16 @@ def main():
         def run(item):
             number, case = item
             (root / str(number)).mkdir()
+            account = None
             try:
-                return case(Account(root / str(number), 18294 + number))
+                account = Account(root / str(number), 18294 + number)
+                return case(account)
             except Exception as error:
                 return f'FAIL {case.__doc__}: {error}'
+            finally:
+                if account is not None:
+                    account.node.kill()
+                    account.node.wait(timeout=10)
 
         with ThreadPoolExecutor(3) as pool:
             results = list(pool.map(run, enumerate(CASES)))
@@ -203,13 +209,25 @@ def at_once(account):
         ('' if good else f': {found}, lost {wanted - set(lines)}')
 
 
+def away(account):
+    """a device that stays away"""
+    account.write('a', 'A')
+    account.sync('ab')
+    account.write('b', 'A\nfrom B')
+    time.sleep(3)
+    account.write('a', 'A\nfrom A')
+    account.sync('a')
+    # A never comes back; its text must reach C all the same.
+    return account.ends('a device that stays away after its upload', 'A\nfrom B\nfrom A', 'bc')
+
+
 def older_together(account):
     """an older app at the same time"""
     account.program['o'] = OLD
     account.write('o', 'old')
     account.sync('oa')
     account.write('a', 'old\nnew')
-    time.sleep(1.1)
+    time.sleep(3)
     account.write('o', 'old\nolder')
     account.sync('o')
     return account.ends('an older app wrote at the same time', 'old\nnew\nolder', 'ao')
@@ -224,7 +242,7 @@ def older_in_turn(account):
     return account.ends('an older app removes a line', 'two', 'oa')
 
 
-CASES = [first_sync, new_day, together, removed, in_turn, emptied, third, at_once]
+CASES = [first_sync, new_day, together, removed, in_turn, emptied, third, away, at_once]
 if OLD:
     CASES += [older_together, older_in_turn]
 

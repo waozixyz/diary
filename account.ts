@@ -402,6 +402,9 @@ export function diaryAccount(
   let qualified: number[] = [];
   let photosCount = 0;
   let photosWaiting = false;
+  /** The server keeps only the newer row, so an upload can replace a day of another
+      device that this one has not seen. Look first; the upload follows at once. */
+  let looked = 0;
   /** Versions of days written since the start that no upload has taken along. */
   const unseen: Record<string, boolean> = {};
   /** Photos of an entry that another device moved to the trash. */
@@ -1887,7 +1890,12 @@ export function diaryAccount(
       inbox = createInbox(since);
     const baseline = replicaText;
     const sent: number[] = [];
-    const outgoing = collectUploads(upload && baseline !== undefined ? 16 : 0, sent);
+    const outgoing = collectUploads(
+      upload && baseline !== undefined && Math.abs(Date.now() - looked) < 10000
+        ? 16
+        : 0,
+      sent
+    );
     if (storageFailed || inbox === undefined || outgoing.status !== "ok") {
       return { status: "failed", exchange: undefined };
     }
@@ -2014,6 +2022,7 @@ export function diaryAccount(
     function acknowledgeUploads(): DiaryWrite {
       if (sent.length === 0) {
         finished = true;
+        looked = Date.now();
         return "ok";
       }
       const saved = loadPending();
@@ -2034,6 +2043,7 @@ export function diaryAccount(
         projectedOutbox = content;
         publish(documents);
         finished = true;
+        looked = Date.now();
       });
     }
     function finish(): WriteStatus {
