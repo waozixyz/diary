@@ -14,6 +14,7 @@ import { HandwritingView } from "./handwriting-view";
 import { toolbarOrder, toolbarEnabled } from "./toolbar";
 import { bounds, focus, readData, signal, viewport, writeData } from "ziran";
 import type { Element } from "ziran";
+import { photosKept } from "ziran/files/photos";
 import { clockText, localMinute, now } from "ziran/time/time";
 import { Snackbar } from "ziran/mui/snackbar";
 import { encodeUtf8 } from "ziran/text/utf8";
@@ -159,8 +160,8 @@ function showPhoto(markdown: string): boolean {
   }
   const inline = inlinePhotos.find((item) => item.destination === photo.destination);
   if (inline !== undefined && !photoFailed(inline)) {
-    openViewer(photo.destination, photo.name, () =>
-      openPhoto?.(photo.destination, false, 0)
+    openViewer(photo.destination, photo.name, (small) =>
+      openPhoto?.(photo.destination, small, 0)
     );
   }
   return true;
@@ -726,7 +727,7 @@ export function openDiaryDay(
   saveDay = save;
   openPhoto = show;
   listDayPhotos = list;
-  photoTarget = target;
+  photoTarget = photosKept() ? target : undefined;
   dropPhoto = drop;
   saved = entry.photos;
   galleryPage.value = 0;

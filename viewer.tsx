@@ -9,31 +9,38 @@ interface ShownPhoto {
 
 const shown = signal<ShownPhoto | undefined>(undefined);
 let photo: DiaryPhoto | undefined;
+/** The small copy, shown until the photo is there or in its place. */
+let preview: DiaryPhoto | undefined;
 
 /** Shows one photo of the open entry large. */
 export function openViewer(
   destination: string,
   name: string,
-  open: () => DiaryPhoto | undefined
+  open: (small: boolean) => DiaryPhoto | undefined
 ) {
   closeViewer();
-  photo = open();
+  photo = open(false);
+  preview = open(true);
   shown.value = { destination, name };
 }
 
 export function closeViewer() {
   photo?.close();
   photo = undefined;
+  preview?.close();
+  preview = undefined;
   shown.value = undefined;
 }
 
 export function viewerBusy(): boolean {
-  const state = photo?.status();
-  return state === "fetching" || state === "decoding";
+  return [photo?.status(), preview?.status()].some(
+    (state) => state === "fetching" || state === "decoding"
+  );
 }
 
 export function viewerFrame(): boolean {
-  return photo !== undefined && photo.frame();
+  const small = preview !== undefined && preview.frame();
+  return (photo !== undefined && photo.frame()) || small;
 }
 
 export function PhotoViewer(props: {
@@ -44,7 +51,10 @@ export function PhotoViewer(props: {
   onRemove: (destination: string) => void;
 }) {
   const current = shown.value;
-  const source = photo?.source();
+  const source =
+    photo !== undefined && photo.status() === "ready"
+      ? photo.source()
+      : (preview?.source() ?? photo?.source());
   const failed = photo === undefined || photo.status() === "failed";
   return (
     <div>

@@ -2,6 +2,7 @@ import { encodeHex, isHex } from "ziran/bytes/hex";
 import { entityChunkBytes, entityChunkKey } from "waozi/entity/encryption";
 import type { RemoteWrite } from "ziran/sync/inbox";
 import { decodeUtf8, encodeUtf8 } from "ziran/text/utf8";
+import type { SealedParts } from "./photo-files";
 import { diaryChunkPrefix, diaryFilePrefix } from "./changes";
 import {
   DIARY_EMBED_NAME_MAX,
@@ -28,6 +29,10 @@ export interface PhotoDownload {
   chunks: { address: string; size: number; key: string; aad: string }[];
   // The consumer verifies the full content hash after streaming the parts.
   replica?: { count: number; part: (index: number) => string | undefined };
+  /** Where the sealed chunks stay after they were fetched. */
+  sealed?: SealedParts;
+  /** The small copy of a photo, not the photo itself. */
+  small?: boolean;
   /** The picture as a file of this app; nothing needs to be fetched. */
   file?: string;
 }
@@ -134,7 +139,8 @@ function entityDownload(
     type,
     size,
     app: "entity",
-    chunks: []
+    chunks: [],
+    small: previewAt >= 0
   };
   for (let index = 0; index < count; index++) {
     const chunk = elementAt(bytes, blobs, index);

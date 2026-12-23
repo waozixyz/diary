@@ -324,6 +324,7 @@ export function diaryAccount(
   let replicaText: string | undefined;
   let projectedOutbox: string | undefined;
   let storageFailed = false;
+  let sealedChecked = false;
   let rows: Record<string, Cell> = {},
     visibleRows: Record<string, Cell> = {},
     files: Record<string, string> = {};
@@ -646,6 +647,29 @@ export function diaryAccount(
         };
   }
 
+  /** The addresses of every photo that is not deleted or in the trash. */
+  function sealedAddresses(): Record<string, boolean> {
+    const result: Record<string, boolean> = {};
+    for (const key of Object.keys(visibleRows)) {
+      const row = visibleRows[key].row;
+      const text =
+        row.collection === photoCollection ? row.document : visibleRows[key].value;
+      if (
+        row.deleted_at !== 0 ||
+        text.includes('"trashed":true') ||
+        !(text.includes('"address"') || text.includes('"blob"'))
+      ) {
+        continue;
+      }
+      for (const word of text.split('"')) {
+        if (word.length === 64 && photoHash(word)) {
+          result[word] = true;
+        }
+      }
+    }
+    return result;
+  }
+
   function photoDownload(
     destination: string,
     preview: boolean
@@ -675,7 +699,15 @@ export function diaryAccount(
       }
     }
     if (photos !== undefined) {
-      return photos.download(destination, preview, records);
+      const plan = photos.download(destination, preview, records);
+      if (plan !== undefined && plan.chunks.length > 0) {
+        if (!sealedChecked) {
+          sealedChecked = true;
+          kept.keepSealed(sealedAddresses);
+        }
+        plan.sealed = kept.sealed(plan.small === true);
+      }
+      return plan;
     }
     const plan = resolvePhotoDownload(destination, preview, records, []);
     return plan !== undefined && plan.replica !== undefined ? plan : undefined;
@@ -1164,6 +1196,12 @@ export function diaryAccount(
       return changedOutbox(saved, [], { unused, retained });
     }
     const trashed = kind === "trash";
+    if (trashed) {
+      for (const address of photoAddresses(photo)) {
+        kept.sealed(false).remove(address);
+        kept.sealed(true).remove(address);
+      }
+    }
     const changes =
       (photo.trashed === true) === trashed
         ? []
