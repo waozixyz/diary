@@ -20,7 +20,7 @@ import type {
   LinkServiceSession
 } from "ziran/app/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
-import type { DiaryJournal } from "./account";
+import type { DiaryBackupSource, DiaryJournal } from "./account";
 import type { PhotoAccess } from "./photo";
 import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
 import { diaryLinkProvider } from "./links";
@@ -35,7 +35,8 @@ import {
   diaryPhotoDue,
   diaryPhotoFrame,
   diaryStorageFull,
-  refreshDiaryGallery
+  refreshDiaryGallery,
+  saveDiaryDay
 } from "./view";
 
 interface SelectedDiary extends LinkServiceSession {
@@ -45,6 +46,7 @@ interface SelectedDiary extends LinkServiceSession {
   servicePending: () => boolean;
   sync?: AccountSync;
   uploads?: PhotoUploads;
+  access?: PhotoAccess;
   journal: DiaryJournal;
   changed: () => void;
   /** Shows what another window or process wrote. */
@@ -62,6 +64,8 @@ export interface DiaryRuntime {
   due: () => number;
   open: (day: number, reveal?: boolean) => Status;
   retry: () => void;
+  /** What a backup works with; undefined while no journal is open. */
+  backup: () => DiaryBackupSource | undefined;
   service: (request: string) => string;
   serviceFrame: () => boolean;
 }
@@ -418,6 +422,7 @@ export function startDiary(
       provider,
       sync,
       uploads,
+      access,
       accountDocument,
       servicePending: () => reading || uploading,
       journal,
@@ -606,6 +611,29 @@ export function startDiary(
     }
   }
 
+  function backup(): DiaryBackupSource | undefined {
+    select();
+    const selected = active;
+    return selected === undefined
+      ? undefined
+      : {
+          journal: selected.journal,
+          access: selected.access,
+          current: () => {
+            if (selectionDue()) {
+              select();
+            }
+            return active === selected;
+          },
+          saved: saveDiaryDay,
+          changed: () => {
+            selected.provider.refreshOpen();
+            refreshDiaryGallery();
+            selected.changed();
+          }
+        };
+  }
+
   function frame(): boolean {
     const before = status.value,
       days = dates.value,
@@ -669,6 +697,7 @@ export function startDiary(
     due,
     open,
     retry,
+    backup,
     service,
     serviceFrame
   };

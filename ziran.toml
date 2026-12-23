@@ -47,6 +47,7 @@ xyz.waozi.habits.links = 1
 "ziran/x25519" = "9b96cfdfa25c9a499bac390b85b1a841986bf947"
 "ziran/device-secret" = "e811566883229b4f2ecd509c6fd43d93ea0385e8"
 "ziran/math" = "a572e02a6288defb881e81949d90ef2b66434f63"
+"ziran/zip" = "bcfb3fb65f8a5adc6562c30508f17d8536b22b85"
 
 [sources]
 "ziran/image-folders" = "../../ziran/modules/image-folders"
@@ -89,3 +90,4 @@ xyz.waozi.habits.links = 1
 "ziran/x25519" = "../../ziran/modules/x25519"
 "ziran/device-secret" = "../../ziran/modules/device-secret"
 "ziran/math" = "../../ziran/modules/math"
+"ziran/zip" = "../../ziran/modules/zip"

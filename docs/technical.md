@@ -147,6 +147,27 @@ original `private.entity.v1.photos` metadata with `syncEnabled: false`.
 Diary verifies the content hash when opening those photos and respects
 Entity tombstones and trash state.
 
+## Backup
+
+`waozi/diary/backup` writes the whole journal under a folder of a ZIP and adds one to a
+journal; Breeze makes the ZIP and shows the dialogs. `DiaryRuntime.backup()` gives the
+open journal to `createDiaryBackup`. Its jobs work in steps, one per frame.
+
+- `diary.json` holds every day with its time, Markdown, drawings and `versions`, and
+  every photo with what its record says. `photos/` and `photos/small/` hold the
+  pictures, named after their SHA-256. `<date>.md` and `drawings/` are only for reading.
+- Photos come from this device, from kept encrypted parts or from the account. Those that
+  can't be had are counted, and without a connection the rest isn't tried one by one.
+- An import joins a day like two devices do. `versions` only help to see which text is
+  newer. No journal takes them over; it notes the hash that the text has as a new day.
+- Days emptied since stay empty unless the import is asked to bring them back.
+- Photos are written first, each safely on the disk. All days and photo records follow in
+  one write, so an interrupted import changes nothing and can be repeated.
+- `olderDiaryBackup` makes the same from the records of an older Breeze.
+
+Check it with `tools/check-backup.ts`, and between devices with
+`tools/check-backup-sync.py`.
+
 ## Development
 
 Use the current C Ziran checkout. From its root, restore the exact package

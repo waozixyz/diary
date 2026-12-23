@@ -1,0 +1,209 @@
+import { decodeHex } from "ziran/bytes/hex";
+import { openFiles } from "ziran/crypto/chacha20-poly1305";
+import type { FileWriter, Workspace } from "ziran/files/workspace";
+import { cancel, pollBytes, readBytes, startBytes } from "ziran/http/text";
+import type { BlobReadAuthorizationOperation } from "ziran/mesh/blob";
+import { encodeUtf8 } from "ziran/text/utf8";
+import type { PhotoDownload } from "./attachments";
+import type { PhotoAccess } from "./photo";
+
+/** "missing": the account has it no longer. "offline": it can't be reached now. */
+export type CopyState = "working" | "done" | "missing" | "offline";
+
+export interface PhotoCopy {
+  /** Works on; call it once per frame. */
+  frame: () => CopyState;
+  stop: () => void;
+}
+
+const signInTime = 10000;
+const pieces = 4;
+const recordParts = 32;
+
+/** Writes the parts of an older version's database, at most 64 KiB at a time. */
+export function writeParts(
+  writer: FileWriter,
+  parts: { count: number; part: (index: number) => string | undefined },
+  written?: (bytes: number[]) => void
+): { frame: () => "working" | "done" | "failed" } {
+  let index = 0;
+  return {
+    frame() {
+      let bytes: number[] = [];
+      for (let i = 0; i < recordParts && index < parts.count; i++) {
+        const part = decodeHex(parts.part(index++) ?? "");
+        if (part === undefined || part.length === 0) {
+          writer.abort();
+          return "failed";
+        }
+        bytes = bytes.concat(part);
+      }
+      if (bytes.length > 0) {
+        written?.(bytes);
+        writer.write(bytes);
+      }
+      if (index < parts.count) {
+        return "working";
+      }
+      writer.finish();
+      return "done";
+    }
+  };
+}
+
+/** Copies the picture of PLAN into the file NAME of FOLDER: from the journal's records,
+    from what was fetched before, or from the account. */
+export function copyPhoto(
+  plan: PhotoDownload,
+  access: PhotoAccess | undefined,
+  folder: Workspace,
+  name: string
+): PhotoCopy {
+  const sources: string[] = [];
+  const fetched: string[] = [];
+  const started = Date.now();
+  let state: CopyState = "working";
+  let records: ReturnType<typeof writeParts> | undefined;
+  let authorization: BlobReadAuthorizationOperation | undefined;
+  let transfer = 0,
+    receiving = false,
+    size = 0;
+  let writer: FileWriter | undefined;
+
+  function stop() {
+    writer?.abort();
+    writer = undefined;
+    authorization?.cancel();
+    authorization = undefined;
+    if (transfer !== 0) {
+      cancel(transfer);
+      transfer = 0;
+    }
+    for (const file of fetched.splice(0)) {
+      try {
+        folder.remove(file);
+      } catch {
+        // It was not finished.
+      }
+    }
+  }
+
+  function end(next: CopyState): CopyState {
+    stop();
+    state = next;
+    return next;
+  }
+
+  function open(): CopyState {
+    const parts = plan.chunks.map((chunk, index) => ({
+      key: decodeHex(chunk.key) ?? [],
+      nonce: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      aad: encodeUtf8(chunk.aad),
+      source: sources[index]
+    }));
+    return end(openFiles(parts, folder.root() + "/" + name) ? "done" : "missing");
+  }
+
+  function request(address: string, limit: number): CopyState {
+    const session = access?.session();
+    if (session === undefined) {
+      return access === undefined || Date.now() - started > signInTime
+        ? end("offline")
+        : "working";
+    }
+    authorization = authorization ?? access?.authorizeBlob(plan.app, address);
+    const prepared = authorization?.poll();
+    if (prepared === undefined || prepared.state === "pending") {
+      return prepared === undefined ? end("offline") : "working";
+    }
+    authorization = undefined;
+    // Account sync signs as Inbe for both blob namespaces.
+    if (
+      prepared.state !== "ready" ||
+      prepared.scope.origin !== session.origin ||
+      prepared.scope.accountId !== session.accountId ||
+      prepared.scope.appId !== "inbe"
+    ) {
+      return end("offline");
+    }
+    const reply = startBytes({
+      url: prepared.url,
+      headers: prepared.headers,
+      timeout: 45000,
+      maxBytes: limit
+    });
+    if (reply.state !== "started") {
+      return end("offline");
+    }
+    transfer = reply.id;
+    return "working";
+  }
+
+  function receive(length: number): CopyState {
+    if (!receiving) {
+      const reply = pollBytes(transfer);
+      if (reply.state === "pending") {
+        return "working";
+      }
+      if (reply.state !== "bytes") {
+        transfer = 0;
+        return end("offline");
+      }
+      if (reply.status !== 200 || reply.length !== length) {
+        return end("missing");
+      }
+      receiving = true;
+      size = 0;
+      const file = name + ".part" + sources.length;
+      fetched.push(file);
+      writer = folder.create(file, length);
+    }
+    for (let i = 0; i < pieces; i++) {
+      const reply = readBytes(transfer);
+      if (reply.state !== "chunk" || size + reply.bytes.length > length) {
+        return end("offline");
+      }
+      writer?.write(reply.bytes);
+      size += reply.bytes.length;
+      if (reply.last) {
+        transfer = 0;
+        receiving = false;
+        if (size !== length) {
+          return end("offline");
+        }
+        writer?.finish();
+        writer = undefined;
+        sources.push(folder.root() + "/" + fetched[fetched.length - 1]);
+        return "working";
+      }
+    }
+    return "working";
+  }
+
+  function advance(): CopyState {
+    if (plan.replica !== undefined) {
+      records = records ?? writeParts(folder.create(name, plan.size), plan.replica);
+      const result = records.frame();
+      return result === "failed"
+        ? end("missing")
+        : result === "done"
+          ? end("done")
+          : result;
+    }
+    if (sources.length === plan.chunks.length) {
+      return sources.length === 0 ? end("missing") : open();
+    }
+    if (transfer !== 0) {
+      return receive(plan.chunks[sources.length].size);
+    }
+    const chunk = plan.chunks[sources.length];
+    const kept = plan.sealed?.path(chunk.address, chunk.size);
+    if (kept !== undefined) {
+      sources.push(kept);
+      return "working";
+    }
+    return request(chunk.address, chunk.size);
+  }
+
+  return { frame: () => (state === "working" ? advance() : state), stop };
+}

@@ -6,6 +6,10 @@
     "embedded": {
       "source": "embedded.tsx",
       "kind": "library"
+    },
+    "backup": {
+      "source": "backup-jobs.ts",
+      "kind": "library"
     }
   },
   "dependencies": {

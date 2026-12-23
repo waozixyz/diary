@@ -51,7 +51,7 @@ function positiveSize(value: unknown, limit: number): boolean {
   );
 }
 
-function knownType(type: unknown): boolean {
+export function knownPhotoType(type: unknown): type is string {
   return (
     type === "image/avif" ||
     type === "image/png" ||
@@ -108,7 +108,7 @@ export function photoAvailable(
     return (
       photo.hash === hash &&
       positiveSize(photo.size, entitySizeLimit) &&
-      knownType(photo.type) &&
+      knownPhotoType(photo.type) &&
       captureDay(photo.day, photo.taken_at) &&
       photo.trashed !== true
     );
