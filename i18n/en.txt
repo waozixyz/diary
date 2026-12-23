@@ -61,6 +61,7 @@ diary_spelling_send|When you tap the sparkles, Inner Breeze sends this entry’s
 diary_spelling_usage|Each check uses your account’s free daily AI allowance. You can undo changes. Declining keeps AI off.
 diary_spelling_decline|Decline
 diary_spelling_agree|Agree and check
+diary_spelling_allow|Agree
 diary_spelling_wait|Checking spelling…
 diary_spelling_empty|Write some text first.
 diary_spelling_account|Sign in to an account to correct spelling.

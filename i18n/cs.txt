@@ -60,6 +60,7 @@ diary_spelling_send|Když klepnete na hvězdičky, Inner Breeze odešle text toh
 diary_spelling_usage|Každá kontrola čerpá z bezplatného denního limitu AI vašeho účtu. Změny můžete vrátit zpět. Pokud odmítnete, AI zůstane vypnutá.
 diary_spelling_decline|Odmítnout
 diary_spelling_agree|Souhlasím, opravit
+diary_spelling_allow|Souhlasím
 diary_spelling_wait|Probíhá kontrola pravopisu…
 diary_spelling_empty|Nejprve něco napište.
 diary_spelling_account|Pro opravu pravopisu se přihlaste k účtu.

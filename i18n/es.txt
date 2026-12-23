@@ -61,6 +61,7 @@ diary_spelling_send|Al tocar los destellos, Inner Breeze envía el texto de esta
 diary_spelling_usage|Cada revisión consume parte de la cuota diaria gratuita de IA de tu cuenta. Puedes deshacer los cambios. Si rechazas, la IA seguirá desactivada.
 diary_spelling_decline|Rechazar
 diary_spelling_agree|Aceptar y revisar
+diary_spelling_allow|Aceptar
 diary_spelling_wait|Revisando la ortografía…
 diary_spelling_empty|Primero escribe algo.
 diary_spelling_account|Inicia sesión en una cuenta para corregir la ortografía.

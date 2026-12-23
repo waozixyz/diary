@@ -16,7 +16,7 @@ import {
 } from "./spelling";
 import "./spelling.css";
 
-function SpellingConsent(props: { locale: number }) {
+function SpellingConsent(props: { locale: number; agree: string }) {
   const label = (key: string) => t(props.locale, key);
   return (
     <div>
@@ -48,7 +48,7 @@ function SpellingConsent(props: { locale: number }) {
               className="mui-filled"
               onClick={agreeSpelling}
             >
-              {label("diary_spelling_agree")}
+              {label(props.agree)}
             </button>
           </DialogActions>
         </Dialog>
@@ -79,7 +79,7 @@ export function SpellingSetting(props: { locale: () => number }) {
           onChange={allowSpelling}
         />
       </div>
-      <SpellingConsent locale={props.locale()} />
+      <SpellingConsent locale={props.locale()} agree="diary_spelling_allow" />
     </div>
   );
 }
@@ -88,7 +88,7 @@ export function SpellingPanel(props: { locale: number }) {
   const label = (key: string) => t(props.locale, key);
   return (
     <div className="diary-spelling">
-      <SpellingConsent locale={props.locale} />
+      <SpellingConsent locale={props.locale} agree="diary_spelling_agree" />
       <Snackbar
         id="diary-spelling-progress"
         open={() => spellingBusy.value}

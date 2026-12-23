@@ -60,6 +60,7 @@ diary_spelling_send|Lorsque vous touchez les étoiles, Inner Breeze envoie le te
 diary_spelling_usage|Chaque vérification utilise une partie du quota quotidien gratuit d’IA de votre compte. Vous pouvez annuler les corrections. En cas de refus, l’IA reste désactivée.
 diary_spelling_decline|Refuser
 diary_spelling_agree|Accepter et vérifier
+diary_spelling_allow|Accepter
 diary_spelling_wait|Vérification en cours…
 diary_spelling_empty|Écrivez d’abord du texte.
 diary_spelling_account|Connectez-vous à un compte pour corriger l’orthographe.

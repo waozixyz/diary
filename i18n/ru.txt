@@ -60,6 +60,7 @@ diary_spelling_send|При нажатии на звёздочки Inner Breeze �
 diary_spelling_usage|Каждая проверка расходует часть бесплатного суточного лимита ИИ вашего аккаунта. Изменения можно отменить. Если вы откажетесь, ИИ останется выключенным.
 diary_spelling_decline|Отказаться
 diary_spelling_agree|Принять и проверить
+diary_spelling_allow|Принять
 diary_spelling_wait|Проверка орфографии…
 diary_spelling_empty|Сначала напишите что-нибудь.
 diary_spelling_account|Войдите в аккаунт, чтобы исправлять орфографию.

@@ -60,6 +60,7 @@ diary_spelling_send|Wenn du auf die Sterne tippst, sendet Inner Breeze den Text 
 diary_spelling_usage|Jede Prüfung zählt zum kostenlosen täglichen KI-Kontingent deines Kontos. Änderungen kannst du rückgängig machen. Bei Ablehnung bleibt die KI aus.
 diary_spelling_decline|Ablehnen
 diary_spelling_agree|Zustimmen und prüfen
+diary_spelling_allow|Zustimmen
 diary_spelling_wait|Rechtschreibung wird geprüft…
 diary_spelling_empty|Schreibe zuerst etwas.
 diary_spelling_account|Melde dich bei einem Konto an, um die Rechtschreibung zu korrigieren.

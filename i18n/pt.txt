@@ -60,6 +60,7 @@ diary_spelling_send|Ao tocar nas estrelas, o Inner Breeze envia o texto desta en
 diary_spelling_usage|Cada revisão usa parte da cota diária gratuita de IA da sua conta. Você pode desfazer as alterações. Se recusar, a IA continuará desativada.
 diary_spelling_decline|Recusar
 diary_spelling_agree|Aceitar e revisar
+diary_spelling_allow|Aceitar
 diary_spelling_wait|Verificando a ortografia…
 diary_spelling_empty|Escreva algo primeiro.
 diary_spelling_account|Entre em uma conta para corrigir a ortografia.

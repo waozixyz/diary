@@ -60,6 +60,7 @@ diary_spelling_send|星のアイコンをタップすると、Inner Breeze は�
 diary_spelling_usage|チェックごとにアカウントの 1 日の無料 AI 利用枠を消費します。修正は元に戻せます。拒否すると AI はオフのままです。
 diary_spelling_decline|拒否する
 diary_spelling_agree|同意してチェック
+diary_spelling_allow|同意する
 diary_spelling_wait|チェック中…
 diary_spelling_empty|先に文章を入力してください。
 diary_spelling_account|スペルを修正するにはアカウントにサインインしてください。
