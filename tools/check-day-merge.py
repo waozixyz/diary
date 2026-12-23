@@ -221,30 +221,93 @@ def away(account):
     return account.ends('a device that stays away after its upload', 'A\nfrom B\nfrom A', 'bc')
 
 
-def older_together(account):
-    """an older app at the same time"""
+def older(account):
+    """an older app and this one"""
     account.program['o'] = OLD
+
+
+def older_first(account):
+    """an older app, sent first"""
+    older(account)
     account.write('o', 'old')
     account.sync('oa')
     account.write('a', 'old\nnew')
+    time.sleep(3)  # the order goes by the second
+    account.write('o', 'old\nolder')
+    account.sync('o')
+    return account.ends('an older app wrote at the same time and sent first',
+                        'old\nnew\nolder', 'ao')
+
+
+def older_last(account):
+    """an older app, sent last"""
+    older(account)
+    account.write('o', 'old')
+    account.sync('oa')
+    account.write('o', 'old\nolder')
+    time.sleep(3)
+    account.write('a', 'old\nnew')
+    account.sync('a')
+    # The older app gives way to the later version, as it always did.
+    return account.ends('an older app wrote before and sent last', 'old\nnew', 'ao')
+
+
+def older_unseen(account):
+    """an older app that didn't see the last version"""
+    older(account)
+    account.write('o', 'old')
+    account.sync('oa')
+    account.write('a', 'old\nnew')
+    account.sync('a')
     time.sleep(3)
     account.write('o', 'old\nolder')
     account.sync('o')
-    return account.ends('an older app wrote at the same time', 'old\nnew\nolder', 'ao')
+    return account.ends("an older app didn't see the last version",
+                        'old\nnew\nolder', 'ao')
+
+
+def older_takes_out(account):
+    """an older app takes the last line out"""
+    older(account)
+    account.write('o', 'one')
+    account.sync('oa')
+    account.write('a', 'one\ntwo')
+    account.sync('ao')
+    account.write('o', 'one')
+    return account.ends('an older app takes the last line out again', 'one', 'oa')
 
 
 def older_in_turn(account):
     """an older app in turn"""
-    account.program['o'] = OLD
-    account.write('a', 'one\ntwo')
-    account.sync('ao')
-    account.write('o', 'two')
-    return account.ends('an older app removes a line', 'two', 'oa')
+    older(account)
+    lines = []
+    for turn in range(4):
+        for device in 'ao':
+            lines.append(f'{device}{turn}')
+            if turn == 2:
+                lines.pop(0)
+            account.write(device, '\n'.join(lines))
+            account.sync(device + ('o' if device == 'a' else 'a'))
+    return account.ends('an older app and this one write in turn', '\n'.join(lines), 'oa')
+
+
+def older_with_two(account):
+    """an older app and two of this one"""
+    older(account)
+    account.write('a', 'A')
+    account.sync('abo')
+    account.write('a', 'A\nfrom A')
+    time.sleep(3)
+    account.write('b', 'A\nfrom B')
+    account.sync('abao')
+    account.write('o', 'A\nfrom A\nfrom B\nold')
+    return account.ends('an older app reads and continues a joined day',
+                        'A\nfrom A\nfrom B\nold', 'oab')
 
 
 CASES = [first_sync, new_day, together, removed, in_turn, emptied, third, away, at_once]
 if OLD:
-    CASES += [older_together, older_in_turn]
+    CASES += [older_first, older_last, older_unseen, older_takes_out, older_in_turn, older_with_two]
 
 if __name__ == '__main__':
     main()

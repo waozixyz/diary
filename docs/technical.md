@@ -64,6 +64,9 @@ does not know the one here, both were written at the same time and `merge.ts` jo
 them line by line against the newest version they have in common. A line that one
 device removed is gone, a line that both changed stays in both forms. The older app
 versions write no `origins`; theirs only replaces a day without changes of its own.
+If such a version holds nothing that the last one here added, but text of its own,
+the older app had not seen the last one and both are joined. An older app that
+returns to the state before takes something out, and that stays out.
 `tools/check-merge.ts` tests the joining, `python3 tools/check-day-merge.py` the
 whole way between devices and a private node. It needs `build/photo-sync-device`.
 

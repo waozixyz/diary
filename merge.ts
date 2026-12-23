@@ -172,6 +172,27 @@ function shared(a: string[], b: string[]): string[] {
   return lines;
 }
 
+/** Whether TEXT, from an app that doesn't say so, was written without knowing AFTER:
+    it has nothing of what AFTER added to BEFORE, and more than an earlier state. */
+export function writtenWithout(text: string, before: string, after: string): boolean {
+  const old = before.split("\n"),
+    lines = text.split("\n");
+  let added = false,
+    own = false;
+  for (const line of after.split("\n")) {
+    if (line.trim() !== "" && !old.includes(line)) {
+      if (lines.includes(line)) {
+        return false;
+      }
+      added = true;
+    }
+  }
+  for (const line of lines) {
+    own = own || (line.trim() !== "" && !old.includes(line));
+  }
+  return added && own;
+}
+
 /**
  * The text with the changes of FIRST and SECOND, the earlier one first. BASE is
  * the text both were written from, where it is known. A line that only one of them

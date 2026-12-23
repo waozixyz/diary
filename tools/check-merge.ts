@@ -1,6 +1,6 @@
 // Joining two versions of a day. Runs without an account, storage or window.
 import { print } from "ziran";
-import { mergeDiaryInk, mergeDiaryText } from "../merge";
+import { mergeDiaryInk, mergeDiaryText, writtenWithout } from "../merge";
 
 function expect(
   base: string | undefined,
@@ -40,6 +40,15 @@ export function main() {
   expect(long, "top\n" + long, long + "end", "top\n" + long + "end", "a long day");
   if (Date.now() - started > 2000) {
     throw new Error("a long day takes " + (Date.now() - started) + " ms");
+  }
+  if (
+    !writtenWithout("A\nold", "A", "A\nnew") ||
+    writtenWithout("A\nnew\nold", "A", "A\nnew") ||
+    writtenWithout("A", "A", "A\nnew") ||
+    writtenWithout("", "A", "A\nnew") ||
+    writtenWithout("B", "A\nB", "B")
+  ) {
+    throw new Error("an older app that didn't know a version");
   }
   // Joined again with either side, a result stays as it is.
   const texts = ["", "A", "A\nB", "B\nA\nC", "A\n\nC", "X", "A\nX\nC"];

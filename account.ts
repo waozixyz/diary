@@ -36,10 +36,11 @@ import {
   diaryFileDate,
   knowsVersion,
   originsOf,
+  previousDocument,
   writtenApart,
   writeDiaryDay
 } from "./changes";
-import { mergeDiaryInk, mergeDiaryText } from "./merge";
+import { mergeDiaryInk, mergeDiaryText, writtenWithout } from "./merge";
 import { backupDays, joinBackupDay, movedPhotos, photoDetails } from "./backup";
 import type { DiaryBackup, DiaryBackupDay, DiaryBackupPhoto } from "./backup";
 import type { DiaryFile } from "./changes";
@@ -1651,12 +1652,12 @@ export function diaryAccount(
       if (knowsVersion(there, here)) {
         continue;
       }
-      const newer = knowsVersion(here, there);
+      // An older app names no origins. If it returns to an earlier state later on,
+      // somebody took something out there.
+      const newer =
+        knowsVersion(here, there) &&
+        (there.origins !== undefined || shown.row.updated_at >= row.row.updated_at);
       if (newer && waiting && shown.row.updated_at > row.row.updated_at) {
-        continue;
-      }
-      if (!newer && !waiting && !writtenApart(there, here)) {
-        // Written by an older app, which had this version.
         continue;
       }
       incoming = incoming ?? dayFiles(remote);
@@ -1666,6 +1667,24 @@ export function diaryAccount(
         otherEntry = diaryDayEntry(other.document, date);
       if (mineEntry === undefined) {
         continue;
+      }
+      let before: string | undefined;
+      if (!newer && !waiting && !writtenApart(there, here)) {
+        // Written by an older app. Mostly it had this version; then its own follows.
+        before = previousDocument(files, date, here);
+        const beforeEntry =
+          before === undefined ? undefined : diaryDayEntry(before, date);
+        if (
+          beforeEntry === undefined ||
+          otherEntry === undefined ||
+          !writtenWithout(
+            diaryEntryMarkdown(otherEntry.text, otherEntry.photos),
+            diaryEntryMarkdown(beforeEntry.text, beforeEntry.photos),
+            diaryEntryMarkdown(mineEntry.text, mineEntry.photos)
+          )
+        ) {
+          continue;
+        }
       }
       const mineFirst =
         shown.row.updated_at < row.row.updated_at ||
@@ -1681,6 +1700,7 @@ export function diaryAccount(
           ],
           first = mineFirst ? 0 : 1;
         const base =
+          before ??
           commonDocument(incoming, date, here, there) ??
           commonDocument(files, date, here, there);
         const baseEntry = base === undefined ? undefined : diaryDayEntry(base, date);

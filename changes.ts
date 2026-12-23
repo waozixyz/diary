@@ -157,6 +157,20 @@ export function originsOf(versions: DayVersion[]): string[] {
   return result;
 }
 
+/** The document VERSION was written from, if it is still here. */
+export function previousDocument(
+  files: Record<string, string>,
+  day: number,
+  version: DayVersion
+): string | undefined {
+  const origin = version.origins?.[0];
+  if (origin === undefined || origin === earlierOrigins) {
+    return undefined;
+  }
+  const previous: DayVersion = { hash: origin, origins: undefined };
+  return commonDocument(files, day, previous, previous);
+}
+
 /** The newest version both were written from whose document is still here. */
 export function commonDocument(
   files: Record<string, string>,
