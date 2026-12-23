@@ -5,7 +5,22 @@ import { writeDiaryDay } from "../changes";
 import { sha256 } from "ziran/crypto/sha256";
 import { encodeHex } from "ziran/bytes/hex";
 import { encodeUtf8 } from "ziran/text/utf8";
+import { spacedTime } from "../clock";
 import { diaryDayEntry, diaryPhotoReferences } from "../records";
+
+function timeChecks() {
+  const time = "14:07";
+  const place = (left: string, right: string) => spacedTime(left + right, left + "**14:07**" + right, time);
+  expect(place("", "") === undefined, "time alone");
+  expect(place("Good day. ", "") === undefined, "time after a space");
+  expect(place("First\n", "\nLast") === undefined, "time on an empty line");
+  expect(place("Good day.", "") === " **14:07**", "time after text");
+  expect(place("First\n", "Good day.") === "**14:07** ", "time before text");
+  expect(place("Good", "day") === " **14:07** ", "time inside text");
+  expect(place("At 14:07", " again 14:07") === " **14:07**", "time beside the same time");
+  expect(spacedTime("At **14:07**", "At **14:0714:07**", time) === " **14:07**", "time joined to a bold time");
+  expect(spacedTime("Good day", "**14:07** day", time) === undefined, "time over selected text");
+}
 
 // Original v1 documents and media metadata, without involving an account or camera.
 function legacyChecks() {
@@ -87,3 +102,4 @@ function expect(value: boolean, label: string) {
 }
 inkChecks();
 legacyChecks();
+timeChecks();

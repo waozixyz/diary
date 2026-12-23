@@ -16,6 +16,7 @@ import { bounds, focus, readData, signal, viewport, writeData } from "ziran";
 import type { Element } from "ziran";
 import { photosKept } from "ziran/files/photos";
 import { clockText, localMinute, now } from "ziran/time/time";
+import { spacedTime } from "./clock";
 import { Snackbar } from "ziran/mui/snackbar";
 import { encodeUtf8 } from "ziran/text/utf8";
 import {
@@ -127,6 +128,16 @@ const addingInterval = 100;
 let galleryThumbs: (DiaryPhoto | undefined)[] = [];
 let nextThumb = 0;
 let editorState = richEditorState();
+
+/** Put the time in the entry, with a space where it would touch other text. */
+function insertTime() {
+  const before = text.value;
+  const time = clockText(localMinute(now()) - 1);
+  if (!richEditorCommand(editorState, "insert", "**" + time + "**")) return;
+  const spaced = spacedTime(before, text.value, time);
+  if (spaced !== undefined && richEditorCommand(editorState, "undo"))
+    richEditorCommand(editorState, "insert", spaced);
+}
 
 /** A photo taken out of the open entry; the person can still take that back. */
 interface RemovedPhoto {
@@ -1030,13 +1041,7 @@ export function DiaryDayTools(props: { labels: DiaryLabels }) {
               icon="time"
               label={labels.time}
               disabled={() => dayGallery.value !== undefined}
-              onClick={() => {
-                richEditorCommand(
-                  editorState,
-                  "insert",
-                  "**" + clockText(localMinute(now()) - 1) + "**"
-                );
-              }}
+              onClick={insertTime}
             />
           );
         if (feature === "gallery") {

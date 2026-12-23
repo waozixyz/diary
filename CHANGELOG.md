@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An inserted time gets a space where it would touch other text.
 - The account page has a switch to withdraw the agreement to AI spelling correction. After that Diary asks again before it sends an entry.
 - The agreement to AI spelling correction is translated into 26 more languages.
 - Entries brought over from the older app show at once, not only after the next start.

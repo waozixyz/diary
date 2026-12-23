@@ -176,7 +176,8 @@ refreshing its lock.
 Record and original ink compatibility checks run without a display or account:
 `../../ziran/tools/private-app ../../ziran/ziran run tools/check-records.ts`.
 They cover vector validation, text edits retaining ink, older image attachment
-lists, v1 chunk reads and writes, and preservation of unrelated original fields.
+lists, v1 chunk reads and writes, preservation of unrelated original fields, and the
+spaces around an inserted time.
 
 ## Attribution
 
