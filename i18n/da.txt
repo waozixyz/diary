@@ -35,6 +35,19 @@ day_sun|søn
 diary_undo|Fortryd
 diary_redo|Gentag
 diary_check_spelling|Kontrollér stavning
+diary_spelling_title|Vil du rette stavning med AI?
+diary_spelling_send|Når du trykker på stjernerne, sender Inner Breeze teksten i dette indlæg til api.waozi.xyz, hvor GLM fra Z.ai retter stavningen. Billeder sendes ikke med til kontrollen.
+diary_spelling_usage|Hver kontrol bruger af din kontos gratis daglige AI-kvote. Du kan fortryde ændringer. Hvis du afviser, forbliver AI slået fra.
+diary_spelling_decline|Afvis
+diary_spelling_agree|Acceptér og kontrollér
+diary_spelling_allow|Acceptér
+diary_spelling_wait|Kontrollerer stavning…
+diary_spelling_empty|Skriv noget tekst først.
+diary_spelling_account|Log ind på en konto for at rette stavning.
+diary_spelling_limit|Du har brugt dagens onlinekvote. Prøv igen i morgen.
+diary_spelling_error|Stavningen kunne ikke kontrolleres lige nu. Prøv igen senere.
+diary_spelling_too_long|Dette indlæg er for langt til at blive kontrolleret på én gang.
+diary_spelling_none|Ingen stavefejl fundet.
 diary_insert_time|Indsæt tidspunkt
 diary_attach_photo|Vedhæft foto
 diary_photo_unavailable|Foto er ikke tilgængeligt

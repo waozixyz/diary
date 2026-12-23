@@ -35,6 +35,19 @@ day_sun|нд
 diary_undo|Адмяніць
 diary_redo|Паўтарыць
 diary_check_spelling|Праверыць правапіс
+diary_spelling_title|Выправіць правапіс з дапамогай ШІ?
+diary_spelling_send|Калі вы націскаеце на зорачкі, Inner Breeze адпраўляе тэкст гэтага запісу на api.waozi.xyz, каб GLM ад Z.ai выправіў правапіс. Фота для праверкі не адпраўляюцца.
+diary_spelling_usage|Кожная праверка выкарыстоўвае бясплатны дзённы ліміт ШІ вашага ўліковага запісу. Змены можна адмяніць. Калі вы адмовіцеся, ШІ застанецца выключаным.
+diary_spelling_decline|Адмовіцца
+diary_spelling_agree|Згадзіцца і праверыць
+diary_spelling_allow|Згадзіцца
+diary_spelling_wait|Правяраецца правапіс…
+diary_spelling_empty|Спачатку напішыце які-небудзь тэкст.
+diary_spelling_account|Увайдзіце ва ўліковы запіс, каб выправіць правапіс.
+diary_spelling_limit|Вы выкарысталі сённяшні анлайн-ліміт. Паспрабуйце зноў заўтра.
+diary_spelling_error|Зараз не ўдалося праверыць правапіс. Паспрабуйце пазней.
+diary_spelling_too_long|Гэты запіс занадта доўгі, каб праверыць яго за адзін раз.
+diary_spelling_none|Арфаграфічных памылак не знойдзена.
 diary_insert_time|Уставіць час
 diary_attach_photo|Далучыць фота
 diary_photo_unavailable|Фота недаступнае

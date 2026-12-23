@@ -35,6 +35,19 @@ day_sun|ned
 diary_undo|Poništi
 diary_redo|Ponovi
 diary_check_spelling|Provjeri pravopis
+diary_spelling_title|Ispraviti pravopis pomoću AI-ja?
+diary_spelling_send|Kada dodirneš zvjezdice, Inner Breeze šalje tekst ovog zapisa na api.waozi.xyz, gdje GLM kompanije Z.ai ispravlja pravopis. Fotografije se ne šalju na provjeru.
+diary_spelling_usage|Svaka provjera troši besplatnu dnevnu AI kvotu tvog računa. Izmjene možeš poništiti. Ako odbiješ, AI ostaje isključen.
+diary_spelling_decline|Odbij
+diary_spelling_agree|Prihvati i provjeri
+diary_spelling_allow|Prihvati
+diary_spelling_wait|Provjera pravopisa…
+diary_spelling_empty|Prvo nešto napiši.
+diary_spelling_account|Prijavi se na račun da ispraviš pravopis.
+diary_spelling_limit|Današnja online kvota je potrošena. Pokušaj ponovo sutra.
+diary_spelling_error|Pravopis se trenutno ne može provjeriti. Pokušaj ponovo kasnije.
+diary_spelling_too_long|Ovaj zapis je predug da bi se provjerio odjednom.
+diary_spelling_none|Nema pronađenih pravopisnih grešaka.
 diary_insert_time|Umetni vrijeme
 diary_attach_photo|Priloži fotografiju
 diary_photo_unavailable|Fotografija nije dostupna

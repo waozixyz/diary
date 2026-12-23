@@ -35,6 +35,19 @@ day_sun|ראשון
 diary_undo|ביטול
 diary_redo|ביצוע חוזר
 diary_check_spelling|בדיקת איות
+diary_spelling_title|להשתמש בבינה מלאכותית לתיקון שגיאות כתיב?
+diary_spelling_send|בהקשה על הכוכבים, Inner Breeze שולחת את הטקסט של הרשומה הזו אל api.waozi.xyz, ושם מודל GLM של Z.ai מתקן את הכתיב. תמונות אינן נשלחות לבדיקה.
+diary_spelling_usage|כל בדיקה מנצלת מהמכסה היומית החינמית של בינה מלאכותית בחשבון שלך. אפשר לבטל שינויים. אם תסרבו, הבינה המלאכותית תישאר כבויה.
+diary_spelling_decline|סירוב
+diary_spelling_agree|הסכמה ובדיקה
+diary_spelling_allow|הסכמה
+diary_spelling_wait|הכתיב נבדק…
+diary_spelling_empty|יש לכתוב קודם טקסט.
+diary_spelling_account|יש להתחבר לחשבון כדי לתקן שגיאות כתיב.
+diary_spelling_limit|המכסה המקוונת להיום נוצלה. אפשר לנסות שוב מחר.
+diary_spelling_error|לא ניתן לבדוק את הכתיב כרגע. אפשר לנסות שוב מאוחר יותר.
+diary_spelling_too_long|הרשומה הזו ארוכה מדי לבדיקה בפעם אחת.
+diary_spelling_none|לא נמצאו שגיאות כתיב.
 diary_insert_time|הוספת שעה
 diary_attach_photo|צירוף תמונה
 diary_photo_unavailable|התמונה אינה זמינה

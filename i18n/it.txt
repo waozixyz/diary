@@ -35,6 +35,19 @@ day_sun|Dom
 diary_undo|Annulla
 diary_redo|Ripeti
 diary_check_spelling|Controlla ortografia
+diary_spelling_title|Correggere l’ortografia con l’IA?
+diary_spelling_send|Quando tocchi le stelline, Inner Breeze invia il testo di questa voce ad api.waozi.xyz, dove GLM di Z.ai corregge l’ortografia. Le foto non vengono inviate per il controllo.
+diary_spelling_usage|Ogni controllo consuma parte della quota giornaliera gratuita di IA del tuo account. Puoi annullare le modifiche. Se rifiuti, l’IA resta disattivata.
+diary_spelling_decline|Rifiuta
+diary_spelling_agree|Accetta e controlla
+diary_spelling_allow|Accetta
+diary_spelling_wait|Controllo dell’ortografia…
+diary_spelling_empty|Prima scrivi qualcosa.
+diary_spelling_account|Accedi a un account per correggere l’ortografia.
+diary_spelling_limit|Hai esaurito la quota online di oggi. Riprova domani.
+diary_spelling_error|Impossibile controllare l’ortografia in questo momento. Riprova più tardi.
+diary_spelling_too_long|Questa voce è troppo lunga per essere controllata in una volta sola.
+diary_spelling_none|Nessun errore di ortografia trovato.
 diary_insert_time|Inserisci ora
 diary_attach_photo|Allega foto
 diary_photo_unavailable|Foto non disponibile

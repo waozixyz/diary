@@ -35,6 +35,19 @@ day_sun|Pühap
 diary_undo|Võta tagasi
 diary_redo|Tee uuesti
 diary_check_spelling|Kontrolli õigekirja
+diary_spelling_title|Kas parandada õigekirja tehisintellektiga?
+diary_spelling_send|Kui puudutad tähekesi, saadab Inner Breeze selle sissekande teksti aadressile api.waozi.xyz, kus Z.ai GLM parandab õigekirja. Fotosid kontrollimiseks ei saadeta.
+diary_spelling_usage|Iga kontroll kasutab sinu konto tasuta päevast tehisintellekti limiiti. Muudatused saad tagasi võtta. Keeldumisel jääb tehisintellekt väljalülitatuks.
+diary_spelling_decline|Keeldu
+diary_spelling_agree|Nõustu ja kontrolli
+diary_spelling_allow|Nõustu
+diary_spelling_wait|Õigekirja kontrollitakse…
+diary_spelling_empty|Kirjuta kõigepealt midagi.
+diary_spelling_account|Õigekirja parandamiseks logi kontole sisse.
+diary_spelling_limit|Tänane veebilimiit on kasutatud. Proovi homme uuesti.
+diary_spelling_error|Õigekirja ei saanud praegu kontrollida. Proovi hiljem uuesti.
+diary_spelling_too_long|See sissekanne on korraga kontrollimiseks liiga pikk.
+diary_spelling_none|Õigekirjavigu ei leitud.
 diary_insert_time|Lisa kellaaeg
 diary_attach_photo|Lisa foto
 diary_photo_unavailable|Foto pole saadaval

@@ -35,6 +35,19 @@ day_sun|Soleil
 diary_undo|Annuler
 diary_redo|Rétablir
 diary_check_spelling|Corriger l’orthographe
+diary_spelling_title|Corriger l’orthographe avec l’IA ?
+diary_spelling_send|Lorsque vous touchez les étoiles, Inner Breeze envoie le texte de cette entrée à api.waozi.xyz pour que GLM de Z.ai en corrige l’orthographe. Les photos sont exclues de la vérification.
+diary_spelling_usage|Chaque vérification utilise une partie du quota quotidien gratuit d’IA de votre compte. Vous pouvez annuler les corrections. En cas de refus, l’IA reste désactivée.
+diary_spelling_decline|Refuser
+diary_spelling_agree|Accepter et vérifier
+diary_spelling_allow|Accepter
+diary_spelling_wait|Vérification en cours…
+diary_spelling_empty|Écrivez d’abord du texte.
+diary_spelling_account|Connectez-vous à un compte pour corriger l’orthographe.
+diary_spelling_limit|Vous avez utilisé votre quota en ligne du jour. Réessayez demain.
+diary_spelling_error|Impossible de vérifier l’orthographe pour le moment. Réessayez plus tard.
+diary_spelling_too_long|Cette entrée est trop longue pour être vérifiée en une fois.
+diary_spelling_none|Aucune faute d’orthographe trouvée.
 diary_insert_time|Insérer l’heure
 diary_attach_photo|Joindre une photo
 diary_photo_unavailable|Cette photo n’est pas sur cet appareil. Elle reste sur l’appareil ou le nœud qui garde les photos.

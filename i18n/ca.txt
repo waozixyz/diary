@@ -35,6 +35,19 @@ day_sun|Dg
 diary_undo|Desfés
 diary_redo|Refés
 diary_check_spelling|Revisa l'ortografia
+diary_spelling_title|Vols corregir l’ortografia amb IA?
+diary_spelling_send|Quan toques les estrelles, Inner Breeze envia el text d’aquesta entrada a api.waozi.xyz perquè GLM de Z.ai en corregeixi l’ortografia. Les fotos no s’envien per a la revisió.
+diary_spelling_usage|Cada revisió consumeix part de la quota diària gratuïta d’IA del teu compte. Pots desfer els canvis. Si ho rebutges, la IA continuarà desactivada.
+diary_spelling_decline|Rebutja
+diary_spelling_agree|Accepta i revisa
+diary_spelling_allow|Accepta
+diary_spelling_wait|S’està revisant l’ortografia…
+diary_spelling_empty|Primer escriu alguna cosa.
+diary_spelling_account|Inicia la sessió en un compte per corregir l’ortografia.
+diary_spelling_limit|Has esgotat la quota en línia d’avui. Torna-ho a provar demà.
+diary_spelling_error|Ara no s’ha pogut revisar l’ortografia. Torna-ho a provar més tard.
+diary_spelling_too_long|Aquesta entrada és massa llarga per revisar-la d’un sol cop.
+diary_spelling_none|No s’han trobat errors d’ortografia.
 diary_insert_time|Insereix l'hora
 diary_attach_photo|Adjunta una foto
 diary_photo_unavailable|Foto no disponible

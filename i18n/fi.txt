@@ -35,6 +35,19 @@ day_sun|Su
 diary_undo|Kumoa
 diary_redo|Tee uudelleen
 diary_check_spelling|Tarkista oikeinkirjoitus
+diary_spelling_title|Korjataanko oikeinkirjoitus tekoälyllä?
+diary_spelling_send|Kun napautat tähtiä, Inner Breeze lähettää tämän merkinnän tekstin osoitteeseen api.waozi.xyz, jossa Z.ai:n GLM korjaa oikeinkirjoituksen. Kuvia ei lähetetä tarkistettaviksi.
+diary_spelling_usage|Jokainen tarkistus kuluttaa tilisi ilmaista päivittäistä tekoälykiintiötä. Voit kumota muutokset. Jos kieltäydyt, tekoäly pysyy poissa käytöstä.
+diary_spelling_decline|Kieltäydy
+diary_spelling_agree|Hyväksy ja tarkista
+diary_spelling_allow|Hyväksy
+diary_spelling_wait|Tarkistetaan oikeinkirjoitusta…
+diary_spelling_empty|Kirjoita ensin jotain.
+diary_spelling_account|Kirjaudu tilille korjataksesi oikeinkirjoituksen.
+diary_spelling_limit|Olet käyttänyt tämän päivän verkkokiintiön. Yritä uudelleen huomenna.
+diary_spelling_error|Oikeinkirjoitusta ei voitu tarkistaa juuri nyt. Yritä myöhemmin uudelleen.
+diary_spelling_too_long|Tämä merkintä on liian pitkä tarkistettavaksi kerralla.
+diary_spelling_none|Kirjoitusvirheitä ei löytynyt.
 diary_insert_time|Lisää kellonaika
 diary_attach_photo|Liitä kuva
 diary_photo_unavailable|Kuva ei ole saatavilla

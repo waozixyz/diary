@@ -35,6 +35,19 @@ day_sun|সূর্য
 diary_undo|পূর্বাবস্থায় ফেরান
 diary_redo|পুনরায় করুন
 diary_check_spelling|বানান পরীক্ষা করুন
+diary_spelling_title|বানান ঠিক করতে AI ব্যবহার করবেন?
+diary_spelling_send|আপনি তারাগুলিতে ট্যাপ করলে Inner Breeze এই লেখাটির পাঠ্য api.waozi.xyz-এ পাঠায়, যেখানে Z.ai-এর GLM বানান সংশোধন করে। ছবি পরীক্ষার জন্য পাঠানো হয় না।
+diary_spelling_usage|প্রতিটি পরীক্ষায় আপনার অ্যাকাউন্টের বিনামূল্যের দৈনিক AI সীমা থেকে খরচ হয়। আপনি পরিবর্তনগুলি ফিরিয়ে নিতে পারেন। প্রত্যাখ্যান করলে AI বন্ধ থাকবে।
+diary_spelling_decline|প্রত্যাখ্যান করুন
+diary_spelling_agree|সম্মত হয়ে পরীক্ষা করুন
+diary_spelling_allow|সম্মত
+diary_spelling_wait|বানান পরীক্ষা করা হচ্ছে…
+diary_spelling_empty|আগে কিছু লিখুন।
+diary_spelling_account|বানান ঠিক করতে একটি অ্যাকাউন্টে সাইন ইন করুন।
+diary_spelling_limit|আপনি আজকের অনলাইন সীমা ব্যবহার করে ফেলেছেন। আগামীকাল আবার চেষ্টা করুন।
+diary_spelling_error|এখন বানান পরীক্ষা করা যায়নি। পরে আবার চেষ্টা করুন।
+diary_spelling_too_long|এই লেখাটি একবারে পরীক্ষা করার জন্য খুব বড়।
+diary_spelling_none|কোনো বানান ভুল পাওয়া যায়নি।
 diary_insert_time|সময় যোগ করুন
 diary_attach_photo|ছবি সংযুক্ত করুন
 diary_photo_unavailable|ছবি পাওয়া যাচ্ছে না

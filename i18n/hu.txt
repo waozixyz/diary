@@ -35,6 +35,19 @@ day_sun|V
 diary_undo|Visszavonás
 diary_redo|Újra
 diary_check_spelling|Helyesírás-ellenőrzés
+diary_spelling_title|Javítsa MI a helyesírást?
+diary_spelling_send|Ha a csillagokra koppintasz, az Inner Breeze elküldi ennek a bejegyzésnek a szövegét az api.waozi.xyz címre, ahol a Z.ai GLM modellje kijavítja a helyesírást. A fényképeket nem küldi el ellenőrzésre.
+diary_spelling_usage|Minden ellenőrzés a fiókod ingyenes napi MI-keretét használja. A módosításokat visszavonhatod. Ha elutasítod, az MI kikapcsolva marad.
+diary_spelling_decline|Elutasítás
+diary_spelling_agree|Elfogadás és ellenőrzés
+diary_spelling_allow|Elfogadás
+diary_spelling_wait|Helyesírás ellenőrzése…
+diary_spelling_empty|Előbb írj valamit.
+diary_spelling_account|A helyesírás javításához jelentkezz be egy fiókba.
+diary_spelling_limit|A mai online kereted elfogyott. Próbáld újra holnap.
+diary_spelling_error|Most nem sikerült ellenőrizni a helyesírást. Próbáld újra később.
+diary_spelling_too_long|Ez a bejegyzés túl hosszú ahhoz, hogy egyszerre ellenőrizni lehessen.
+diary_spelling_none|Nem található helyesírási hiba.
 diary_insert_time|Idő beszúrása
 diary_attach_photo|Fénykép csatolása
 diary_photo_unavailable|A fénykép nem érhető el

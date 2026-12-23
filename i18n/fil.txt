@@ -35,6 +35,19 @@ day_sun|Araw
 diary_undo|I-undo
 diary_redo|Ulitin
 diary_check_spelling|Suriin ang baybay
+diary_spelling_title|Gamitin ang AI para itama ang baybay?
+diary_spelling_send|Kapag tinapik mo ang mga bituin, ipinapadala ng Inner Breeze ang teksto ng entry na ito sa api.waozi.xyz para itama ng GLM ng Z.ai ang baybay. Hindi ipinapadala ang mga larawan para sa pagsusuri.
+diary_spelling_usage|Gumagamit ang bawat pagsusuri ng libreng pang-araw-araw na AI allowance ng iyong account. Maaari mong i-undo ang mga pagbabago. Kung tatanggi ka, mananatiling naka-off ang AI.
+diary_spelling_decline|Tanggihan
+diary_spelling_agree|Sumang-ayon at suriin
+diary_spelling_allow|Sumang-ayon
+diary_spelling_wait|Sinusuri ang baybay…
+diary_spelling_empty|Magsulat muna ng teksto.
+diary_spelling_account|Mag-sign in sa isang account para itama ang baybay.
+diary_spelling_limit|Nagamit mo na ang online allowance mo ngayong araw. Subukan ulit bukas.
+diary_spelling_error|Hindi masuri ang baybay sa ngayon. Subukan ulit mamaya.
+diary_spelling_too_long|Masyadong mahaba ang entry na ito para suriin nang isang beses.
+diary_spelling_none|Walang nakitang maling baybay.
 diary_insert_time|Ilagay ang oras
 diary_attach_photo|Maglakip ng larawan
 diary_photo_unavailable|Hindi magamit ang larawan

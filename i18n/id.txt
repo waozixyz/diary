@@ -35,6 +35,19 @@ day_sun|Matahari
 diary_undo|Urungkan
 diary_redo|Ulangi
 diary_check_spelling|Periksa ejaan
+diary_spelling_title|Gunakan AI untuk memperbaiki ejaan?
+diary_spelling_send|Saat Anda mengetuk ikon bintang, Inner Breeze mengirim teks entri ini ke api.waozi.xyz agar ejaannya diperbaiki oleh GLM dari Z.ai. Foto tidak dikirim untuk pemeriksaan.
+diary_spelling_usage|Setiap pemeriksaan memakai jatah AI harian gratis akun Anda. Anda dapat mengurungkan perubahan. Jika Anda menolak, AI tetap nonaktif.
+diary_spelling_decline|Tolak
+diary_spelling_agree|Setuju dan periksa
+diary_spelling_allow|Setuju
+diary_spelling_wait|Memeriksa ejaan…
+diary_spelling_empty|Tulis sesuatu terlebih dahulu.
+diary_spelling_account|Masuk ke akun untuk memperbaiki ejaan.
+diary_spelling_limit|Jatah online hari ini sudah habis. Coba lagi besok.
+diary_spelling_error|Ejaan tidak dapat diperiksa saat ini. Coba lagi nanti.
+diary_spelling_too_long|Entri ini terlalu panjang untuk diperiksa sekaligus.
+diary_spelling_none|Tidak ada kesalahan ejaan.
 diary_insert_time|Sisipkan waktu
 diary_attach_photo|Lampirkan foto
 diary_photo_unavailable|Foto tidak tersedia

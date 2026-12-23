@@ -35,6 +35,19 @@ day_sun|الشمس
 diary_undo|تراجع
 diary_redo|إعادة
 diary_check_spelling|تدقيق إملائي
+diary_spelling_title|هل تريد استخدام الذكاء الاصطناعي لتصحيح الإملاء؟
+diary_spelling_send|عند النقر على النجوم، يرسل Inner Breeze نص هذه اليومية إلى api.waozi.xyz ليصحح نموذج GLM من Z.ai الإملاء. لا تُرسل الصور للتدقيق.
+diary_spelling_usage|يستهلك كل تدقيق من حصة الذكاء الاصطناعي اليومية المجانية لحسابك. يمكنك التراجع عن التغييرات. إذا رفضت، يبقى الذكاء الاصطناعي متوقفًا.
+diary_spelling_decline|رفض
+diary_spelling_agree|موافقة وتدقيق
+diary_spelling_allow|موافقة
+diary_spelling_wait|جارٍ تدقيق الإملاء…
+diary_spelling_empty|اكتب نصًا أولًا.
+diary_spelling_account|سجّل الدخول إلى حساب لتصحيح الإملاء.
+diary_spelling_limit|لقد استهلكت حصتك عبر الإنترنت لهذا اليوم. حاول مجددًا غدًا.
+diary_spelling_error|تعذّر تدقيق الإملاء الآن. حاول مجددًا لاحقًا.
+diary_spelling_too_long|هذه اليومية أطول من أن تُدقَّق دفعة واحدة.
+diary_spelling_none|لم يُعثر على أخطاء إملائية.
 diary_insert_time|إدراج الوقت
 diary_attach_photo|إرفاق صورة
 diary_photo_unavailable|الصورة غير متاحة

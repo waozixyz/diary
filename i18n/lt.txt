@@ -35,6 +35,19 @@ day_sun|sekm
 diary_undo|Atšaukti
 diary_redo|Grąžinti
 diary_check_spelling|Tikrinti rašybą
+diary_spelling_title|Taisyti rašybą naudojant DI?
+diary_spelling_send|Kai paliečiate žvaigždutes, „Inner Breeze“ siunčia šio įrašo tekstą į api.waozi.xyz, kur „Z.ai“ modelis GLM ištaiso rašybą. Nuotraukos tikrinti nesiunčiamos.
+diary_spelling_usage|Kiekvienas tikrinimas naudoja jūsų paskyros nemokamą dienos DI limitą. Pakeitimus galite atšaukti. Jei atsisakysite, DI liks išjungtas.
+diary_spelling_decline|Atsisakyti
+diary_spelling_agree|Sutikti ir tikrinti
+diary_spelling_allow|Sutikti
+diary_spelling_wait|Tikrinama rašyba…
+diary_spelling_empty|Pirmiausia ką nors parašykite.
+diary_spelling_account|Prisijunkite prie paskyros, kad ištaisytumėte rašybą.
+diary_spelling_limit|Išnaudojote šiandienos internetinį limitą. Bandykite dar kartą rytoj.
+diary_spelling_error|Šiuo metu nepavyko patikrinti rašybos. Bandykite vėliau.
+diary_spelling_too_long|Šis įrašas per ilgas, kad būtų patikrintas vienu kartu.
+diary_spelling_none|Rašybos klaidų nerasta.
 diary_insert_time|Įterpti laiką
 diary_attach_photo|Prisegti nuotrauką
 diary_photo_unavailable|Nuotrauka nepasiekiama

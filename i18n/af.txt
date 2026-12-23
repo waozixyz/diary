@@ -35,6 +35,19 @@ day_sun|So
 diary_undo|Ontdoen
 diary_redo|Herdoen
 diary_check_spelling|Gaan spelling na
+diary_spelling_title|Spelling met KI regstel?
+diary_spelling_send|Wanneer jy op die sterretjies tik, stuur Inner Breeze hierdie inskrywing se teks na api.waozi.xyz, waar GLM van Z.ai die spelling regstel. Foto’s word nie vir die kontrole gestuur nie.
+diary_spelling_usage|Elke kontrole gebruik jou rekening se gratis daaglikse KI-toelaag. Jy kan veranderinge ongedaan maak. As jy weier, bly KI af.
+diary_spelling_decline|Weier
+diary_spelling_agree|Stem in en kontroleer
+diary_spelling_allow|Stem in
+diary_spelling_wait|Spelling word nagegaan…
+diary_spelling_empty|Skryf eers iets.
+diary_spelling_account|Meld by ’n rekening aan om spelling reg te stel.
+diary_spelling_limit|Jy het vandag se aanlyn toelaag opgebruik. Probeer môre weer.
+diary_spelling_error|Kon nie nou die spelling nagaan nie. Probeer later weer.
+diary_spelling_too_long|Hierdie inskrywing is te lank om in een keer na te gaan.
+diary_spelling_none|Geen spelfoute gevind nie.
 diary_insert_time|Voeg tyd in
 diary_attach_photo|Heg foto aan
 diary_photo_unavailable|Foto nie beskikbaar nie

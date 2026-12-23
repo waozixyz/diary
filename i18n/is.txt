@@ -35,6 +35,19 @@ day_sun|Sun
 diary_undo|Afturkalla
 diary_redo|Endurtaka
 diary_check_spelling|Athuga stafsetningu
+diary_spelling_title|Leiðrétta stafsetningu með gervigreind?
+diary_spelling_send|Þegar þú ýtir á stjörnurnar sendir Inner Breeze texta þessarar færslu til api.waozi.xyz þar sem GLM frá Z.ai leiðréttir stafsetninguna. Myndir eru ekki sendar til yfirferðar.
+diary_spelling_usage|Hver yfirferð notar af ókeypis daglegum gervigreindarkvóta reikningsins þíns. Þú getur afturkallað breytingar. Ef þú hafnar er áfram slökkt á gervigreind.
+diary_spelling_decline|Hafna
+diary_spelling_agree|Samþykkja og yfirfara
+diary_spelling_allow|Samþykkja
+diary_spelling_wait|Fer yfir stafsetningu…
+diary_spelling_empty|Skrifaðu fyrst einhvern texta.
+diary_spelling_account|Skráðu þig inn á reikning til að leiðrétta stafsetningu.
+diary_spelling_limit|Þú hefur notað netkvóta dagsins. Reyndu aftur á morgun.
+diary_spelling_error|Ekki tókst að fara yfir stafsetninguna núna. Reyndu aftur síðar.
+diary_spelling_too_long|Þessi færsla er of löng til að fara yfir hana í einu lagi.
+diary_spelling_none|Engar stafsetningarvillur fundust.
 diary_insert_time|Setja inn tíma
 diary_attach_photo|Hengja mynd við
 diary_photo_unavailable|Mynd ekki tiltæk

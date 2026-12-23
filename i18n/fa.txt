@@ -35,6 +35,19 @@ day_sun|یکشنبه
 diary_undo|واگرد
 diary_redo|انجام دوباره
 diary_check_spelling|بررسی املا
+diary_spelling_title|برای تصحیح املا از هوش مصنوعی استفاده شود؟
+diary_spelling_send|وقتی روی ستاره‌ها می‌زنید، Inner Breeze متن این یادداشت را به api.waozi.xyz می‌فرستد تا GLM از Z.ai املای آن را تصحیح کند. عکس‌ها برای بررسی فرستاده نمی‌شوند.
+diary_spelling_usage|هر بررسی از سهمیهٔ رایگان روزانهٔ هوش مصنوعی حساب شما استفاده می‌کند. می‌توانید تغییرات را برگردانید. اگر رد کنید، هوش مصنوعی خاموش می‌ماند.
+diary_spelling_decline|رد کردن
+diary_spelling_agree|موافقت و بررسی
+diary_spelling_allow|موافقت
+diary_spelling_wait|در حال بررسی املا…
+diary_spelling_empty|ابتدا متنی بنویسید.
+diary_spelling_account|برای تصحیح املا وارد حساب شوید.
+diary_spelling_limit|سهمیهٔ آنلاین امروز شما تمام شده است. فردا دوباره امتحان کنید.
+diary_spelling_error|اکنون بررسی املا ممکن نشد. بعداً دوباره امتحان کنید.
+diary_spelling_too_long|این یادداشت برای بررسی یک‌باره خیلی طولانی است.
+diary_spelling_none|هیچ غلط املایی پیدا نشد.
 diary_insert_time|درج زمان
 diary_attach_photo|پیوست عکس
 diary_photo_unavailable|عکس در دسترس نیست

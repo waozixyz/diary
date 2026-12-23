@@ -35,6 +35,19 @@ day_sun|Нед
 diary_undo|Отмяна
 diary_redo|Повторение
 diary_check_spelling|Проверка на правописа
+diary_spelling_title|Да се използва ли ИИ за корекция на правописа?
+diary_spelling_send|Когато докоснете звездичките, Inner Breeze изпраща текста на този запис до api.waozi.xyz, където GLM на Z.ai коригира правописа. Снимките не се изпращат за проверка.
+diary_spelling_usage|Всяка проверка използва безплатния дневен лимит за ИИ на профила ви. Можете да отмените промените. Ако откажете, ИИ остава изключен.
+diary_spelling_decline|Отказвам
+diary_spelling_agree|Съгласие и проверка
+diary_spelling_allow|Съгласен съм
+diary_spelling_wait|Правописът се проверява…
+diary_spelling_empty|Първо напишете нещо.
+diary_spelling_account|Влезте в профил, за да коригирате правописа.
+diary_spelling_limit|Използвахте днешния си онлайн лимит. Опитайте отново утре.
+diary_spelling_error|Правописът не може да бъде проверен в момента. Опитайте отново по-късно.
+diary_spelling_too_long|Този запис е твърде дълъг, за да бъде проверен наведнъж.
+diary_spelling_none|Няма намерени правописни грешки.
 diary_insert_time|Вмъкване на час
 diary_attach_photo|Прикачване на снимка
 diary_photo_unavailable|Снимката е недостъпна

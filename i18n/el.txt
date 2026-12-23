@@ -35,6 +35,19 @@ day_sun|Κυρ
 diary_undo|Αναίρεση
 diary_redo|Επανάληψη
 diary_check_spelling|Έλεγχος ορθογραφίας
+diary_spelling_title|Διόρθωση ορθογραφίας με AI;
+diary_spelling_send|Όταν πατάτε τα αστεράκια, το Inner Breeze στέλνει το κείμενο αυτής της καταχώρισης στο api.waozi.xyz, όπου το GLM της Z.ai διορθώνει την ορθογραφία. Οι φωτογραφίες δεν στέλνονται για έλεγχο.
+diary_spelling_usage|Κάθε έλεγχος χρησιμοποιεί το δωρεάν ημερήσιο όριο AI του λογαριασμού σας. Μπορείτε να αναιρέσετε τις αλλαγές. Αν αρνηθείτε, η AI παραμένει απενεργοποιημένη.
+diary_spelling_decline|Άρνηση
+diary_spelling_agree|Αποδοχή και έλεγχος
+diary_spelling_allow|Αποδοχή
+diary_spelling_wait|Έλεγχος ορθογραφίας…
+diary_spelling_empty|Γράψτε πρώτα κάποιο κείμενο.
+diary_spelling_account|Συνδεθείτε σε λογαριασμό για να διορθώσετε την ορθογραφία.
+diary_spelling_limit|Έχετε χρησιμοποιήσει το σημερινό διαδικτυακό σας όριο. Δοκιμάστε ξανά αύριο.
+diary_spelling_error|Δεν ήταν δυνατός ο έλεγχος ορθογραφίας αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.
+diary_spelling_too_long|Αυτή η καταχώριση είναι πολύ μεγάλη για να ελεγχθεί με μία φορά.
+diary_spelling_none|Δεν βρέθηκαν ορθογραφικά λάθη.
 diary_insert_time|Εισαγωγή ώρας
 diary_attach_photo|Επισύναψη φωτογραφίας
 diary_photo_unavailable|Η φωτογραφία δεν είναι διαθέσιμη

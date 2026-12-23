@@ -35,6 +35,19 @@ day_sun|Günəş
 diary_undo|Geri al
 diary_redo|Yenidən et
 diary_check_spelling|Orfoqrafiyanı yoxla
+diary_spelling_title|Orfoqrafiya süni intellektlə düzəldilsin?
+diary_spelling_send|Ulduzlara toxunduqda Inner Breeze bu qeydin mətnini orfoqrafiyanın Z.ai şirkətinin GLM modeli ilə düzəldilməsi üçün api.waozi.xyz ünvanına göndərir. Fotolar yoxlama üçün göndərilmir.
+diary_spelling_usage|Hər yoxlama hesabınızın pulsuz gündəlik süni intellekt limitindən istifadə edir. Dəyişiklikləri geri qaytara bilərsiniz. İmtina etsəniz, süni intellekt söndürülmüş qalır.
+diary_spelling_decline|İmtina et
+diary_spelling_agree|Razılaş və yoxla
+diary_spelling_allow|Razılaş
+diary_spelling_wait|Orfoqrafiya yoxlanılır…
+diary_spelling_empty|Əvvəlcə bir az mətn yazın.
+diary_spelling_account|Orfoqrafiyanı düzəltmək üçün hesaba daxil olun.
+diary_spelling_limit|Bugünkü onlayn limitinizi istifadə etmisiniz. Sabah yenidən cəhd edin.
+diary_spelling_error|Orfoqrafiyanı hazırda yoxlamaq mümkün olmadı. Daha sonra yenidən cəhd edin.
+diary_spelling_too_long|Bu qeyd bir dəfəyə yoxlanmaq üçün çox uzundur.
+diary_spelling_none|Orfoqrafik səhv tapılmadı.
 diary_insert_time|Vaxt əlavə et
 diary_attach_photo|Foto əlavə et
 diary_photo_unavailable|Foto mövcud deyil

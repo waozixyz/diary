@@ -35,6 +35,19 @@ day_sun|रवि
 diary_undo|पूर्ववत करें
 diary_redo|फिर से करें
 diary_check_spelling|वर्तनी जाँचें
+diary_spelling_title|वर्तनी ठीक करने के लिए AI का इस्तेमाल करें?
+diary_spelling_send|जब आप सितारों पर टैप करते हैं, तो Inner Breeze इस प्रविष्टि का टेक्स्ट api.waozi.xyz को भेजता है, जहाँ Z.ai का GLM वर्तनी सुधारता है। तस्वीरें जाँच के लिए नहीं भेजी जातीं।
+diary_spelling_usage|हर जाँच में आपके खाते की मुफ़्त दैनिक AI सीमा का इस्तेमाल होता है। आप बदलाव वापस ले सकते हैं। मना करने पर AI बंद रहेगा।
+diary_spelling_decline|मना करें
+diary_spelling_agree|सहमत हों और जाँचें
+diary_spelling_allow|सहमत हूँ
+diary_spelling_wait|वर्तनी जाँची जा रही है…
+diary_spelling_empty|पहले कुछ लिखें।
+diary_spelling_account|वर्तनी ठीक करने के लिए किसी खाते में साइन इन करें।
+diary_spelling_limit|आपने आज की ऑनलाइन सीमा इस्तेमाल कर ली है। कल फिर कोशिश करें।
+diary_spelling_error|अभी वर्तनी की जाँच नहीं हो सकी। बाद में फिर कोशिश करें।
+diary_spelling_too_long|यह प्रविष्टि एक बार में जाँचने के लिए बहुत लंबी है।
+diary_spelling_none|वर्तनी की कोई गलती नहीं मिली।
 diary_insert_time|समय डालें
 diary_attach_photo|फ़ोटो संलग्न करें
 diary_photo_unavailable|फ़ोटो उपलब्ध नहीं है

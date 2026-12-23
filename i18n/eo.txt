@@ -35,6 +35,19 @@ day_sun|Suno
 diary_undo|Malfari
 diary_redo|Refari
 diary_check_spelling|Kontroli literumadon
+diary_spelling_title|Ĉu korekti literumadon per AI?
+diary_spelling_send|Kiam vi tuŝas la steletojn, Inner Breeze sendas la tekston de ĉi tiu enskribo al api.waozi.xyz, kie GLM de Z.ai korektas la literumadon. Fotoj ne estas sendataj por la kontrolo.
+diary_spelling_usage|Ĉiu kontrolo uzas la senpagan ĉiutagan AI-kvoton de via konto. Vi povas malfari ŝanĝojn. Se vi rifuzas, AI restas malŝaltita.
+diary_spelling_decline|Rifuzi
+diary_spelling_agree|Konsenti kaj kontroli
+diary_spelling_allow|Konsenti
+diary_spelling_wait|Kontrolante literumadon…
+diary_spelling_empty|Unue skribu iom da teksto.
+diary_spelling_account|Ensalutu al konto por korekti literumadon.
+diary_spelling_limit|Vi eluzis la hodiaŭan retan kvoton. Provu denove morgaŭ.
+diary_spelling_error|Ne eblis kontroli la literumadon nun. Provu denove poste.
+diary_spelling_too_long|Ĉi tiu enskribo estas tro longa por kontroli ĝin per unu fojo.
+diary_spelling_none|Neniuj literumaj eraroj trovitaj.
 diary_insert_time|Enmeti horon
 diary_attach_photo|Aldoni foton
 diary_photo_unavailable|Foto ne disponebla
