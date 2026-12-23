@@ -50,7 +50,8 @@ preferences for tool order and visibility.
 Text saves after two seconds of idle time and before day navigation. Typing
 continues during pending writes. Navigation waits for those edits to save.
 While typing goes on, a draft of the open day is kept on the device at most
-two seconds after the first change it does not hold yet. The draft is one
+two seconds after the first change it does not hold yet, and at once when the
+app goes to the background. The draft is one
 account-scoped document beside the outbox, replaced atomically, never queued
 for upload, and removed once a version holds the same text. When a day opens
 after the app was closed with a newer draft, the draft becomes a normal

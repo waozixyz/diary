@@ -5,7 +5,14 @@ import type { DocumentStorage, DocumentVersion, DocumentWrite } from "ziran/stor
 import { diaryAccount, diaryId, diarySource } from "../account";
 import { storedDiaryText } from "../drafts";
 import { diaryLinkProvider } from "../links";
-import { closeDiaryDay, diaryDaySaved, diaryPhotoFrame, edit, saveDiaryDay } from "../view";
+import {
+  closeDiaryDay,
+  diaryDaySaved,
+  diaryPhotoFrame,
+  edit,
+  keepDiaryDraft,
+  saveDiaryDay
+} from "../view";
 
 const today = 20261223;
 const yesterday = 20261222;
@@ -238,6 +245,43 @@ async function failedSave(slow: boolean): Promise<void> {
   print("PASS " + label);
 }
 
+/** Home right after typing: what is handed over then is all the next start has. */
+async function background(slow: boolean): Promise<void> {
+  const label = "the background" + (slow ? ", slow storage" : "");
+  const device = new Device({}, slow);
+  const diary = new Diary(device);
+  expect(diary.open(today), "opens");
+  // At once, during a running write, twice, and while a removal runs.
+  const disks: Files[] = [];
+  const steps = ["G", "Good day", "Good day.", "Good day. Two"];
+  for (let i = 0; i < steps.length; i++) {
+    if (i === 1) {
+      edit("Good");
+      await diary.wait(2010);
+    }
+    if (i === 3) {
+      saveDiaryDay();
+      while (!diaryDaySaved()) diary.frame();
+    }
+    edit(steps[i]);
+    keepDiaryDraft();
+    keepDiaryDraft();
+    device.settle();
+    disks.push({ ...device.files });
+  }
+  diary.finish();
+  expect(diary.go(yesterday) && diary.go(today), label + ": saves");
+  diary.finish();
+  expect(diary.text(today) === steps[3], label + ": the text is there once");
+  expect(diary.journal.draft() === undefined, label + ": the draft is gone");
+  diary.close();
+  for (let i = 0; i < steps.length; i++) {
+    const text = restart(disks[i], today, label);
+    expect(text === steps[i], label + ": step " + i + " reads " + JSON.stringify(text));
+  }
+  print("PASS " + label);
+}
+
 /** The other device's text and this device's draft are both kept, once. */
 async function elsewhere(): Promise<void> {
   const label = "a version from elsewhere";
@@ -267,6 +311,7 @@ export async function main() {
     await leaving(slow, "", "emptying it" + how);
     await closing(slow);
     await failedSave(slow);
+    await background(slow);
   }
   await elsewhere();
   print("draft day checks passed");

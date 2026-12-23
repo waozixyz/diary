@@ -15,6 +15,7 @@ import { toolbarOrder, toolbarEnabled } from "./toolbar";
 import { bounds, focus, readData, signal, viewport, writeData } from "ziran";
 import type { Element } from "ziran";
 import { photosKept } from "ziran/files/photos";
+import { onWindowState } from "ziran/react/window-state";
 import { clockText, localMinute, now } from "ziran/time/time";
 import { spacedTime } from "./clock";
 import { Snackbar } from "ziran/mui/snackbar";
@@ -599,6 +600,38 @@ function writeDraft(value: string) {
   }
   startDraftOp(draftSlot.write(value, known));
 }
+
+/**
+ * The app goes to the background, where it may end without another frame. Hand the
+ * newest text to the storage now, behind a draft write that still runs there.
+ */
+export function keepDiaryDraft() {
+  if (draftThen !== undefined || (text.value === savedText && pendingSave === undefined)) {
+    return;
+  }
+  if (draftStored && !draftRemoveDue && draftText === text.value) {
+    return;
+  }
+  const earlier = draftOp;
+  draftOp = undefined;
+  draftAt = 0;
+  draftRemoveDue = false;
+  writeDraft(text.value);
+  if (earlier !== undefined) {
+    const newest = draftOp;
+    draftOp = earlier;
+    draftThen = (status) => {
+      finishDraftOp(status);
+      return newest ?? "ok";
+    };
+  }
+}
+
+onWindowState((state) => {
+  if (state === "background") {
+    keepDiaryDraft();
+  }
+});
 
 function startDraftOp(result: SaveResult, then?: (status: string) => SaveResult) {
   if (typeof result === "string") {
