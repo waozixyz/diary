@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Entries brought over from the older app show at once, not only after the next start.
 - Undo, redo and days that cannot be used have no border.
 - Photos from another device stay on this one, encrypted, and are there offline.
 - Add photos to an entry on Android and Linux, several at once. They are saved smaller, upright and without location, and also work without an account.

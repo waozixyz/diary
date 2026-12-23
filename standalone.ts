@@ -474,6 +474,9 @@ export function startDiary(
           sameDiaryScope(latest.selection, scope)
         ) {
           latest.journal.reload();
+          // Today opens before the first import is done, so show what came in.
+          latest.provider.refreshOpen();
+          refreshDiaryGallery();
           latest.changed();
         }
       }
