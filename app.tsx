@@ -20,7 +20,6 @@ import "ziran/mui/navigation.css";
 import "ziran/mui/layout.css";
 import "ziran/mui/progress.css";
 import "ziran/mui/accordion.css";
-import "ziran/mui/platform.css";
 import { DiaryIcon } from "./icon";
 import { createJournalSession, JournalView } from "./journal";
 import { t } from "./locale";

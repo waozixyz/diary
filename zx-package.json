@@ -9,11 +9,11 @@
     }
   },
   "dependencies": {
-    "waozi/entity": "97b100be5a18a9c26d15d1ed7515e9940155cf07",
+    "waozi/entity": "2ab2056f4d8144fc516d14e67a1a633ba1664049",
     "ziran/app": "3bdeacced203c5457c2e40cb97b7bf3c39714ae7",
     "ziran/bytes": "4ef57b299299a20fb4e144231c8fa16a2a9242af",
     "ziran/crypto": "708c9824e9eb3e249191d2e09c99f7085fff7800",
-    "ziran/files": "016cdc425efbafe7a4bd79f424c18aa59c4a8f89",
+    "ziran/files": "58ac3bc4ed221e346c19b48d3fc0041ba0e89d2c",
     "ziran/graphics": "f487f5caf4b54b8b53a862b44f06c4c322cdfe5e",
     "ziran/http": "b6685aea893e86bf4e01152a318258d2e6bca82a",
     "ziran/i18n": "98a28488b9f7c9adf5e6e1b40ad4704a8fd41c48",

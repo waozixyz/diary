@@ -8,7 +8,6 @@ import "ziran/mui/typography.css";
 import "ziran/mui/controls.css";
 import "ziran/mui/surfaces.css";
 import "ziran/mui/layout.css";
-import "ziran/mui/platform.css";
 import { SpellingPanel } from "../spelling-dialog";
 import { spellingDialog } from "../spelling";
 
