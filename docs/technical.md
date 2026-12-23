@@ -58,7 +58,12 @@ photos it is inside the gallery. Each picture is kept as an upright JPEG of at
 most 2560 pixels with a 512 pixel copy, without location or other metadata. The
 chosen file stays as it is. Both copies are named after their SHA-256 in a
 private folder of this journal, and the photo is an Entity photo record. Such a
-record stays on this device: photos added here are not uploaded yet.
+record waits on this device until its picture and preview are uploaded: each is
+sealed into a file, sent to the account's `entity` storage, and only then the record
+goes out with the ordinary sync. The same picture always becomes the same blob, so
+an interrupted upload starts again and nothing is stored twice. Without an account
+nothing is sent. `python3 tools/check-photo-sync.py` tests this with a private node
+and needs `build/photo-sync-device`, built from `tools/check-photo-sync.ts`.
 
 Photos appear inline. The gallery is available on days with photos or
 attachments. Choosing a photo inserts its Markdown at the retained caret and

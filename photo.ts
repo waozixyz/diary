@@ -27,7 +27,8 @@ export interface PhotoAccess {
   session: () => BoundSession | undefined;
   authorizeBlob: (
     namespace: "entity" | "inbe",
-    address: string
+    address: string,
+    action?: "store" | "trash"
   ) => BlobReadAuthorizationOperation | undefined;
 }
 
@@ -39,10 +40,7 @@ export function startDiaryPhoto(
 ): DiaryPhoto | undefined {
   const replica = plan.replica;
   const local = replica !== undefined || plan.file !== undefined;
-  if (
-    !current() ||
-    (!local && (access === undefined || !plan.chunks.length))
-  ) {
+  if (!current() || (!local && (access === undefined || !plan.chunks.length))) {
     return undefined;
   }
   const image = beginImage(

@@ -42,3 +42,4 @@ diary_photos_adding|Tilføjer billeder…
 diary_photos_smaller|Billeder gemmes mindre og uden placering. Originalerne ændres ikke.
 diary_photo_format|Billedet kan ikke læses her. Vælg et JPEG-, PNG- eller WebP-billede.
 diary_photo_failed|Billedet kunne ikke tilføjes.
+diary_storage_full|Dit lager er fuldt. Billedet bliver på denne enhed.

@@ -1,17 +1,24 @@
-import { parseJson } from "ziran";
+import { parseJson, randomId } from "ziran";
 import { isObject } from "ziran/json/json";
 import {
   entityRecordEnvelope,
   entityRecordKey,
   entityRecordKeyId,
   entityRecordNonceText,
-  entityRecordPlainMaximum
+  entityRecordPlainMaximum,
+  sealEntityFile,
+  sealEntityRecord
 } from "waozi/entity/encryption";
 import { openRecordV1 } from "waozi/entity/record";
 import type { RemoteWrite } from "ziran/sync/inbox";
-import { byteLength, decodeUtf8 } from "ziran/text/utf8";
+import type { EncryptedRecord } from "waozi/entity/inbe-record";
+import type { Upload } from "waozi/entity/inbe-sync";
+import type { FileSealing } from "waozi/entity/encryption";
+import { decodeHex } from "ziran/bytes/hex";
+import { byteLength, decodeUtf8, encodeUtf8 } from "ziran/text/utf8";
 import { dayOrdinal } from "ziran/time/calendar";
 import { parseRfc3339 } from "ziran/time/rfc3339";
+import { formatUtc } from "ziran/time/utc";
 import { resolvePhotoDownload } from "./attachments";
 import type { PhotoDownload, PhotoRecords } from "./attachments";
 
@@ -231,5 +238,46 @@ export function bindPhotoReader(account: string, secret: number[]) {
     row.document = text;
     return row;
   }
-  return { open, download, release };
+  /** Seals a photo's record like the Photos app, or undefined for another record. */
+  function seal(
+    row: Upload
+  ): { ok: boolean; record: EncryptedRecord | undefined } | undefined {
+    if (row.collection !== photoCollection) {
+      return undefined;
+    }
+    const nonce = decodeHex((randomId() + randomId()).slice(0, 48));
+    const nonceText = nonce === undefined ? undefined : entityRecordNonceText(nonce);
+    const ciphertext =
+      nonce === undefined || row.deleted_at !== 0
+        ? undefined
+        : sealEntityRecord(
+            downloadSecret,
+            { account_id: account, kind: "photos", id: row.id, schema },
+            encodeUtf8(row.document),
+            nonce
+          );
+    if (nonceText === undefined || ciphertext === undefined) {
+      return { ok: false, record: undefined };
+    }
+    return {
+      ok: true,
+      record: {
+        collection: photoCollection,
+        id: row.id,
+        key_id: entityRecordKeyId,
+        nonce: nonceText,
+        ciphertext,
+        updated_at: formatUtc(row.updated_at),
+        schema_version: 1
+      }
+    };
+  }
+  function sealFile(
+    hash: string,
+    source: string,
+    target: string
+  ): (() => FileSealing) | undefined {
+    return sealEntityFile(downloadSecret, "photos", hash, source, target);
+  }
+  return { open, seal, sealFile, download, release };
 }

@@ -23,7 +23,14 @@ function editorLabels(locale: number): DiaryLabels {
     smaller: t(locale, "diary_photos_smaller"),
     cancel: t(locale, "cancel_button"),
     photoProblem: (problem) =>
-      t(locale, problem === "format" ? "diary_photo_format" : "diary_photo_failed"),
+      t(
+        locale,
+        problem === "format"
+          ? "diary_photo_format"
+          : problem === "storage"
+            ? "diary_storage_full"
+            : "diary_photo_failed"
+      ),
     error: (status: string) =>
       t(locale, status === "conflict" ? "diary_conflict" : "results_write_failed")
   };

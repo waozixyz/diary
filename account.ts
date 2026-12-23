@@ -4,7 +4,11 @@ import { decodeHex } from "ziran/bytes/hex";
 import { copyObject, isObject } from "ziran/json/json";
 import { accountDocuments } from "ziran/storage/accounts";
 import type { AccountScope } from "ziran/storage/accounts";
-import type { DocumentStorage, DocumentVersion, DocumentWrite } from "ziran/storage/documents";
+import type {
+  DocumentStorage,
+  DocumentVersion,
+  DocumentWrite
+} from "ziran/storage/documents";
 import { createInbox } from "ziran/sync/inbox";
 import type { Page, RemoteWrite } from "ziran/sync/inbox";
 import { acknowledge, emptyOutbox, enqueue, validOutbox } from "ziran/sync/outbox";
@@ -16,6 +20,8 @@ import { resolvePhotoDownload } from "./attachments";
 import type { NewPhoto } from "./adding";
 import { photoFiles } from "./photo-files";
 import type { PhotoDownload } from "./attachments";
+import type { PhotoBlob, PhotoPart, PhotoQueue, WaitingPhoto } from "./uploads";
+import type { EncryptedRecord } from "waozi/entity/inbe-record";
 import {
   diaryCellId,
   diaryChunkPrefix,
@@ -69,6 +75,11 @@ export interface DiaryJournal {
   openRecord: (
     value: Record<string, unknown>
   ) => { ok: boolean; record: RemoteWrite | undefined } | undefined;
+  sealRecord: (
+    row: Upload
+  ) => { ok: boolean; record: EncryptedRecord | undefined } | undefined;
+  /** Photos of this device on their way to the account. */
+  uploads: PhotoQueue;
   read: () => LinkRead;
   day: (date: number) => { status: Status; document: string };
   dayPhotos: (date: number, text: string) => DiaryGalleryItem[];
@@ -279,6 +290,10 @@ function replicaRow(value: unknown): Cell | undefined {
   });
 }
 
+function sealedName(hash: string): string {
+  return hash + ".sealed";
+}
+
 export function diaryAccount(
   storage: DocumentStorage,
   scope: AccountScope,
@@ -307,6 +322,7 @@ export function diaryAccount(
     files: Record<string, string> = {};
   let qualified: number[] = [];
   let photosCount = 0;
+  let photosWaiting = false;
   let gallery:
     { date: number; markdown: string; items: DiaryGalleryItem[] } | undefined;
 
@@ -330,6 +346,7 @@ export function diaryAccount(
   ): Record<string, Cell> | undefined {
     const projected = copyObject(source) as Record<string, Cell>;
     const retained = pending.retained;
+    photosWaiting = false;
     if (isObject(retained)) {
       const keys = Object.keys(retained);
       for (let i = 0; i < keys.length; i++) {
@@ -339,7 +356,14 @@ export function diaryAccount(
         if (item === undefined) {
           return undefined;
         }
-        if (existing === undefined || existing.row.updated_at < item.row.updated_at) {
+        const photo = item.row.collection === photoCollection;
+        photosWaiting = photosWaiting || photo;
+        // A photo added here stays, even if another device threw it away later.
+        if (
+          existing === undefined ||
+          existing.row.updated_at < item.row.updated_at ||
+          (photo && !photoAvailable(item.row.id, existing.row, undefined))
+        ) {
           projected[key] = item;
         }
       }
@@ -454,6 +478,12 @@ export function diaryAccount(
     }
     const record = photos === undefined ? undefined : photos.open(value);
     return { ok: record !== undefined, record };
+  }
+
+  function sealRecord(
+    row: Upload
+  ): { ok: boolean; record: EncryptedRecord | undefined } | undefined {
+    return photos?.seal(row);
   }
 
   function read(): LinkRead {
@@ -768,6 +798,110 @@ export function diaryAccount(
       return "ok";
     }
     const next = enqueue(pending, []);
+    if (next === undefined) {
+      return "failed";
+    }
+    next.retained = retained;
+    const documents = project(rows, next);
+    if (documents === undefined) {
+      return "failed";
+    }
+    const content = JSON.stringify(next);
+    return writeDocument(outboxFile, content, saved.expected, () => {
+      projectedOutbox = content;
+      publish(documents);
+    });
+  }
+
+  // Which photos the account already has is only known after the first sync.
+  function waitingPhoto(skipped: Record<string, boolean>): WaitingPhoto | undefined {
+    const root = kept.root();
+    const saved =
+      local || released || writing || replicaText === undefined || root === undefined
+        ? undefined
+        : loadPending();
+    const retained = saved?.value.retained;
+    if (!isObject(retained)) {
+      return undefined;
+    }
+    for (const key of Object.keys(retained)) {
+      const row = replicaRow(retained[key])?.row;
+      if (
+        row === undefined ||
+        row.collection !== photoCollection ||
+        skipped[row.id] === true
+      ) {
+        continue;
+      }
+      const photo = parseJson(row.document).value;
+      if (!isObject(photo) || !isObject(photo.preview)) {
+        continue;
+      }
+      const parts: PhotoPart[] = [];
+      for (const content of [photo, photo.preview]) {
+        const source =
+          photoHash(content.hash) && typeof content.size === "number"
+            ? kept.path(content.hash, content.size)
+            : undefined;
+        if (source !== undefined) {
+          parts.push({
+            hash: content.hash as string,
+            source,
+            target: root + "/" + sealedName(content.hash as string)
+          });
+        }
+      }
+      if (parts.length === 2) {
+        return { id: row.id, parts };
+      }
+    }
+    return undefined;
+  }
+
+  function photoUploaded(id: string, blobs: PhotoBlob[]): DiaryWrite {
+    if (writing) {
+      return afterWriting(() => photoUploaded(id, blobs));
+    }
+    if (released) {
+      return "unavailable";
+    }
+    const saved = loadPending();
+    storageFailed = saved === undefined || !restore(saved);
+    if (storageFailed || saved === undefined) {
+      return "failed";
+    }
+    const pending = saved.value;
+    const retained = isObject(pending.retained) ? copyObject(pending.retained) : {};
+    const index = indexKey(photoCollection, id);
+    const row = replicaRow(retained[index])?.row;
+    if (row === undefined) {
+      return "ok";
+    }
+    delete retained[index];
+    const changes: Write[] = [];
+    const known = rows[index]?.row;
+    // Another device may have recorded the same photo meanwhile.
+    if (
+      known === undefined ||
+      known.updated_at < row.updated_at ||
+      !photoAvailable(id, known, undefined)
+    ) {
+      const photo = parseJson(row.document).value;
+      if (!isObject(photo) || !isObject(photo.preview) || blobs.length !== 2) {
+        return "failed";
+      }
+      row.document = JSON.stringify({
+        ...photo,
+        blobs: [blobs[0]],
+        preview: { ...photo.preview, blobs: [blobs[1]] }
+      });
+      row.updated_at = Math.max(
+        row.updated_at,
+        known === undefined ? 0 : known.updated_at + 1000
+      );
+      changes.push(pendingWrite(row));
+    }
+    const next = enqueue(pending, changes);
     if (next === undefined) {
       return "failed";
     }
@@ -1325,7 +1459,9 @@ export function diaryAccount(
     return !loaded.ok || loaded.missing ? undefined : decodeDiaryDraft(loaded.text);
   }
   function writeDraft(value: DiaryDraft): DiaryWrite {
-    return draftWrite(released ? undefined : scoped.write(diaryDraftFile, encodeDiaryDraft(value)));
+    return draftWrite(
+      released ? undefined : scoped.write(diaryDraftFile, encodeDiaryDraft(value))
+    );
   }
   function removeDraft(): DiaryWrite {
     return draftWrite(released ? undefined : scoped.remove(diaryDraftFile));
@@ -1365,6 +1501,14 @@ export function diaryAccount(
     photoDownload,
     photoRoot: () => (released ? undefined : kept.root()),
     addPhotos,
+    sealRecord,
+    uploads: {
+      photosWaiting: () => photosWaiting,
+      waitingPhoto,
+      sealPhoto: (part) => photos?.sealFile(part.hash, part.source, part.target),
+      discardSealed: (part) => kept.remove(sealedName(part.hash)),
+      photoUploaded
+    },
     save,
     draft,
     writeDraft,

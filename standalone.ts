@@ -21,9 +21,12 @@ import type {
 } from "ziran/app/links";
 import { acceptsDiary, diaryAccount, diaryId, diarySource } from "./account";
 import type { DiaryJournal } from "./account";
+import type { PhotoAccess } from "./photo";
 import { diaryImporter, importEndpoint, importResultEndpoint } from "./import";
 import { diaryLinkProvider } from "./links";
 import { diaryScope, sameDiaryScope } from "./scope";
+import { startPhotoUploads } from "./uploads";
+import type { PhotoUploads } from "./uploads";
 import type { DiaryScope } from "./scope";
 import {
   closeDiaryDay,
@@ -31,6 +34,7 @@ import {
   diaryEditing,
   diaryPhotoDue,
   diaryPhotoFrame,
+  diaryStorageFull,
   refreshDiaryGallery
 } from "./view";
 
@@ -40,6 +44,7 @@ interface SelectedDiary extends LinkServiceSession {
   accountDocument?: string;
   servicePending: () => boolean;
   sync?: AccountSync;
+  uploads?: PhotoUploads;
   journal: DiaryJournal;
   changed: () => void;
   /** Shows what another window or process wrote. */
@@ -224,6 +229,7 @@ export function startDiary(
     if (previous !== undefined) {
       active = undefined;
       spellingAccount(undefined);
+      previous.uploads?.stop();
       previous.sync?.stop();
       closeDiaryDay();
       previous.journal.release();
@@ -334,6 +340,11 @@ export function startDiary(
       uploading = true;
       sync.request();
     }
+    const access: PhotoAccess = {
+      session: () => sync.session(),
+      authorizeBlob: (namespace, address, action) =>
+        sync.authorizeBlob(namespace, address, action)
+    };
     const provider = diaryLinkProvider(
       journal,
       () => {
@@ -342,10 +353,7 @@ export function startDiary(
       },
       refresh,
       requestUpload,
-      {
-        session: () => sync.session(),
-        authorizeBlob: (namespace, address) => sync.authorizeBlob(namespace, address)
-      },
+      access,
       opened
     );
     provider.read = () => {
@@ -383,8 +391,15 @@ export function startDiary(
       },
       {
         accepts: acceptsDiary,
-        open: journal.openRecord
+        open: journal.openRecord,
+        seal: journal.sealRecord
       }
+    );
+    const uploads = startPhotoUploads(
+      journal.uploads,
+      access,
+      requestUpload,
+      diaryStorageFull
     );
     if (scope.node === spellingOrigin) {
       spellingAccount({
@@ -402,6 +417,7 @@ export function startDiary(
       selection: scope,
       provider,
       sync,
+      uploads,
       accountDocument,
       servicePending: () => reading || uploading,
       journal,
@@ -602,6 +618,7 @@ export function startDiary(
     // replies while typing. Explicit service requests keep their own pump.
     if (current !== undefined && !diaryEditing()) {
       current.sync?.frame();
+      current.uploads?.frame();
     }
     const changed = diaryPhotoFrame();
     return (
@@ -620,6 +637,7 @@ export function startDiary(
     return Math.min(
       accountUnchanged() ? Infinity : nextSelection,
       active?.sync?.due() ?? Infinity,
+      active?.uploads?.due() ?? Infinity,
       diaryPhotoDue()
     );
   }

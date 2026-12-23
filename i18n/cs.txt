@@ -51,6 +51,7 @@ diary_photos_adding|Přidávání fotek…
 diary_photos_smaller|Fotky se ukládají menší a bez polohy. Originály zůstávají beze změny.
 diary_photo_format|Tento obrázek zde nelze přečíst. Vyberte obrázek JPEG, PNG nebo WebP.
 diary_photo_failed|Fotku se nepodařilo přidat.
+diary_storage_full|Vaše úložiště je plné. Fotka zůstává v tomto zařízení.
 diary_spelling_title|Opravit pravopis pomocí AI?
 diary_spelling_send|Když klepnete na hvězdičky, Inner Breeze odešle text tohoto zápisu na api.waozi.xyz. Pravopis opraví model GLM od Z.ai. Fotky se ke kontrole neposílají.
 diary_spelling_usage|Každá kontrola čerpá z bezplatného denního limitu AI vašeho účtu. Změny můžete vrátit zpět. Pokud odmítnete, AI zůstane vypnutá.

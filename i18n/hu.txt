@@ -42,3 +42,4 @@ diary_photos_adding|Fényképek hozzáadása…
 diary_photos_smaller|A fényképek kisebb méretben, helyadatok nélkül kerülnek mentésre. Az eredetik nem változnak.
 diary_photo_format|Ez a kép itt nem olvasható. Válasszon JPEG-, PNG- vagy WebP-képet.
 diary_photo_failed|A fényképet nem sikerült hozzáadni.
+diary_storage_full|A tárhelyed megtelt. A fotó ezen az eszközön marad.

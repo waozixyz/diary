@@ -8,6 +8,8 @@ export interface PhotoFiles {
   root: () => string | undefined;
   /** The whole picture, or undefined when it is not here. */
   path: (hash: string, size: number) => string | undefined;
+  /** Deletes one file of the folder; one that is not there is fine. */
+  remove: (name: string) => void;
   close: () => void;
 }
 
@@ -42,6 +44,13 @@ export function photoFiles(owner: string, node: string): PhotoFiles {
         return whole ? files.root() + "/" + name : undefined;
       } catch {
         return undefined;
+      }
+    },
+    remove(name) {
+      try {
+        folder()?.remove(name);
+      } catch {
+        // It was never written.
       }
     },
     close() {

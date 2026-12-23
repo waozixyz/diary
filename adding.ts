@@ -14,7 +14,7 @@ export interface PhotoTarget {
   save: (photos: NewPhoto[]) => { result: string | (() => string); embeds: string[] };
 }
 
-export type PhotoProblem = "" | "format" | "failed";
+export type PhotoProblem = "" | "format" | "failed" | "storage";
 
 export interface PhotoAdding {
   /** Works on; true once it is finished. */

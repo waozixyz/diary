@@ -51,6 +51,7 @@ diary_photos_adding|写真を追加しています…
 diary_photos_smaller|写真は小さくし、位置情報なしで保存します。元の写真はそのままです。
 diary_photo_format|この画像はここでは読み込めません。JPEG、PNG、WebP の画像を選んでください。
 diary_photo_failed|写真を追加できませんでした。
+diary_storage_full|ストレージがいっぱいです。写真はこの端末に残ります。
 diary_spelling_title|AI で誤字を修正しますか？
 diary_spelling_send|星のアイコンをタップすると、Inner Breeze はこの日記の本文を api.waozi.xyz に送り、Z.ai の GLM が誤字を修正します。写真はチェックの対象外です。
 diary_spelling_usage|チェックごとにアカウントの 1 日の無料 AI 利用枠を消費します。修正は元に戻せます。拒否すると AI はオフのままです。

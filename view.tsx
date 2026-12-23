@@ -278,6 +278,11 @@ function addPhotos(labels: DiaryLabels) {
   }
 }
 
+/** The account has no room for a photo; it stays on this device. */
+export function diaryStorageFull() {
+  photoProblem.value = "storage";
+}
+
 function stopAdding() {
   adding?.cancel();
   adding = undefined;
