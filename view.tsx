@@ -102,6 +102,7 @@ const galleryAvailable = signal(false);
 export function refreshDiaryGallery() {
   galleryAvailable.value =
     listDayPhotos !== undefined && listDayPhotos(text.value).length > 0;
+  retryInlinePhotos();
 }
 
 let saved: DiaryPhotoReference[] = [];
@@ -222,6 +223,8 @@ interface InlinePhoto {
   destination: string;
   image: DiaryPhoto | undefined;
   attempted: boolean;
+  noticed: boolean; // this attempt has failed
+  failedAt: number; // when it first failed, or 0
   reported: boolean;
   elements: string[];
 }
@@ -233,6 +236,21 @@ function photoFailed(photo: InlinePhoto): boolean {
 }
 
 let inlinePhotos: InlinePhoto[] = [];
+const missingDelay = 15000;
+
+// A photo can become available after its entry: another device still uploads it, or it
+// comes back from the trash.
+function retryInlinePhotos() {
+  for (let index = 0; index < inlinePhotos.length; index++) {
+    const photo = inlinePhotos[index];
+    if (photoFailed(photo) && photo.noticed) {
+      photo.image?.close();
+      photo.image = undefined;
+      photo.attempted = false;
+      dayOpened = true;
+    }
+  }
+}
 
 function closeInlinePhotos() {
   for (let index = 0; index < inlinePhotos.length; index++) {
@@ -257,6 +275,8 @@ function updateInlinePhotos() {
         destination: photos[index].destination,
         image: undefined,
         attempted: false,
+        noticed: false,
+        failedAt: 0,
         reported: false,
         elements: []
       }
@@ -307,13 +327,19 @@ function frameInlinePhotos(): boolean {
       }
     } else if (!entry.attempted && inProgress < 2) {
       entry.attempted = true;
+      entry.noticed = false;
       entry.image = open(entry.destination, true, 0);
       inProgress++;
       changed = true;
     }
-    if (photoFailed(entry) && !entry.reported) {
-      entry.reported = true;
-      photoMissing.value = true;
+    if (photoFailed(entry) && !entry.noticed) {
+      entry.noticed = true;
+      entry.failedAt = entry.failedAt === 0 ? Date.now() : entry.failedAt;
+      // Syncs try again by themselves before a message says that it is missing.
+      if (!entry.reported && Date.now() - entry.failedAt >= missingDelay) {
+        entry.reported = true;
+        photoMissing.value = true;
+      }
       changed = true;
     }
   }
@@ -1088,6 +1114,7 @@ function inlinePhotoBlock(
           current.image?.close();
           current.image = undefined;
           current.attempted = false;
+          current.failedAt = 1;
           current.reported = false;
         }}
       >
