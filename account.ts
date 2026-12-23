@@ -88,6 +88,18 @@ export type DiaryImportStatus =
 type SavedOutbox = { value: Outbox; expected: DocumentVersion };
 
 /** What a backup would change here. */
+interface BackupMerge {
+  plan: DiaryBackupPlan;
+  /** Days without any record here; they keep their time. */
+  fresh: { seconds: number; edits: DiaryFile[] }[];
+  edits: DiaryFile[];
+  dates: number[];
+  /** The newest record that one of the edits replaces. */
+  previous: Cell | undefined;
+  /** For each photo the first day that shows it. */
+  shown: Record<string, number>;
+}
+
 export interface DiaryBackupPlan {
   /** Days that are not here yet. */
   added: number;
@@ -1427,18 +1439,6 @@ export function diaryAccount(
       }
     }
     return writes;
-  }
-
-  interface BackupMerge {
-    plan: DiaryBackupPlan;
-    /** Days without any record here; they keep their time. */
-    fresh: { seconds: number; edits: DiaryFile[] }[];
-    edits: DiaryFile[];
-    dates: number[];
-    /** The newest record that one of the edits replaces. */
-    previous: Cell | undefined;
-    /** For each photo the first day that shows it. */
-    shown: Record<string, number>;
   }
 
   function mergeBackup(backup: DiaryBackup, restore: boolean): BackupMerge | undefined {
