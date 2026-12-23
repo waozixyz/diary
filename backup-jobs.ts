@@ -109,6 +109,18 @@ function shownPhotos(days: DiaryBackupDay[]): string[] {
   return [...seen];
 }
 
+/** Whether the picture is on this device, also as kept encrypted parts. */
+function atHand(plan: PhotoDownload): boolean {
+  return (
+    plan.file !== undefined ||
+    plan.replica !== undefined ||
+    (plan.chunks.length > 0 &&
+      plan.chunks.every(
+        (chunk) => plan.sealed?.path(chunk.address, chunk.size) !== undefined
+      ))
+  );
+}
+
 function createExport(
   source: DiaryBackupSource,
   zip: BackupWriter,
@@ -121,10 +133,10 @@ function createExport(
   const backup: DiaryBackup = { days: [], photos: [] };
   /** The file of each place a photo is shown at. */
   const places = new Map<string, string>();
-  const found = new Map<string, DiaryBackupPhoto>();
   let state: BackupState = "working";
   let started = false;
-  let waiting: string[] = [];
+  /** The places of each photo that is still to come. */
+  let waiting: string[][] = [];
   let pages = 0;
   let room: Workspace | undefined;
   let photo: DiaryBackupPhoto | undefined;
@@ -171,7 +183,6 @@ function createExport(
         details: journal.photoDetails(plan.hash)
       };
       photo = next;
-      found.set(plan.hash, next);
       backup.photos.push(next);
       zip.write(root, name, folder + photoFile(next));
     }
@@ -183,7 +194,7 @@ function createExport(
     if (
       small !== undefined &&
       small.hash !== plan.hash &&
-      (small.file !== undefined || !offline)
+      (!offline || atHand(small))
     ) {
       begin(small, true);
     }
@@ -198,12 +209,32 @@ function createExport(
     }
   }
 
-  function settle(destination: string) {
+  /** Several places may show one photo; it counts once. */
+  function photosOf(destinations: string[]): string[][] {
+    const groups = new Map<string, string[]>();
+    for (const destination of destinations) {
+      const plan = journal.photoDownload(destination, false);
+      const key = plan === undefined ? destination : plan.hash;
+      const group = groups.get(key);
+      if (group === undefined) {
+        groups.set(key, [destination]);
+      } else {
+        group.push(destination);
+      }
+    }
+    return [...groups.values()];
+  }
+
+  function settle(destinations: string[]) {
     const known = photo;
-    if (known !== undefined) {
-      places.set(destination, photoFile(known));
-      if (destination.startsWith("diary:")) {
-        known.names.push(destination.slice(6));
+    if (known === undefined) {
+      progress.missing++;
+    } else {
+      for (const destination of destinations) {
+        places.set(destination, photoFile(known));
+        if (destination.startsWith("diary:")) {
+          known.names.push(destination.slice(6));
+        }
       }
     }
     photo = undefined;
@@ -211,31 +242,20 @@ function createExport(
     progress.done++;
   }
 
-  function advancePhoto(destination: string) {
+  function advancePhoto(destinations: string[]) {
+    const destination = destinations[0];
     const current = copying;
     if (current === undefined) {
-      if (photo !== undefined) {
-        // Its small copy is done as well.
-        settle(destination);
-        return;
-      }
       const plan = journal.photoDownload(destination, false);
-      photo = plan === undefined ? undefined : found.get(plan.hash);
-      if (
-        photo === undefined &&
-        plan !== undefined &&
-        (plan.file !== undefined || plan.replica !== undefined || !offline)
-      ) {
+      // Once the photo is there, its small copy is done as well.
+      if (photo === undefined && plan !== undefined && (!offline || atHand(plan))) {
         begin(plan, false);
         if (copying === undefined) {
           follow(destination, plan);
         }
         return;
       }
-      if (photo === undefined) {
-        progress.missing++;
-      }
-      settle(destination);
+      settle(destinations);
       return;
     }
     const result = current.copy.frame();
@@ -256,13 +276,9 @@ function createExport(
       file.close();
       put(plan, small, room.root(), "picture", type);
       room.remove("picture");
-    } else if (!small) {
-      progress.missing++;
-      settle(destination);
-      return;
     }
-    if (small) {
-      settle(destination);
+    if (small || photo === undefined) {
+      settle(destinations);
     } else {
       follow(destination, plan);
     }
@@ -294,7 +310,7 @@ function createExport(
       started = true;
       backup.days = saved.days;
       progress.missing = saved.unreadable;
-      waiting = photos ? shownPhotos(saved.days) : [];
+      waiting = photos ? photosOf(shownPhotos(saved.days)) : [];
       progress.photos = waiting.length;
       return "working";
     }

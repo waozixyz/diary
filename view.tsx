@@ -602,8 +602,8 @@ function writeDraft(value: string) {
 }
 
 /**
- * The app goes to the background, where it may end without another frame. Hand the
- * newest text to the storage now, behind a draft write that still runs there.
+ * The app goes to the background or its window closes: it may end without another frame.
+ * Hand the newest text to the storage now, behind a draft write that still runs there.
  */
 export function keepDiaryDraft() {
   if (draftThen !== undefined || (text.value === savedText && pendingSave === undefined)) {

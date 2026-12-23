@@ -161,8 +161,14 @@ function Diary() {
   );
 }
 
+/** Text typed since the last draft would otherwise go with the window. */
+function closeWindow(): boolean {
+  diary.keepDraft();
+  return true;
+}
+
 export default (
-  <window title="Diary" w={760} h={780}>
+  <window title="Diary" w={760} h={780} onCloseRequest={closeWindow}>
     <Diary />
   </window>
 );

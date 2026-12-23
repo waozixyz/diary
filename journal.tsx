@@ -11,7 +11,13 @@ import { t } from "./locale";
 import type { DiaryScope } from "./scope";
 import { startDiary } from "./standalone";
 import type { DiaryRuntime } from "./standalone";
-import { diaryDayDate, diaryDayOpen, diaryDaySaved, saveDiaryDay } from "./view";
+import {
+  diaryDayDate,
+  diaryDayOpen,
+  diaryDaySaved,
+  keepDiaryDraft,
+  saveDiaryDay
+} from "./view";
 
 function wideJournal(): boolean {
   return viewport().width >= 900;
@@ -36,6 +42,8 @@ export interface DiarySession {
   frame: () => boolean;
   /** When frame() has work again, in Date.now() milliseconds. */
   due: () => number;
+  /** Hands the newest text to the storage. Call it before the window closes. */
+  keepDraft: () => void;
   service: (request: string) => string;
   serviceFrame: () => boolean;
 }
@@ -177,6 +185,7 @@ export function createJournalSession(
     openDate,
     frame,
     due: () => (startupPending || requestedDay !== 0 ? 0 : diary.due()),
+    keepDraft: keepDiaryDraft,
     service: diary.service,
     serviceFrame: diary.serviceFrame
   };

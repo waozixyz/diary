@@ -51,7 +51,7 @@ Text saves after two seconds of idle time and before day navigation. Typing
 continues during pending writes. Navigation waits for those edits to save.
 While typing goes on, a draft of the open day is kept on the device at most
 two seconds after the first change it does not hold yet, and at once when the
-app goes to the background. The draft is one
+app goes to the background or its desktop window is closed. The draft is one
 account-scoped document beside the outbox, replaced atomically, never queued
 for upload, and removed once a version holds the same text. When a day opens
 after the app was closed with a newer draft, the draft becomes a normal
@@ -116,7 +116,10 @@ running transfers end at once; everything local works on, and what waits is
 sent after it returns `true` again. Spelling correction needs the network too.
 `../../ziran/tools/private-app python3 -B tools/check-sync-pause.py` tests this
 and needs `build/sync-pause-device`, built from `tools/check-sync-pause.tsx`
-with `--target native`. The account scope must match the Entity selection in the host's
+with `--target native`. Call `session.keepDraft()` in the window's
+`onCloseRequest` and before every other `close()`; a desktop program ends without
+another frame, and words typed in the last two seconds would be lost. The account
+scope must match the Entity selection in the host's
 storage. Local scope uses the historical Breeze `localUser`.
 
 Call `session.service(JSON.stringify({endpoint, scope, request}))` to submit
@@ -176,7 +179,12 @@ open journal to `createDiaryBackup`. Its jobs work in steps, one per frame.
 - `olderDiaryBackup` makes the same from the records of an older Breeze.
 
 Check it with `tools/check-backup.ts`, and between devices with
-`tools/check-backup-sync.py`.
+`tools/check-backup-sync.py`. That one uses a private node and up to three devices:
+photos and small copies that only the account has, the count of what is missing
+without a connection or on the node, drawings of two devices, repeated and
+interrupted imports. It compares every picture with its hash and requires that a
+repeated import or sync sends nothing. It needs `build/backup-sync-device` and
+`build/photo-sync-device`.
 
 ## Development
 
@@ -374,5 +382,11 @@ without a pause for 30 seconds, kills the portable image hard, starts it again
 and requires everything typed up to three seconds before (two for the draft,
 one for keys still queued) in the journal; `--kill-rounds N` kills it around
 its first and second draft write instead.
+`../../ziran/tools/private-app python3 -B tools/check-signed-in.py
+$PWD/build/diary-window` starts the app with a synthetic account and a private
+node. It types and closes the window at once, also without a connection, or
+minimizes it and kills the app two seconds later. The words must be there after a
+restart and on another device. It needs `build/photo-sync-device` and
+`build/sync-pause-device`.
 `../../ziran/tools/private-app ../../ziran/ziran run tools/check-draft.ts` checks draft
 recovery, synced versions, emptied days and the account-scoped draft document.
