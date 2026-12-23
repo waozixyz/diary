@@ -47,6 +47,10 @@ diary_check_spelling|Rechtschreibung korrigieren
 diary_insert_time|Uhrzeit einfügen
 diary_attach_photo|Foto anhängen
 diary_photo_unavailable|Dieses Foto ist nicht auf diesem Gerät. Es bleibt auf dem Gerät oder Knoten, der Fotos speichert.
+diary_photos_adding|Fotos werden hinzugefügt …
+diary_photos_smaller|Fotos werden kleiner und ohne Standort gespeichert. Die Originale bleiben, wie sie sind.
+diary_photo_format|Dieses Bild kann hier nicht gelesen werden. Wähle ein JPEG-, PNG- oder WebP-Bild.
+diary_photo_failed|Das Foto konnte nicht hinzugefügt werden.
 diary_spelling_title|Rechtschreibung mit KI korrigieren?
 diary_spelling_send|Wenn du auf die Sterne tippst, sendet Inner Breeze den Text dieses Eintrags zur Rechtschreibkorrektur mit GLM von Z.ai an api.waozi.xyz. Fotos werden nicht zur Prüfung gesendet.
 diary_spelling_usage|Jede Prüfung zählt zum kostenlosen täglichen KI-Kontingent deines Kontos. Änderungen kannst du rückgängig machen. Bei Ablehnung bleibt die KI aus.

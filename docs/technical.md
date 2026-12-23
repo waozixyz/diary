@@ -53,6 +53,13 @@ version; if another device changed the day since the draft began, both texts
 are kept, the synced one first.
 A failed save keeps the current entry and offers Retry.
 
+The photo button opens the system's picker for up to ten pictures; on a day with
+photos it is inside the gallery. Each picture is kept as an upright JPEG of at
+most 2560 pixels with a 512 pixel copy, without location or other metadata. The
+chosen file stays as it is. Both copies are named after their SHA-256 in a
+private folder of this journal, and the photo is an Entity photo record. Such a
+record stays on this device: photos added here are not uploaded yet.
+
 Photos appear inline. The gallery is available on days with photos or
 attachments. Choosing a photo inserts its Markdown at the retained caret and
 saves through the account outbox. Photos outside the viewport release their

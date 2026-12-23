@@ -47,6 +47,10 @@ diary_check_spelling|Corrigir ortografia
 diary_insert_time|Inserir horário
 diary_attach_photo|Anexar foto
 diary_photo_unavailable|Esta foto não está neste dispositivo. Ela fica no dispositivo ou nó que guarda as fotos.
+diary_photos_adding|Adicionando fotos…
+diary_photos_smaller|As fotos são salvas em tamanho menor e sem localização. Os originais não mudam.
+diary_photo_format|Esta imagem não pode ser lida aqui. Escolha uma imagem JPEG, PNG ou WebP.
+diary_photo_failed|Não foi possível adicionar a foto.
 diary_spelling_title|Corrigir a ortografia com IA?
 diary_spelling_send|Ao tocar nas estrelas, o Inner Breeze envia o texto desta entrada para api.waozi.xyz para correção ortográfica pelo GLM da Z.ai. A revisão não inclui fotos.
 diary_spelling_usage|Cada revisão usa parte da cota diária gratuita de IA da sua conta. Você pode desfazer as alterações. Se recusar, a IA continuará desativada.

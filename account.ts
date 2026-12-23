@@ -13,6 +13,8 @@ import { byteLength, encodeUtf8 } from "ziran/text/utf8";
 import { now } from "ziran/time/time";
 import { formatUtc } from "ziran/time/utc";
 import { resolvePhotoDownload } from "./attachments";
+import type { NewPhoto } from "./adding";
+import { photoFiles } from "./photo-files";
 import type { PhotoDownload } from "./attachments";
 import {
   diaryCellId,
@@ -20,6 +22,7 @@ import {
   diaryCollection,
   diaryFileKey,
   diaryFilePrefix,
+  dayName,
   writeDiaryDay
 } from "./changes";
 import { diaryFileNameValid } from "./embeds";
@@ -70,6 +73,13 @@ export interface DiaryJournal {
   day: (date: number) => { status: Status; document: string };
   dayPhotos: (date: number, text: string) => DiaryGalleryItem[];
   photoDownload: (destination: string, preview: boolean) => PhotoDownload | undefined;
+  /** The folder for new photos, or undefined where this device cannot keep any. */
+  photoRoot: () => string | undefined;
+  /** Records photos that were written into that folder; answers with their embeds. */
+  addPhotos: (
+    date: number,
+    items: NewPhoto[]
+  ) => { result: DiaryWrite; embeds: string[] };
   save: (
     date: number,
     base: string,
@@ -284,6 +294,7 @@ export function diaryAccount(
       secret[i] = 0;
     }
   }
+  const kept = photoFiles(scope.owner, scope.node);
   let generation = 0,
     server = 0,
     released = false,
@@ -518,6 +529,41 @@ export function diaryAccount(
     return readDay(files, date);
   }
 
+  // A photo added on this device is shown from its file, before and after its upload.
+  function keptPhoto(
+    destination: string,
+    preview: boolean,
+    row: RemoteWrite | undefined
+  ): PhotoDownload | undefined {
+    const hash = destination.slice(18, 82);
+    if (row === undefined || !photoAvailable(hash, row, undefined)) {
+      return undefined;
+    }
+    const photo = parseJson(row.document).value;
+    if (!isObject(photo)) {
+      return undefined;
+    }
+    const content = preview && isObject(photo.preview) ? photo.preview : photo;
+    if (
+      !photoHash(content.hash) ||
+      typeof content.size !== "number" ||
+      typeof content.type !== "string"
+    ) {
+      return undefined;
+    }
+    const file = kept.path(content.hash, content.size);
+    return file === undefined
+      ? undefined
+      : {
+          hash: content.hash,
+          type: content.type,
+          size: content.size,
+          app: "entity",
+          chunks: [],
+          file
+        };
+  }
+
   function photoDownload(
     destination: string,
     preview: boolean
@@ -536,6 +582,16 @@ export function diaryAccount(
         return item === undefined || item.row.deleted_at !== 0 ? undefined : item.value;
       }
     };
+    if (destination.slice(0, 7) === "photos/") {
+      const file = keptPhoto(
+        destination,
+        preview,
+        records.entity(destination.slice(18, 82))
+      );
+      if (file !== undefined) {
+        return file;
+      }
+    }
     if (photos !== undefined) {
       return photos.download(destination, preview, records);
     }
@@ -615,6 +671,118 @@ export function diaryAccount(
     return ready as Status;
   }
 
+  // One write at a time: START runs once the current one is finished.
+  function afterWriting(start: () => DiaryWrite): DiaryWrite {
+    let started: DiaryWrite | undefined;
+    return () => {
+      let result = started;
+      if (result === undefined) {
+        if (writing) {
+          return "pending";
+        }
+        result = start();
+        started = result;
+      }
+      if (typeof result === "string") {
+        return result as Status;
+      }
+      return (result as () => WriteStatus)();
+    };
+  }
+
+  function addPhotos(
+    date: number,
+    items: NewPhoto[]
+  ): { result: DiaryWrite; embeds: string[] } {
+    const day = dayName(date);
+    const folder =
+      "photos/" + day.slice(0, 4) + "/" + day.slice(5, 7) + "/" + day.slice(8) + "/";
+    return {
+      result: writing
+        ? afterWriting(() => recordPhotos(day, items))
+        : recordPhotos(day, items),
+      embeds: items.map((item) => folder + item.photo.file)
+    };
+  }
+
+  // The records stay on this device until their pictures are uploaded.
+  function recordPhotos(day: string, items: NewPhoto[]): DiaryWrite {
+    if (released) {
+      return "unavailable";
+    }
+    const saved = loadPending();
+    storageFailed = saved === undefined || !restore(saved);
+    if (storageFailed || saved === undefined || day === "") {
+      return "failed";
+    }
+    const pending = saved.value;
+    const retained = isObject(pending.retained) ? copyObject(pending.retained) : {};
+    let changed = false;
+    for (const { photo, preview } of items) {
+      const hash = photo.file.slice(0, 64);
+      const index = indexKey(photoCollection, hash);
+      const existing = visibleRows[index];
+      if (existing !== undefined && photoAvailable(hash, existing.row, undefined)) {
+        continue;
+      }
+      const time = now();
+      const updated = Math.max(
+        time * 1000,
+        existing === undefined ? 0 : existing.row.updated_at + 1000
+      );
+      // Out of the trash a photo keeps its name, tags and date. Its bytes were
+      // dropped there, so it names none until they are uploaded again.
+      const old =
+        existing === undefined || existing.row.deleted_at !== 0
+          ? undefined
+          : parseJson(existing.row.document).value;
+      const record: Record<string, unknown> = isObject(old) ? copyObject(old) : {};
+      delete record.trashed;
+      delete record.blobs;
+      record.hash = hash;
+      record.size = photo.bytes;
+      record.type = "image/jpeg";
+      record.width = photo.width;
+      record.height = photo.height;
+      record.preview = {
+        hash: preview.file.slice(0, 64),
+        size: preview.bytes,
+        type: "image/jpeg"
+      };
+      if (!isObject(old)) {
+        record.taken_at = time;
+        record.added_at = time;
+        record.day = day;
+      }
+      const row: RemoteWrite = {
+        collection: photoCollection,
+        id: hash,
+        updated_at: updated,
+        deleted_at: 0,
+        document: JSON.stringify(record)
+      };
+      retained[index] = row;
+      changed = true;
+    }
+    if (!changed) {
+      return "ok";
+    }
+    const next = enqueue(pending, []);
+    if (next === undefined) {
+      return "failed";
+    }
+    next.retained = retained;
+    const documents = project(rows, next);
+    if (documents === undefined) {
+      return "failed";
+    }
+    const content = JSON.stringify(next);
+    return writeDocument(outboxFile, content, saved.expected, () => {
+      projectedOutbox = content;
+      publish(documents);
+    });
+  }
+
   function save(
     date: number,
     base: string,
@@ -622,21 +790,7 @@ export function diaryAccount(
     handwriting?: DiaryInk[]
   ): DiaryWrite {
     if (writing) {
-      let retry: DiaryWrite | undefined;
-      return () => {
-        let result = retry;
-        if (result === undefined) {
-          if (writing) {
-            return "pending";
-          }
-          result = save(date, base, text, handwriting);
-          retry = result;
-        }
-        if (typeof result === "string") {
-          return result as Status;
-        }
-        return (result as () => WriteStatus)();
-      };
+      return afterWriting(() => save(date, base, text, handwriting));
     }
     if (released) {
       return "unavailable";
@@ -1179,6 +1333,7 @@ export function diaryAccount(
 
   function release() {
     released = true;
+    kept.close();
     if (photos !== undefined) {
       photos.release();
     }
@@ -1208,6 +1363,8 @@ export function diaryAccount(
     day,
     dayPhotos,
     photoDownload,
+    photoRoot: () => (released ? undefined : kept.root()),
+    addPhotos,
     save,
     draft,
     writeDraft,

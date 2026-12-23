@@ -38,3 +38,7 @@ diary_check_spelling|Helyesírás-ellenőrzés
 diary_insert_time|Idő beszúrása
 diary_attach_photo|Fénykép csatolása
 diary_photo_unavailable|A fénykép nem érhető el
+diary_photos_adding|Fényképek hozzáadása…
+diary_photos_smaller|A fényképek kisebb méretben, helyadatok nélkül kerülnek mentésre. Az eredetik nem változnak.
+diary_photo_format|Ez a kép itt nem olvasható. Válasszon JPEG-, PNG- vagy WebP-képet.
+diary_photo_failed|A fényképet nem sikerült hozzáadni.

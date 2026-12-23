@@ -47,6 +47,10 @@ diary_check_spelling|맞춤법 고치기
 diary_insert_time|시간 삽입
 diary_attach_photo|사진 첨부
 diary_photo_unavailable|이 사진은 이 기기에 없습니다. 사진을 보관하는 기기나 노드에 남아 있습니다.
+diary_photos_adding|사진을 추가하는 중…
+diary_photos_smaller|사진은 더 작게, 위치 정보 없이 저장됩니다. 원본은 그대로 유지됩니다.
+diary_photo_format|이 이미지는 여기서 읽을 수 없습니다. JPEG, PNG 또는 WebP 이미지를 선택하세요.
+diary_photo_failed|사진을 추가하지 못했습니다.
 diary_spelling_title|AI로 맞춤법을 교정할까요?
 diary_spelling_send|반짝이 아이콘을 누르면 Inner Breeze가 이 일기의 글을 api.waozi.xyz로 보내고 Z.ai의 GLM이 맞춤법을 교정합니다. 맞춤법 검사에 사진은 전송되지 않습니다.
 diary_spelling_usage|검사할 때마다 계정의 일일 무료 AI 사용량이 차감됩니다. 교정을 실행 취소할 수 있습니다. 거절하면 AI는 꺼진 상태로 유지됩니다.

@@ -38,3 +38,7 @@ diary_check_spelling|Проверка на правописа
 diary_insert_time|Вмъкване на час
 diary_attach_photo|Прикачване на снимка
 diary_photo_unavailable|Снимката е недостъпна
+diary_photos_adding|Adding photos…
+diary_photos_smaller|Photos are saved smaller, without location. The originals stay as they are.
+diary_photo_format|This picture can’t be read here. Choose a JPEG, PNG or WebP picture.
+diary_photo_failed|The photo could not be added.

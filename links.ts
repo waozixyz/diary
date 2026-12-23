@@ -2,6 +2,7 @@ import type { PhotoDownload } from "./attachments";
 import type { DiaryGalleryItem } from "./gallery";
 import { startDiaryPhoto } from "./photo";
 import type { PhotoAccess } from "./photo";
+import type { NewPhoto } from "./adding";
 import {
   discardDiaryDraft,
   followDiaryDraftWrite,
@@ -26,6 +27,11 @@ export interface DiaryLink {
   removeDraft?: () => DiaryWrite;
   dayPhotos?: (date: number, text: string) => DiaryGalleryItem[];
   photoDownload?: (destination: string, preview: boolean) => PhotoDownload | undefined;
+  photoRoot?: () => string | undefined;
+  addPhotos?: (
+    date: number,
+    items: NewPhoto[]
+  ) => { result: DiaryWrite; embeds: string[] };
 }
 
 function viewWrite(result: DiaryWrite): string | (() => string) {
@@ -59,6 +65,8 @@ export function diaryLinkProvider(
     let base = saved.document;
     const download = journal.photoDownload;
     const list = journal.dayPhotos;
+    const add = journal.addPhotos;
+    const folder = journal.photoRoot;
     const openPhoto =
       download === undefined
         ? undefined
@@ -95,7 +103,24 @@ export function diaryLinkProvider(
         ? undefined
         : (text) => (current() ? list(link.local_date, text) : []),
       refresh,
-      draftSlot(link.local_date)
+      draftSlot(link.local_date),
+      add === undefined || folder === undefined
+        ? undefined
+        : () => {
+            const root = current() ? folder() : undefined;
+            return root === undefined
+              ? undefined
+              : {
+                  root,
+                  save(items) {
+                    if (!current()) {
+                      return { result: "unavailable", embeds: [] };
+                    }
+                    const added = add(link.local_date, items);
+                    return { result: viewWrite(added.result), embeds: added.embeds };
+                  }
+                };
+          }
     );
     if (!opened) {
       return "failed";

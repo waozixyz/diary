@@ -1,6 +1,7 @@
 import type { ImageHandle } from "ziran";
 import {
   appendImage,
+  appendImageFile,
   appendRecordImage,
   beginChunk,
   beginImage,
@@ -37,9 +38,10 @@ export function startDiaryPhoto(
   edge = 0
 ): DiaryPhoto | undefined {
   const replica = plan.replica;
+  const local = replica !== undefined || plan.file !== undefined;
   if (
     !current() ||
-    (replica === undefined && (access === undefined || !plan.chunks.length))
+    (!local && (access === undefined || !plan.chunks.length))
   ) {
     return undefined;
   }
@@ -47,7 +49,7 @@ export function startDiaryPhoto(
     plan.type,
     plan.size,
     plan.hash,
-    replica === undefined ? "sealed" : "record",
+    local ? "record" : "sealed",
     edge
   );
   if (image === undefined) {
@@ -106,6 +108,9 @@ export function startDiaryPhoto(
     }
     if (state !== "fetching") {
       return false;
+    }
+    if (plan.file !== undefined) {
+      return appendImageFile(target, plan.file) ? finish() : failed();
     }
     if (replica !== undefined) {
       for (let part = 0; part < 32 && index < replica.count; part++) {

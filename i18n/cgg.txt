@@ -38,3 +38,7 @@ diary_check_spelling|Kebera empandiika
 diary_insert_time|Yongeraho eshaaha
 diary_attach_photo|Yongeraho ekishushani
 diary_photo_unavailable|Ekishushani tikiriho
+diary_photos_adding|Adding photos…
+diary_photos_smaller|Photos are saved smaller, without location. The originals stay as they are.
+diary_photo_format|This picture can’t be read here. Choose a JPEG, PNG or WebP picture.
+diary_photo_failed|The photo could not be added.

@@ -38,3 +38,7 @@ diary_check_spelling|Tarkista oikeinkirjoitus
 diary_insert_time|Lisää kellonaika
 diary_attach_photo|Liitä kuva
 diary_photo_unavailable|Kuva ei ole saatavilla
+diary_photos_adding|Lisätään kuvia…
+diary_photos_smaller|Kuvat tallennetaan pienempinä ja ilman sijaintia. Alkuperäiset säilyvät ennallaan.
+diary_photo_format|Tätä kuvaa ei voi lukea täällä. Valitse JPEG-, PNG- tai WebP-kuva.
+diary_photo_failed|Kuvaa ei voitu lisätä.

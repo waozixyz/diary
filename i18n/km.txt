@@ -38,3 +38,7 @@ diary_check_spelling|ពិនិត្យអក្ខរាវិរុទ្�
 diary_insert_time|បញ្ចូលពេលវេលា
 diary_attach_photo|ភ្ជាប់រូបថត
 diary_photo_unavailable|រូបថតមិនអាចប្រើបាន
+diary_photos_adding|Adding photos…
+diary_photos_smaller|Photos are saved smaller, without location. The originals stay as they are.
+diary_photo_format|This picture can’t be read here. Choose a JPEG, PNG or WebP picture.
+diary_photo_failed|The photo could not be added.

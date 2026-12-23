@@ -38,3 +38,7 @@ diary_check_spelling|Controlla ortografia
 diary_insert_time|Inserisci ora
 diary_attach_photo|Allega foto
 diary_photo_unavailable|Foto non disponibile
+diary_photos_adding|Aggiunta delle foto…
+diary_photos_smaller|Le foto vengono salvate più piccole e senza posizione. Gli originali non cambiano.
+diary_photo_format|Questa immagine non può essere letta qui. Scegli un’immagine JPEG, PNG o WebP.
+diary_photo_failed|Impossibile aggiungere la foto.

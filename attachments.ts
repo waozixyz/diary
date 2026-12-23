@@ -28,6 +28,8 @@ export interface PhotoDownload {
   chunks: { address: string; size: number; key: string; aad: string }[];
   // The consumer verifies the full content hash after streaming the parts.
   replica?: { count: number; part: (index: number) => string | undefined };
+  /** The picture as a file of this app; nothing needs to be fetched. */
+  file?: string;
 }
 
 export interface PhotoRecords {

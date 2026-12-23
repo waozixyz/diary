@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add photos to an entry, several at once. They are saved smaller, upright and without location, and also work without an account.
 - An open Diary uses almost no power while nothing changes.
 - A day edited in a second Diary window appears in the first one.
 - Correcting a word in the middle of an entry keeps the cursor there, also while Diary saves or another device changes the day.

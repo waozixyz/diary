@@ -12,7 +12,7 @@ import { diaryInk } from "./handwriting";
 import type { DiaryInk } from "./handwriting";
 import { HandwritingView } from "./handwriting-view";
 import { toolbarOrder, toolbarEnabled } from "./toolbar";
-import { bounds, focus, signal, viewport } from "ziran";
+import { bounds, focus, readData, signal, viewport, writeData } from "ziran";
 import type { Element } from "ziran";
 import { clockText, localMinute, now } from "ziran/time/time";
 import { Snackbar } from "ziran/mui/snackbar";
@@ -31,6 +31,8 @@ import type { DiaryGalleryItem } from "./gallery";
 import { diaryDayEntry, diaryPhotoLines, diaryPhotoReferences } from "./records";
 import type { DiaryPhotoReference } from "./records";
 import type { DiaryPhoto } from "./photo";
+import { startAddingPhotos } from "./adding";
+import type { PhotoAdding, PhotoProblem, PhotoTarget } from "./adding";
 import "./view.css";
 import { diaryTextHash } from "./drafts";
 
@@ -42,6 +44,7 @@ type OpenPhoto = (
   edge: number
 ) => DiaryPhoto | undefined;
 type ListDayPhotos = (text: string) => DiaryGalleryItem[];
+type OpenPhotoTarget = () => PhotoTarget | undefined;
 export interface DiaryDraftSlot {
   write: (text: string, known: string[]) => SaveResult;
   remove: () => SaveResult;
@@ -49,6 +52,7 @@ export interface DiaryDraftSlot {
 let saveDay: SaveDay | undefined;
 let openPhoto: OpenPhoto | undefined;
 let listDayPhotos: ListDayPhotos | undefined;
+let photoTarget: OpenPhotoTarget | undefined;
 let pendingSave: (() => string) | undefined;
 let pendingText = "";
 let savedText = "";
@@ -98,6 +102,13 @@ const references = signal<DiaryPhotoReference[]>([]),
 const dayGallery = signal<DiaryGalleryItem[] | undefined>(undefined);
 const gallerySize = 6;
 const thumbnailEdge = 240;
+const addingPhotos = signal<"" | "choosing" | "preparing">("");
+const photoProblem = signal<PhotoProblem>("");
+const smallerNotice = signal(false);
+const smallerSeen = "photos-smaller-v1";
+let adding: PhotoAdding | undefined;
+let nextAdding = 0;
+const addingInterval = 100;
 let galleryThumbs: (DiaryPhoto | undefined)[] = [];
 let nextThumb = 0;
 let editorState = richEditorState();
@@ -250,6 +261,59 @@ function frameThumbnails(): boolean {
   return changed;
 }
 
+function addPhotos(labels: DiaryLabels) {
+  const target = adding === undefined ? photoTarget?.() : undefined;
+  if (target === undefined) {
+    photoProblem.value = adding === undefined ? "failed" : "";
+    return;
+  }
+  photoProblem.value = "";
+  adding = startAddingPhotos(
+    { title: labels.attachment, confirm: labels.insertPhoto, cancel: labels.cancel },
+    target
+  );
+  addingPhotos.value = adding === undefined ? "" : "choosing";
+  if (adding === undefined) {
+    photoProblem.value = "failed";
+  }
+}
+
+function stopAdding() {
+  adding?.cancel();
+  adding = undefined;
+  addingPhotos.value = "";
+}
+
+// The pictures are in the entry as soon as they are on this device.
+function frameAdding(): boolean {
+  const current = adding;
+  if (current === undefined || Date.now() < nextAdding) {
+    return false;
+  }
+  nextAdding = Date.now() + addingInterval;
+  const shown = addingPhotos.value;
+  if (!current.frame()) {
+    addingPhotos.value = current.preparing() ? "preparing" : "choosing";
+    return shown !== addingPhotos.value;
+  }
+  adding = undefined;
+  addingPhotos.value = "";
+  photoProblem.value = current.problem();
+  const embeds = current.embeds();
+  if (embeds.length > 0 && readData("diary", smallerSeen, "") === "") {
+    writeData("diary", smallerSeen, "1");
+    smallerNotice.value = true;
+  }
+  for (const destination of embeds) {
+    const line = diaryEmbedLine(destination, "");
+    if (line !== undefined) {
+      richEditorCommand(editorState, "insertBlock", line);
+    }
+  }
+  persist();
+  return true;
+}
+
 function photoBusy(photo: DiaryPhoto | undefined): boolean {
   const state = photo?.status();
   return state === "fetching" || state === "decoding";
@@ -271,7 +335,8 @@ export function diaryPhotoDue(): number {
     }
   }
   const saveDue = saveAt === 0 ? Infinity : saveAt;
-  return Math.min(saveDue, draftDue());
+  const addingDue = adding === undefined ? Infinity : nextAdding;
+  return Math.min(saveDue, addingDue, draftDue());
 }
 
 /** When advanceDraft() has work again, in Date.now() milliseconds. */
@@ -294,7 +359,8 @@ export function diaryPhotoFrame(): boolean {
   const embedsChanged = checkPhotoLines && !diaryEditing() && refreshPhotoLines();
   const galleryChanged = frameThumbnails();
   const inlineChanged = frameInlinePhotos();
-  const photoChanged = embedsChanged || galleryChanged || inlineChanged;
+  const photosAdded = frameAdding();
+  const photoChanged = embedsChanged || galleryChanged || inlineChanged || photosAdded;
   // Saving shows only its failures; a save that works leaves the page as it is.
   const shownProblem = problem.value;
   advanceSave();
@@ -405,6 +471,9 @@ export function discardDiaryDraft() {
 }
 
 export function closeDiaryDay() {
+  stopAdding();
+  photoProblem.value = "";
+  photoTarget = undefined;
   handwriting.value = [];
   dayOpened = false;
   galleryAvailable.value = false;
@@ -448,7 +517,11 @@ export function diaryDayDate(): number {
 }
 
 export function diaryDaySaved(): boolean {
-  return pendingSave === undefined && (date.value === 0 || text.value === savedText);
+  return (
+    pendingSave === undefined &&
+    adding === undefined &&
+    (date.value === 0 || text.value === savedText)
+  );
 }
 
 export function saveDiaryDay(): boolean {
@@ -463,12 +536,17 @@ export function openDiaryDay(
   show?: OpenPhoto,
   list?: ListDayPhotos,
   refresh = false,
-  drafts?: DiaryDraftSlot
+  drafts?: DiaryDraftSlot,
+  target?: OpenPhotoTarget
 ): boolean {
   if (!refresh && day === date.value) {
     return day !== 0;
   }
-  if (saving.value || (date.value !== 0 && text.value !== savedText)) {
+  if (
+    saving.value ||
+    adding !== undefined ||
+    (date.value !== 0 && text.value !== savedText)
+  ) {
     return false;
   }
   const entry =
@@ -492,6 +570,7 @@ export function openDiaryDay(
   saveDay = save;
   openPhoto = show;
   listDayPhotos = list;
+  photoTarget = target;
   saved = entry.photos;
   galleryPage.value = 0;
   dayGallery.value = undefined;
@@ -642,7 +721,7 @@ function DiaryGalleryPhoto(props: {
       {source === undefined ? undefined : (
         <img className="diary-gallery-thumbnail" src={source} alt="" />
       )}
-      <span>{item.name === "" ? item.destination : item.name}</span>
+      <span>{item.name === "" && item.hash === "" ? item.destination : item.name}</span>
     </button>
   );
 }
@@ -708,6 +787,10 @@ export interface DiaryLabels {
   retry: string;
   close: string;
   unavailable: string;
+  adding: string;
+  smaller: string;
+  cancel: string;
+  photoProblem: (problem: PhotoProblem) => string;
   error: (status: string) => string;
 }
 
@@ -795,16 +878,29 @@ export function DiaryDayTools(props: { labels: DiaryLabels }) {
               }}
             />
           );
-        if (feature === "gallery")
-          return galleryAvailable.value || dayGallery.value !== undefined ? (
+        if (feature === "gallery") {
+          // One button for photos: the gallery where a day has some, else the picker.
+          if (galleryAvailable.value || dayGallery.value !== undefined) {
+            return (
+              <DiaryAction
+                id="diary-gallery-toggle"
+                icon="gallery"
+                label={labels.gallery}
+                selected={dayGallery.value !== undefined}
+                onClick={toggleGallery}
+              />
+            );
+          }
+          return photoTarget === undefined ? undefined : (
             <DiaryAction
-              id="diary-gallery-toggle"
-              icon="gallery"
-              label={labels.gallery}
-              selected={dayGallery.value !== undefined}
-              onClick={toggleGallery}
+              id="diary-add-photo"
+              icon="photo"
+              label={labels.attachment}
+              disabled={() => addingPhotos.value !== ""}
+              onClick={() => addPhotos(labels)}
             />
-          ) : undefined;
+          );
+        }
         return undefined;
       })}
     </div>
@@ -881,6 +977,17 @@ export function DiaryDayView(props: { labels: DiaryLabels }) {
     >
       {dayGallery.value !== undefined ? (
         <div id="diary-day-gallery" className="diary-editor-scroll">
+          <button
+            id="diary-add-photo"
+            when={photoTarget !== undefined}
+            disabled={addingPhotos.value !== ""}
+            onClick={() => {
+              toggleGallery();
+              addPhotos(labels);
+            }}
+          >
+            {labels.attachment}
+          </button>
           <p when={dayGallery.value.length === 0}>{labels.emptyGallery}</p>
           <div className="diary-gallery-items">
             {dayGalleryRows(dayGallery.value).map((item, index) => (
@@ -935,6 +1042,36 @@ export function DiaryDayNotices(props: { labels: DiaryLabels }) {
         onAction={retrySave}
         onClose={() => {
           problem.value = "";
+        }}
+      />
+      <Snackbar
+        id="diary-adding-notice"
+        open={() => addingPhotos.value === "preparing"}
+        message={() => labels.adding}
+        closeLabel={labels.close}
+        autoHideDuration={0}
+        action={() => labels.cancel}
+        onAction={stopAdding}
+        onClose={() => {}}
+      />
+      <Snackbar
+        id="diary-photos-smaller"
+        open={() => smallerNotice.value}
+        message={() => labels.smaller}
+        closeLabel={labels.close}
+        autoHideDuration={8000}
+        onClose={() => {
+          smallerNotice.value = false;
+        }}
+      />
+      <Snackbar
+        id="diary-photo-problem"
+        open={() => photoProblem.value !== ""}
+        message={() => labels.photoProblem(photoProblem.value)}
+        closeLabel={labels.close}
+        autoHideDuration={6000}
+        onClose={() => {
+          photoProblem.value = "";
         }}
       />
       <Snackbar

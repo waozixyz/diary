@@ -19,6 +19,11 @@ function editorLabels(locale: number): DiaryLabels {
     retry: t(locale, "diary_retry"),
     close: t(locale, "close_button"),
     unavailable: t(locale, "diary_photo_unavailable"),
+    adding: t(locale, "diary_photos_adding"),
+    smaller: t(locale, "diary_photos_smaller"),
+    cancel: t(locale, "cancel_button"),
+    photoProblem: (problem) =>
+      t(locale, problem === "format" ? "diary_photo_format" : "diary_photo_failed"),
     error: (status: string) =>
       t(locale, status === "conflict" ? "diary_conflict" : "results_write_failed")
   };
