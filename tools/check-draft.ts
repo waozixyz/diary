@@ -67,7 +67,17 @@ function recoveryChecks() {
   );
   const emptied = { date: day, text: "", known: [diaryTextHash(own)] };
   expect(recoveredDiaryText(emptied, own) === "", "an emptied day stays empty");
-  expect(recoveredDiaryText(emptied, synced) === synced, "emptying never removes a synced text");
+  expect(recoveredDiaryText(emptied, synced) === undefined, "emptying never removes a synced text");
+  const longer = draft.text + " at home";
+  expect(recoveredDiaryText(draft, longer) === undefined, "a longer version already holds the draft");
+  expect(
+    recoveredDiaryText(draft, "Before\n" + draft.text + "\nAfter") === undefined,
+    "a version holds the draft in its middle"
+  );
+  expect(
+    recoveredDiaryText({ date: day, text: longer, known: [] }, draft.text) === longer,
+    "a draft that holds the whole version replaces it"
+  );
   const decoded = decodeDiaryDraft(encodeDiaryDraft(draft));
   expect(
     decoded !== undefined &&
