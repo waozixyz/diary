@@ -14,6 +14,8 @@ import sys
 import tempfile
 import time
 
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+
 PROJECT = Path(__file__).resolve().parents[1]
 MESH = PROJECT.parent / 'mesh-server/mesh'
 BINARY = PROJECT / 'build/photo-sync-device'
@@ -67,7 +69,7 @@ def scenario(root):
         control = document(device, 'control.json')
         control.parent.mkdir(parents=True, exist_ok=True)
         control.write_text(json.dumps(dict(dict(mode=mode, origin=ORIGIN, day=DAY, wait=12000), **values)))
-        done = subprocess.run([str(BINARY)], env=dict(clean, XDG_DATA_HOME=str(root / device)),
+        done = subprocess.run([REFUSE, str(BINARY)], env=dict(clean, XDG_DATA_HOME=str(root / device)),
                               text=True, capture_output=True, timeout=40)
         assert done.returncode == 0, done.stdout[-1500:] + done.stderr[-1500:]
         return None if mode == 'init' else json.loads(document(device, 'result.json').read_text())

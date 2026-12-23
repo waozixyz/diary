@@ -101,9 +101,12 @@ def check_returns(step, root, folder):
           % len(extra - {expected}), flush=True)
 
 
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+
+
 def run(root, folder, command):
     """Drive a test image that reads steps from stdin after printing 'ready'."""
-    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as app:
+    with subprocess.Popen([REFUSE, *command], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as app:
         def line(timeout):
             deadline = time.monotonic() + timeout
             while True:

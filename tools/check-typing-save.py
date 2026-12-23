@@ -26,6 +26,8 @@ import time
 
 from journal_outbox import stored
 
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+
 TYPING = 30.0
 SAVED_WITHIN = 2.0
 KEY_QUEUE = 1.0
@@ -58,7 +60,7 @@ class Diary:
                                        timeout=timeout).strip()
 
     def start(self):
-        self.app = subprocess.Popen(self.command, env=self.env, start_new_session=True)
+        self.app = subprocess.Popen([REFUSE, *self.command], env=self.env, start_new_session=True)
         window = self.x('search', '--sync', '--onlyvisible', '--name', '^Diary$',
                         timeout=180).splitlines()[0]
         self.x('windowsize', '--sync', window, '390', '780', 'windowfocus', window)

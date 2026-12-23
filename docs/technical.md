@@ -169,9 +169,9 @@ Use `../../ziran/ziran update` from the Diary directory when intentionally
 refreshing its lock.
 
 Record and original ink compatibility checks run without a display or account:
-`../../ziran/ziran run tools/check-records.ts`. They cover vector validation,
-text edits retaining ink, older image attachment lists, v1 chunk reads and
-writes, and preservation of unrelated original fields.
+`../../ziran/tools/private-app ../../ziran/ziran run tools/check-records.ts`.
+They cover vector validation, text edits retaining ink, older image attachment
+lists, v1 chunk reads and writes, and preservation of unrelated original fields.
 
 ## Attribution
 
@@ -280,14 +280,11 @@ export function diaryEntryText(document: string, day: number): string | undefine
 Functional editor checks use the production entry point as one portable image,
 executed through the shared runner. From the Diary checkout, keep the image in
 the project's normal `build/` directory and launch it on a private test display.
-Set `DIARY_TEST_PROFILE` to an isolated test-data directory before launching:
+Give it folders, a display and a network of its own:
 
 ```sh
 ../../ziran/ziran build app.tsx --target zx -o build/diary.zx
-env -u DISPLAY -u WAYLAND_DISPLAY -u XAUTHORITY -u DBUS_SESSION_BUS_ADDRESS \
-  HARMONY_DESKTOP_RECOVERY=0 XDG_DATA_HOME="${DIARY_TEST_PROFILE:?Set an isolated test-data directory}" \
-  ZX_NAMESPACE_ROOT="$DIARY_TEST_PROFILE" \
-  xvfb-run -a ../../ziran/ziran run build/diary.zx
+../../ziran/tools/private-app ../../ziran/ziran run build/diary.zx
 ```
 
 Use an isolated test journal for typing, autosave, process restart and day
@@ -327,6 +324,6 @@ targets, and saves its final text once. `tools/check-typing-save.py` types
 without a pause for 30 seconds, kills the portable image hard, starts it again
 and requires everything typed up to three seconds before (two for the draft,
 one for keys still queued) in the journal; `--kill-rounds N` kills it around
-its first and second draft write instead. `ziran run tools/check-draft.ts`
-checks draft recovery, synced versions, emptied days and the account-scoped
-draft document.
+its first and second draft write instead.
+`../../ziran/tools/private-app ../../ziran/ziran run tools/check-draft.ts` checks draft
+recovery, synced versions, emptied days and the account-scoped draft document.

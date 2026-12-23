@@ -9,6 +9,8 @@ import time
 
 from journal_outbox import check_returns, stored
 
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+
 
 def check(binary, mode):
     env = dict(os.environ, HARMONY_DESKTOP_RECOVERY='0', XMODIFIERS='@im=none',
@@ -36,7 +38,7 @@ def check(binary, mode):
                                                    timeout=12).strip()
 
                 for reopen in (False, True):
-                    with subprocess.Popen([binary], env=env, stdout=subprocess.PIPE) as app:
+                    with subprocess.Popen([REFUSE, binary], env=env, stdout=subprocess.PIPE) as app:
                         try:
                             window = x('search', '--sync', '--onlyvisible', '--name', '^Diary$').splitlines()[0]
                             x('windowsize', '--sync', window, '390', '780', 'windowfocus', window)

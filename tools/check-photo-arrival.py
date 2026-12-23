@@ -30,7 +30,7 @@ def message_shown(path):
 
 
 def inside(image, snapshots):
-    app = subprocess.Popen([ZIRAN / 'ziran', 'run', image], stdout=subprocess.PIPE, text=True)
+    app = subprocess.Popen([ZIRAN / 'tools/refuse-user-data', ZIRAN / 'ziran', 'run', image], stdout=subprocess.PIPE, text=True)
     stop = threading.Timer(60, app.kill)
     stop.start()
     seen = []

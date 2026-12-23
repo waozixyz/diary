@@ -16,6 +16,8 @@ from Xlib import X, display, protocol
 from PIL import Image
 from journal_outbox import stored
 
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+
 
 def digest(path):
     with path.open("rb") as stream:
@@ -67,7 +69,7 @@ def main():
                 run = {}
                 report["runs"].append(run)
                 with tempfile.TemporaryFile(dir=temporary) as output:
-                    process = subprocess.Popen([package / "ziran-ui", "--config", config],
+                    process = subprocess.Popen([REFUSE, package / "ziran-ui", "--config", config],
                                                cwd=package, env=env, stdout=output,
                                                stderr=subprocess.STDOUT)
                     window = None
