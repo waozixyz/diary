@@ -38,6 +38,11 @@ lists and styled text. The rest of the entry stays formatted. Moving to another
 line or leaving the editor restores the formatting. The clock inserts a bold
 timestamp at the caret. Undo and redo are beside the date controls.
 
+The spelling check sends an entry only after the person agreed in its dialog. The
+agreement is stored per account on this device. `SpellingSetting` in
+`spelling-dialog.tsx`, shown on the account page, withdraws it, and the dialog asks
+again. `tools/check-spelling.ts` tests this without a network.
+
 The journal reads local entries while account sync runs in the background.
 The date header contains day navigation. The editor respects existing device
 preferences for tool order and visibility.

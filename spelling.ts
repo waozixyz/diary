@@ -63,11 +63,15 @@ interface Check {
 let account: Account | undefined;
 let pending: Check | undefined;
 let write: DocumentWrite | undefined;
+let withdrawal: DocumentWrite | undefined;
 let request: AccountRequestOperation | undefined;
 let restore: ((value: string) => string | undefined) | undefined;
 export const spellingDialog = signal(false);
 export const spellingStatus = signal("");
 export const spellingBusy = signal(false);
+/** An account that could check spelling is open, and whether it agreed. */
+export const spellingOffered = signal(false);
+export const spellingAgreed = signal(false);
 
 export function cancelSpelling() {
   request?.cancel();
@@ -83,6 +87,9 @@ export function cancelSpelling() {
 export function spellingAccount(value: Account | undefined) {
   cancelSpelling();
   account = value;
+  withdrawal = undefined;
+  spellingOffered.value = value !== undefined;
+  spellingAgreed.value = value !== undefined && agreed(value);
 }
 
 function finish(message: string) {
@@ -93,6 +100,34 @@ function finish(message: string) {
 
 function consentKey(a: Account) {
   return "spelling-consent." + a.keys.accountId;
+}
+
+function agreed(a: Account) {
+  // A read may still find the old agreement until its removal has settled.
+  if (withdrawal !== undefined) {
+    return false;
+  }
+  const stored = a.storage.read(consentKey(a));
+  return stored.ok && !stored.missing && stored.text === agreement;
+}
+
+/** Asks for the agreement before any check, or withdraws it. */
+export function allowSpelling(allowed: boolean) {
+  const a = account;
+  if (!a || !a.current() || account !== a || allowed === spellingAgreed.value) {
+    return;
+  }
+  cancelSpelling();
+  if (allowed) {
+    spellingDialog.value = true;
+    return;
+  }
+  withdrawal = a.storage.remove(consentKey(a));
+  if (withdrawal) {
+    spellingAgreed.value = false;
+  } else {
+    finish("diary_spelling_error");
+  }
 }
 
 function send() {
@@ -170,8 +205,8 @@ export function checkSpelling(
     return;
   }
   pending = { source: read(), read, apply };
-  const stored = a.storage.read(consentKey(a));
-  if (stored.ok && !stored.missing && stored.text === agreement) {
+  spellingAgreed.value = agreed(a);
+  if (spellingAgreed.value) {
     send();
   } else {
     spellingDialog.value = true;
@@ -180,7 +215,7 @@ export function checkSpelling(
 
 export function agreeSpelling() {
   const a = account;
-  if (!spellingDialog.value || !a || !a.current() || account !== a || !pending) {
+  if (!spellingDialog.value || !a || !a.current() || account !== a) {
     return;
   }
   spellingDialog.value = false;
@@ -193,15 +228,29 @@ export function agreeSpelling() {
 
 /** spellingFrame() waits for a saved agreement or a reply. */
 export function spellingWaiting(): boolean {
-  return write !== undefined || request !== undefined;
+  return write !== undefined || withdrawal !== undefined || request !== undefined;
 }
 
 export function spellingFrame(): boolean {
+  if (withdrawal) {
+    if (withdrawal.failed() || withdrawal.conflict()) {
+      withdrawal = undefined;
+      spellingAgreed.value = account !== undefined && agreed(account);
+      finish("diary_spelling_error");
+      return true;
+    }
+    if (!withdrawal.done()) {
+      return false;
+    }
+    withdrawal = undefined;
+  }
   if (write) {
     if (write.failed() || write.conflict()) {
       finish("diary_spelling_error");
     } else if (write.done()) {
       write = undefined;
+      spellingAgreed.value = true;
+      // Without an entry waiting, the agreement came from the settings.
       send();
     } else {
       return false;

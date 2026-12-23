@@ -14,3 +14,13 @@
   min-width: 64px;
   padding: 0 8px;
 }
+.diary-spelling-allowed {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.diary-spelling-allowed span {
+  flex: 1;
+  min-width: 0;
+}

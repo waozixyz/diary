@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The account page has a switch to withdraw the agreement to AI spelling correction. After that Diary asks again before it sends an entry.
 - Entries brought over from the older app show at once, not only after the next start.
 - Undo, redo and days that cannot be used have no border.
 - Photos from another device stay on this one, encrypted, and are there offline.
