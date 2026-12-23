@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Undo, redo and days that cannot be used have no border.
 - Add photos to an entry, several at once. They are saved smaller, upright and without location, and also work without an account.
 - Tap a photo to see it large or take it out of the entry; a photo no other entry shows goes to the trash for 30 days.
 - With an account, photos are encrypted, uploaded and shown on your other devices. They count toward your storage; when it is full they stay on the device.

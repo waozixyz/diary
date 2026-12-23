@@ -141,6 +141,7 @@
 .diary-journal .diary-icon-button:disabled,
 .diary-calendar-week > button:disabled {
   background: transparent;
+  border-color: transparent;
 }
 
 .diary-day {
