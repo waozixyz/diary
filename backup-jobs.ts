@@ -349,6 +349,10 @@ function createImport(
   const leftOut: DiaryBackupPhoto[] = [];
   /** Files that were not here before. */
   const written: string[] = [];
+  const savingPhotos: (() => BackupState)[] = [];
+  function keep(name: string, size: number) {
+    if (files.persist) savingPhotos.push(files.persist(name, size));
+  }
   const started = Date.now();
   let state: BackupState = "working";
   let waiting: DiaryBackupPhoto[] | undefined;
@@ -386,13 +390,15 @@ function createImport(
       return false;
     }
     written.push(file);
-    return from.archive.extractChecked(
+    const extracted = from.archive.extractChecked(
       from.folder + name,
       picture.size,
       picture.hash,
       root,
       file
     );
+    if (extracted) keep(file, picture.size);
+    return extracted;
   }
 
   /** One photo per call. False when it is damaged or there is no room for it. */
@@ -451,6 +457,12 @@ function createImport(
     if (!source.current()) {
       return end("failed");
     }
+    if (savingPhotos.length) {
+      const state = savingPhotos[0]();
+      if (state === "failed") return end("failed");
+      if (state === "done") savingPhotos.shift();
+      return "working";
+    }
     const writing = records;
     if (writing !== undefined) {
       const result = writing.work.frame();
@@ -462,6 +474,7 @@ function createImport(
         if (encodeHex(hash.finish()) !== photo.hash) {
           return end("failed");
         }
+        keep(photoFileName(photo.hash), photo.size);
       }
       return result === "failed" ? end("failed") : "working";
     }

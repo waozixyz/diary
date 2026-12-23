@@ -16,7 +16,7 @@
 - A photo that arrives after its entry, or comes back with Undo, appears by itself.
 - Tap a photo to see it large or take it out of the entry; a photo no other entry shows goes to the trash for 30 days.
 - With an account, photos are encrypted, uploaded and shown on your other devices. They count toward your storage; when it is full they stay on the device.
-- Breeze can put all entries with their photos into a file and add those of one.
+- Breeze can export and import Diary entries with photos. Imported photos stay available in the browser after a reload.
 - An open Diary uses almost no power while nothing changes.
 - A day edited in a second Diary window appears in the first one.
 - Correcting a word in the middle of an entry keeps the cursor there, also while Diary saves or another device changes the day.

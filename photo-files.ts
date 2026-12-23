@@ -1,5 +1,7 @@
 import { sha256 } from "ziran/crypto/sha256";
-import { fileLibrary } from "ziran/files/workspace";
+import { Platform } from "ziran/react/native";
+import { browserPhotos } from "./browser-photos";
+import { fileLibrary, workspace } from "ziran/files/workspace";
 import type { FileReader, FileWriter, Workspace } from "ziran/files/workspace";
 
 /** Parts of fetched pictures, kept as the account's storage sent them: encrypted. */
@@ -26,7 +28,8 @@ export function photoFileName(hash: string): string {
 
 /** The pictures one journal keeps on this device, each named after its SHA-256. */
 export interface PhotoFiles {
-  /** Undefined where the system offers no folder that lasts, such as in a browser. */
+  /** Browser imports wait for these writes before making photos visible. */
+  persist?: (name: string, size: number) => () => "working" | "done" | "failed";
   root: () => string | undefined;
   /** The whole picture, or undefined when it is not here. */
   path: (hash: string, size: number) => string | undefined;
@@ -41,6 +44,8 @@ export interface PhotoFiles {
 }
 
 export function photoFiles(owner: string, node: string): PhotoFiles {
+  const namespace = "diary-" + sha256(owner + "\n" + node).slice(0, 40);
+  const browser = Platform.OS === "web" ? browserPhotos(namespace) : undefined;
   let library: Workspace | undefined;
   let unavailable = false;
 
@@ -48,7 +53,7 @@ export function photoFiles(owner: string, node: string): PhotoFiles {
   function folder(): Workspace | undefined {
     if (library === undefined && !unavailable) {
       try {
-        library = fileLibrary("diary-" + sha256(owner + "\n" + node).slice(0, 40));
+        library = browser ? workspace(namespace) : fileLibrary(namespace);
       } catch {
         unavailable = true;
       }
@@ -72,13 +77,20 @@ export function photoFiles(owner: string, node: string): PhotoFiles {
       file.close();
       return complete ? files.root() + "/" + name : undefined;
     } catch {
-      return undefined;
+      return browser?.restore(files, name, size)
+        ? files.root() + "/" + name
+        : undefined;
     }
   }
 
   function remove(name: string) {
     try {
-      folder()?.remove(name);
+      const files = folder();
+      if (files && browser && name.endsWith(".jpg")) {
+        const size = files.list().find((item) => item.name === name)?.size;
+        if (size !== undefined) browser.remove(name, size);
+      }
+      files?.remove(name);
     } catch {
       // It was never written.
     }
@@ -130,6 +142,13 @@ export function photoFiles(owner: string, node: string): PhotoFiles {
   }
 
   return {
+    persist: browser
+      ? (name, size) => {
+          const files = folder();
+          if (!files) throw new Error("Photo folder closed");
+          return browser.save(files, name, size);
+        }
+      : undefined,
     root: () => folder()?.root(),
     path: (hash, size) => whole(photoFileName(hash), size),
     create: (name, size) => folder()?.create(name, size),
