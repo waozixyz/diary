@@ -382,12 +382,23 @@ export function diaryDays(
   mediaExists: (hash: string) => boolean,
   photoDays?: number[]
 ): number[] {
+  const scan = scanDiaryDays(files, mediaExists, photoDays);
+  scan.step(0);
+  return scan.days;
+}
+
+/** Build the linked-day index before publishing a large journal in one write. */
+export function scanDiaryDays(
+  files: Record<string, string>,
+  mediaExists: (hash: string) => boolean,
+  photoDays?: number[]
+) {
   const days: number[] = [];
   const keys = Object.keys(files);
-  for (let index = 0; index < keys.length; index++) {
-    const key = keys[index];
+  let at = 0;
+  function visit(key: string) {
     if (!hasTextPrefix(key, DIARY_FILE_PREFIX)) {
-      continue;
+      return;
     }
     const name = key.slice(DIARY_FILE_PREFIX.length);
     const nameBytes = encodeUtf8(name);
@@ -399,17 +410,16 @@ export function diaryDays(
       }
     }
   }
-  // Insertion sort, oldest first: the Ziran checker has no Array.sort.
-  for (let index = 1; index < days.length; index++) {
-    const day = days[index];
-    let before = index - 1;
-    while (before >= 0 && days[before] > day) {
-      days[before + 1] = days[before];
-      before--;
+  function step(budget: number): boolean {
+    const start = Date.now();
+    while (at < keys.length) {
+      visit(keys[at++]);
+      if (budget > 0 && Date.now() - start >= budget) return false;
     }
-    days[before + 1] = day;
+    days.sort((left, right) => left - right);
+    return true;
   }
-  return days;
+  return { days, step };
 }
 
 // The day's verified JSON document bytes as text, or undefined when the day

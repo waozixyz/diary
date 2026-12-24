@@ -172,23 +172,37 @@ export function backupDays(
   files: Record<string, string>,
   updated: (key: string) => number
 ): { days: DiaryBackupDay[]; unreadable: number } {
+  const scan = scanBackupDays(files, updated);
+  scan.step(0);
+  return scan.result;
+}
+
+/** Walk an immutable journal snapshot. A zero budget drains it synchronously. */
+export function scanBackupDays(
+  files: Record<string, string>,
+  updated: (key: string) => number,
+  seen?: (hash: string) => void
+) {
+  const keys = Object.keys(files);
+  let at = 0;
   const days: DiaryBackupDay[] = [];
-  let unreadable = 0;
-  for (const key of Object.keys(files)) {
+  const result = { days, unreadable: 0 };
+  function visit(key: string) {
     const date = diaryFileDate(key),
       version = date === 0 ? undefined : dayVersion(files[key]);
     if (date === 0) {
-      continue;
+      return;
     }
     const document = diaryDay(files, date);
     const entry = document === undefined ? undefined : diaryDayEntry(document, date);
     if (document === undefined || entry === undefined || version === undefined) {
-      unreadable++;
-      continue;
+      result.unreadable++;
+      return;
     }
     const text = diaryEntryMarkdown(entry.text, entry.photos),
       handwriting = diaryInk(document);
     if (text !== "" || handwriting.length > 0) {
+      seen?.(version.hash);
       days.push({
         date,
         updated: updated(key),
@@ -198,8 +212,16 @@ export function backupDays(
       });
     }
   }
-  days.sort((left, right) => left.date - right.date);
-  return { days, unreadable };
+  function step(budget: number): boolean {
+    const start = Date.now();
+    while (at < keys.length) {
+      visit(keys[at++]);
+      if (budget > 0 && Date.now() - start >= budget) return false;
+    }
+    days.sort((left, right) => left.date - right.date);
+    return true;
+  }
+  return { step, result };
 }
 
 export function writeDiaryBackup(backup: DiaryBackup): string {

@@ -10,6 +10,7 @@ import type {
   DiaryBackupPlan,
   DiaryBackupPlanner,
   DiaryBackupSource,
+  DiaryJournal,
   DiaryWrite
 } from "./account";
 import { resolvePhotoDownload } from "./attachments";
@@ -91,6 +92,10 @@ export interface DiaryImport extends BackupJob {
 export interface DiaryBackupAccess {
   current: () => boolean;
   count: () => { days: number; photos: number; photoBytes: number };
+  countJob: () => {
+    step: () => BackupState;
+    result: { days: number; photos: number; photoBytes: number };
+  };
   /** Adds Diary's files under FOLDER, a name that ends in "/". */
   write: (zip: BackupWriter, folder: string, photos: boolean) => DiaryExport;
   /** Undefined for damaged files. */
@@ -153,6 +158,7 @@ function createExport(
   const places = new Map<string, string>();
   let state: BackupState = "working";
   let started = false;
+  let scan: ReturnType<DiaryJournal["scanBackup"]>;
   /** The places of each photo that is still to come. */
   let waiting: string[][] = [];
   let pages = 0;
@@ -328,13 +334,14 @@ function createExport(
       return end("failed");
     }
     if (!started) {
-      if (!source.saved()) {
-        return "working";
+      if (!scan) {
+        if (!source.saved()) return "working";
+        scan = journal.scanBackup(true);
+        if (!scan) return end("failed");
       }
-      const saved = journal.backupDays();
-      if (saved === undefined) {
-        return end("failed");
-      }
+      if (!scan.step(10)) return "working";
+      const saved = scan.result;
+      scan = undefined;
       started = true;
       backup.days = saved.days;
       progress.days = saved.days.length;
@@ -626,7 +633,9 @@ function createImport(
     if (planner === undefined) {
       return { state: end("failed"), progressed: false };
     }
-    const { result, plan } = planner.import(placed, leftOut);
+    const prepared = planner.import(placed, leftOut);
+    if (!prepared) return { state: "working", progressed: false };
+    const { result, plan } = prepared;
     write = result;
     if (plan !== undefined) {
       added.days = plan.added + plan.updated + (restore ? plan.deleted : 0);
@@ -671,20 +680,47 @@ function createImport(
 export function createDiaryBackup(source: DiaryBackupSource): DiaryBackupAccess {
   const { journal } = source;
 
-  function count() {
-    const days = journal.backupDays()?.days ?? [];
-    const sizes = new Map<string, number>();
-    for (const destination of shownPhotos(days)) {
-      const plan = journal.photoDownload(destination, false);
-      if (plan !== undefined) {
-        sizes.set(plan.hash, plan.size);
+  function countJob() {
+    const seen = new Set<string>();
+    const hashes = new Set<string>();
+    const result = { days: 0, photos: 0, photoBytes: 0 };
+    let scan: ReturnType<DiaryJournal["scanBackup"]>;
+    let days: DiaryBackupDay[] | undefined;
+    let at = 0;
+    function step(): BackupState {
+      if (!source.current()) return "failed";
+      if (!days) {
+        scan = scan ?? journal.scanBackup(false);
+        if (!scan) return "failed";
+        if (!scan.step(10)) return "working";
+        days = scan.result.days;
+        result.days = days.length;
+        scan = undefined;
+        if (days.length) return "working";
       }
+      const start = Date.now();
+      while (at < days.length) {
+        for (const { destination } of diaryPhotoReferences(days[at++].text, [])) {
+          if (seen.has(destination)) continue;
+          seen.add(destination);
+          const photo = journal.photoDownload(destination, false);
+          if (!photo || hashes.has(photo.hash)) continue;
+          hashes.add(photo.hash);
+          result.photos++;
+          result.photoBytes += photo.size;
+        }
+        if (Date.now() - start >= 10) return "working";
+      }
+      return "done";
     }
-    return {
-      days: days.length,
-      photos: sizes.size,
-      photoBytes: [...sizes.values()].reduce((sum, size) => sum + size, 0)
-    };
+    return { step, result };
+  }
+
+  function count() {
+    const job = countJob();
+    let state = job.step();
+    while (state === "working") state = job.step();
+    return state === "done" ? job.result : { days: 0, photos: 0, photoBytes: 0 };
   }
 
   function read(archive: BackupArchive, folder: string): DiaryBackup | undefined {
@@ -711,6 +747,7 @@ export function createDiaryBackup(source: DiaryBackupSource): DiaryBackupAccess 
   return {
     current: source.current,
     count,
+    countJob,
     write: (zip, folder, photos) => createExport(source, zip, folder, photos),
     read,
     plan: journal.planBackup,

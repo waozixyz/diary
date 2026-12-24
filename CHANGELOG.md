@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- You can cancel a large restore while Diary compares days or copies photos, before it saves any entries.
+- Large backups stay responsive while counting days. You can cancel a restore until the final save.
 - Large diaries sync in fewer requests, with smaller batches when the server refuses one.
 - The last words typed are kept when Diary goes to the background and is closed there at once.
 - On a computer, the last words typed are kept when the window is closed right after them.

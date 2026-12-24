@@ -399,6 +399,18 @@ function damage(): void {
   same("nothing changed", JSON.stringify(two.files), before);
   same("no photos", String(two.pictures()), "0");
 
+  // Once all photos are placed, preparing the next calendar must remain private.
+  const late = two.start("slow.zip");
+  while (late.progress.done < 12) same("before final save", late.step(), "working");
+  same("prepare outbox", late.step(), "working");
+  same("prepare index", late.step(), "working");
+  same("no early commit", JSON.stringify(two.files), before);
+  same("no early day", two.text(20250401), "");
+  late.stop();
+  same("stop before commit", late.step(), "failed");
+  same("no partial journal", JSON.stringify(two.files), before);
+  same("no retained files", String(two.pictures()), "0");
+
   // A kill after the photos: the same import later finds and uses them.
   const killed = two.start("slow.zip");
   duringPhotos(killed);
@@ -519,7 +531,11 @@ function many(): void {
     print(what + " " + (Date.now() - start) + " ms");
   };
   timed("count", () => {
-    one.backup.count();
+    const counting = one.backup.countJob();
+    spread("count", steps(counting));
+    same("all days counted", String(counting.result.days), "200");
+    same("all photos counted", String(counting.result.photos), "200");
+    same("all bytes counted", String(counting.result.photoBytes), String(200 * size));
   });
   timed("export 200 photos", () => {
     one.export("many.zip");

@@ -41,7 +41,7 @@ import {
   writeDiaryDay
 } from "./changes";
 import { mergeDiaryInk, mergeDiaryText, writtenWithout } from "./merge";
-import { backupDays, joinBackupDay, movedPhotos, photoDetails } from "./backup";
+import { scanBackupDays, joinBackupDay, movedPhotos, photoDetails } from "./backup";
 import type { DiaryBackup, DiaryBackupDay, DiaryBackupPhoto } from "./backup";
 import type { DiaryFile } from "./changes";
 import { diaryFileNameValid } from "./embeds";
@@ -58,7 +58,7 @@ import {
 import {
   diaryDay,
   diaryDayEntry,
-  diaryDays,
+  scanDiaryDays,
   diaryPhotoLines,
   diaryPhotoReferences
 } from "./records";
@@ -85,6 +85,8 @@ import type { DiaryInk } from "./handwriting";
 export type DiaryWrite = Status | (() => WriteStatus);
 export type DiaryImportStatus =
   "pending" | "ok" | "retry" | "unavailable" | "invalid" | "conflict" | "failed";
+type Projection = { source: Record<string, Cell>; waiting: boolean };
+type PreparedImport = { result: DiaryWrite; plan: DiaryBackupPlan | undefined };
 type SavedOutbox = { value: Outbox; expected: DocumentVersion };
 
 /** What a backup would change here. */
@@ -120,13 +122,13 @@ export interface DiaryBackupPlanner {
   step: () => "working" | "done" | "failed";
   /** What the import would change here; defined only after "done". */
   plan: () => DiaryBackupPlan | undefined;
-  /** Adds all days in one write, together with the photos in PLACED, whose files
-      are in the folder. "conflict" when the plan went stale, something else was
-      saved in between or the days show a photo that is neither placed nor left out. */
+  /** Returns undefined while preparing the index. Adds all days in one write
+      together with the photos already in the folder. A conflict means the plan
+      went stale or a photo was neither placed nor left out. */
   import: (
     placed: DiaryBackupPhoto[],
     leftOut: DiaryBackupPhoto[]
-  ) => { result: DiaryWrite; plan: DiaryBackupPlan | undefined };
+  ) => PreparedImport | undefined;
 }
 
 export interface DiaryJournal {
@@ -173,6 +175,8 @@ export interface DiaryJournal {
   photoFiles: PhotoFiles;
   /** What the record of a photo says besides its files. */
   photoDetails: (hash: string) => Record<string, unknown>;
+  /** Capture the documents and timestamps of one revision before iterating. */
+  scanBackup: (exporting: boolean) => ReturnType<typeof scanBackupDays> | undefined;
   /** Every day with something in it; undefined while the journal can't be read. */
   backupDays: () => { days: DiaryBackupDay[]; unreadable: number } | undefined;
   /** RESTORE also brings back days that were emptied here since. */
@@ -470,10 +474,10 @@ export function diaryAccount(
   function project(
     source: Record<string, Cell>,
     pending: Outbox
-  ): Record<string, Cell> | undefined {
+  ): Projection | undefined {
     const projected = copyObject(source) as Record<string, Cell>;
     const retained = pending.retained;
-    photosWaiting = isObject(pending.unused) && Object.keys(pending.unused).length > 0;
+    let waiting = isObject(pending.unused) && Object.keys(pending.unused).length > 0;
     if (isObject(retained)) {
       const keys = Object.keys(retained);
       for (let i = 0; i < keys.length; i++) {
@@ -484,8 +488,8 @@ export function diaryAccount(
           return undefined;
         }
         const photo = item.row.collection === photoCollection;
-        photosWaiting =
-          photosWaiting || (photo && !item.row.document.includes('"trashed":true'));
+        waiting =
+          waiting || (photo && !item.row.document.includes('"trashed":true'));
         // A photo added here stays, even if another device threw it away later.
         if (
           existing === undefined ||
@@ -509,7 +513,7 @@ export function diaryAccount(
         projected[key] = item;
       }
     }
-    return projected;
+    return { source: projected, waiting };
   }
 
   function dayFiles(source: Record<string, Cell>): Record<string, string> {
@@ -562,10 +566,10 @@ export function diaryAccount(
     return result;
   }
 
-  function publish(source: Record<string, Cell>) {
+  function indexDays(source: Record<string, Cell>) {
     const documents = dayFiles(source);
     const photoDays: number[] = [];
-    qualified = diaryDays(
+    const scan = scanDiaryDays(
       documents,
       (hash) => {
         const entity = source[indexKey(photoCollection, hash)];
@@ -578,11 +582,18 @@ export function diaryAccount(
       },
       photoDays
     );
-    photosCount = photoDays.length;
-    files = documents;
-    visibleRows = source;
+    return { documents, photoDays, scan };
+  }
+
+  function publish(projection: Projection, prepared?: ReturnType<typeof indexDays>) {
+    const index = prepared ?? indexDays(projection.source);
+    if (!prepared) index.scan.step(0);
+    qualified = index.scan.days;
+    photosCount = index.photoDays.length;
+    files = index.documents;
+    visibleRows = projection.source;
     trashedInUse = local ? [] : trashedPhotosInUse();
-    photosWaiting = photosWaiting || trashedInUse.length > 0;
+    photosWaiting = projection.waiting || trashedInUse.length > 0;
     gallery = undefined;
     generation++;
   }
@@ -1116,18 +1127,28 @@ export function diaryAccount(
     }
   }
 
+  function updatedOutbox(
+    saved: SavedOutbox,
+    changes: Write[],
+    fields: Record<string, unknown>
+  ): Outbox | undefined {
+    const next = enqueue(saved.value, changes);
+    if (next === undefined) {
+      return undefined;
+    }
+    for (const key of Object.keys(fields)) {
+      next[key] = fields[key];
+    }
+    return next;
+  }
+
   function changedOutbox(
     saved: SavedOutbox,
     changes: Write[],
     fields: Record<string, unknown>
   ): DiaryWrite {
-    const next = enqueue(saved.value, changes);
-    if (next === undefined) {
-      return "failed";
-    }
-    for (const key of Object.keys(fields)) {
-      next[key] = fields[key];
-    }
+    const next = updatedOutbox(saved, changes, fields);
+    if (!next) return "failed";
     const documents = project(rows, next);
     if (documents === undefined) {
       return "failed";
@@ -1594,16 +1615,22 @@ export function diaryAccount(
     }
   }
 
-  function exportDays(): ReturnType<DiaryJournal["backupDays"]> {
-    if (released || currentOutbox() === undefined) {
-      return undefined;
-    }
-    const result = backupDays(
+  function scanBackup(exporting: boolean) {
+    if (released || currentOutbox() === undefined) return undefined;
+    const snapshot = visibleRows;
+    return scanBackupDays(
       files,
-      (key) => visibleRows[indexKey(diaryCollection, key)].row.updated_at
+      (key) => snapshot[indexKey(diaryCollection, key)].row.updated_at,
+      (hash) => {
+        if (exporting) delete unseen[hash];
+      }
     );
-    seenInBackup(result.days.map((day) => day.date));
-    return result;
+  }
+
+  function exportDays(): ReturnType<DiaryJournal["backupDays"]> {
+    const scan = scanBackup(true);
+    scan?.step(0);
+    return scan?.result;
   }
 
   function planBackup(
@@ -1629,32 +1656,34 @@ export function diaryAccount(
     if (saved === undefined || merge === undefined) {
       return { result: "failed", plan: undefined };
     }
-    return importMerge(saved, merge, backup, restore, placed, leftOut);
+    const advance = prepareImport(saved, merge, backup, placed, leftOut);
+    let status = advance();
+    while (status === undefined) status = advance();
+    return { result: status as DiaryWrite, plan: merge.plan };
   }
 
-  /** All or nothing: one write brings the days of the merge and the photos of
-      PLACED, whose files are in the folder, into the outbox that SAVED holds. */
-  function importMerge(
+  /** Build the next outbox and its linked-day index privately. No write starts
+      until the last call, and the complete journal still commits in one CAS. */
+  function prepareImport(
     saved: SavedOutbox,
     merge: BackupMerge,
     backup: DiaryBackup,
-    restore: boolean,
     placed: DiaryBackupPhoto[],
     leftOut: DiaryBackupPhoto[]
-  ): { result: DiaryWrite; plan: DiaryBackupPlan | undefined } {
+  ): () => DiaryWrite | undefined {
     const { plan, dates } = merge;
     const pending = saved.value;
     const photos = plan.photos.filter((photo) => !leftOut.includes(photo));
     const seconds = nextSecond(pending, merge.previous);
     if (seconds === undefined) {
-      return { result: "failed", plan };
+      return () => "failed";
     }
     if (photos.some((photo) => !placed.includes(photo))) {
-      return { result: "conflict", plan };
+      return () => "conflict";
     }
-    seenInBackup(backup.days.map((day) => day.date));
     if (dates.length === 0 && photos.length === 0) {
-      return { result: "ok", plan };
+      seenInBackup(backup.days.map((day) => day.date));
+      return () => "ok";
     }
     const retained = isObject(pending.retained) ? copyObject(pending.retained) : {};
     for (const photo of photos) {
@@ -1686,7 +1715,27 @@ export function diaryAccount(
       }
       fields.drafts = drafts;
     }
-    return { result: changedOutbox(saved, writes, fields), plan };
+    const next = updatedOutbox(saved, writes, fields);
+    if (!next) return () => "failed";
+    let projection: Projection | undefined;
+    let index: ReturnType<typeof indexDays> | undefined;
+    return () => {
+      if (!projection || !index) {
+        projection = project(rows, next);
+        if (!projection) return "failed";
+        index = indexDays(projection.source);
+        return undefined;
+      }
+      if (!index.scan.step(10)) return undefined;
+      const ready = projection;
+      const prepared = index;
+      const content = JSON.stringify(next);
+      seenInBackup(backup.days.map((day) => day.date));
+      return writeDocument(outboxFile, content, saved.expected, () => {
+        projectedOutbox = content;
+        publish(ready, prepared);
+      });
+    };
   }
 
   // A save or sync between slices invalidates all decisions about the old journal.
@@ -1703,6 +1752,7 @@ export function diaryAccount(
     let at = 0;
     let snapshot = generation;
     let ready = false;
+    let preparing: ReturnType<typeof prepareImport> | undefined;
 
     function restart() {
       merge = newBackupMerge();
@@ -1710,6 +1760,7 @@ export function diaryAccount(
       at = 0;
       snapshot = generation;
       ready = false;
+      preparing = undefined;
     }
 
     function step(): "working" | "done" | "failed" {
@@ -1742,19 +1793,24 @@ export function diaryAccount(
     function importPlanned(
       placed: DiaryBackupPhoto[],
       leftOut: DiaryBackupPhoto[]
-    ): { result: DiaryWrite; plan: DiaryBackupPlan | undefined } {
+    ): PreparedImport | undefined {
       if (writing() || released) {
         return { result: released ? "unavailable" : "conflict", plan: undefined };
       }
-      const saved = currentOutbox();
-      if (saved === undefined) {
-        return { result: "failed", plan: undefined };
+      if (!preparing) {
+        const saved = currentOutbox();
+        if (!saved) return { result: "failed", plan: undefined };
+        if (ready && snapshot === generation) {
+          preparing = prepareImport(saved, merge, backup, placed, leftOut);
+          return undefined;
+        }
       }
-      if (!ready || snapshot !== generation) {
+      if (!preparing || !ready || snapshot !== generation) {
         // What was published since the plan has to be merged in again.
         return { result: "conflict", plan: undefined };
       }
-      return importMerge(saved, merge, backup, restore, placed, leftOut);
+      const result = preparing();
+      return result === undefined ? undefined : { result, plan: merge.plan };
     }
 
     return {
@@ -2372,6 +2428,7 @@ export function diaryAccount(
       const old = legacy === undefined ? undefined : parseJson(legacy.value).value;
       return photoDetails(rowPhoto(entity) ?? (isObject(old) ? old : {}));
     },
+    scanBackup,
     backupDays: exportDays,
     planBackup,
     importBackup,
