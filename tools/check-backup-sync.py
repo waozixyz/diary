@@ -254,6 +254,72 @@ def in_account_only(account):
     return 'PASS photos, small copies and drawings of an account are fetched, counted and joined once'
 
 
+def refused_upload(account):
+    """the node refuses the first upload after a restore"""
+    from http.client import HTTPConnection
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    batches = []
+
+    class Gate(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def forward(self):
+            body = self.rfile.read(int(self.headers.get('Content-Length', '0')))
+            if self.path == '/api/v1/sync':
+                rows = json.loads(body).get('encrypted_records', [])
+                if rows:
+                    batches.append(len(rows))
+                    if len(batches) == 1:
+                        self.send_response(413)
+                        self.send_header('Content-Length', '0')
+                        self.end_headers()
+                        return
+            node = HTTPConnection('127.0.0.1', account.port, timeout=10)
+            try:
+                node.request(self.command, self.path, body, dict(self.headers))
+                reply = node.getresponse()
+                data = reply.read()
+                self.send_response(reply.status)
+                for name, value in reply.getheaders():
+                    if name.lower() not in ('connection', 'transfer-encoding', 'content-length'):
+                        self.send_header(name, value)
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            except (BrokenPipeError, ConnectionResetError):
+                # The short-lived test device cancels any outstanding poll on exit.
+                self.close_connection = True
+            finally:
+                node.close()
+
+        do_GET = do_POST = forward
+
+    with ThreadingHTTPServer(('127.0.0.1', 0), Gate) as gate:
+        thread = Thread(target=gate.serve_forever)
+        thread.start()
+        old = account.origin
+        account.origin = f'http://127.0.0.1:{gate.server_port}'
+        try:
+            for i in range(8):
+                account.run('x', 'write', day=merge.DAY + i, texts=[f'Entry {i}'])
+            account.backup('x', 'export', 'before.zip')
+            assert account.backup('a', 'import', 'before.zip')['days'] == 8
+            account.run('a', 'sync', wait=28000)
+            assert len(batches) >= 3 and batches[1] == batches[0] // 2, batches
+            assert sum(batches[1:]) == batches[0], batches
+            account.sync('b')
+            account.backup('b', 'export', 'after.zip')
+            assert account.archive('before.zip')[0] == account.archive('after.zip')[0], batches
+        finally:
+            account.origin = old
+            gate.shutdown()
+            thread.join()
+    return f'PASS HTTP 413 reduced the batch, all eight days reached another device {batches}'
+
+
 def damaged_cache(account):
     """corrupt cached originals and thumbnails"""
     account.run('a', 'add', seed=41)
@@ -368,7 +434,7 @@ def drawings(account):
 merge.Account = Account
 merge.CASES = [other_day('ab'), other_day('ba'), held_there('ab'), held_there('ba'),
                on_both, removed_since, photos, without_small, in_account_only, twice_missing,
-               lost, cut_off, drawings, damaged_cache]
+               lost, cut_off, drawings, damaged_cache, refused_upload]
 merge.__file__ = __file__
 
 if __name__ == '__main__':
