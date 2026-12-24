@@ -23,7 +23,6 @@ import "ziran/mui/accordion.css";
 import { DiaryIcon } from "./icon";
 import { createJournalSession, JournalView } from "./journal";
 import { t } from "./locale";
-import { SpellingSetting } from "./spelling-dialog";
 import "./standalone.css";
 
 const accountPage = signal<Element | undefined>(undefined);
@@ -109,7 +108,6 @@ function openProfile() {
       locale={() => language.value}
       onBack={closeProfile}
       unlocked={() => false}
-      actions={<SpellingSetting locale={() => language.value} />}
     />
   );
 }

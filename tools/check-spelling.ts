@@ -72,12 +72,15 @@ export function main() {
   cancelSpelling();
   check(!agreed(), "declining stores nothing");
 
-  allowSpelling(true);
-  check(asks() && !agreed(), "the switch asks too");
+  tap();
+  check(asks() && !agreed(), "the next spelling check asks again");
   agreeSpelling();
   spellingFrame();
-  check(agreed() && !asks() && status() === "", "agreed in the settings, nothing checked");
-
+  check(agreed() && !asks(), "the first accepted check saves consent");
+  check(status() === "diary_spelling_error", "the check requires a session");
+  cancelSpelling();
+  spellingAccount(undefined);
+  spellingAccount(account);
   tap();
   check(!asks(), "a later check does not ask");
   // It reached the sending step, which stops without a session.
