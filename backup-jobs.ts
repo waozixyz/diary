@@ -67,6 +67,8 @@ export interface BackupJob {
 
 export interface DiaryExport extends BackupJob {
   progress: {
+    /** Days in the snapshot taken after pending drafts were saved. */
+    days: number;
     photos: number;
     done: number;
     /** Photos and days that could not be copied. */
@@ -144,7 +146,7 @@ function createExport(
   photos: boolean
 ): DiaryExport {
   const { journal } = source;
-  const progress = { photos: 0, done: 0, missing: 0 };
+  const progress = { days: 0, photos: 0, done: 0, missing: 0 };
   const files = journal.photoFiles;
   const backup: DiaryBackup = { days: [], photos: [] };
   /** The file of each place a photo is shown at. */
@@ -335,6 +337,7 @@ function createExport(
       }
       started = true;
       backup.days = saved.days;
+      progress.days = saved.days.length;
       progress.missing = saved.unreadable;
       return "working";
     }

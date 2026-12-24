@@ -114,6 +114,8 @@ class Diary {
     const job = this.backup.write(zip, "diary/", photos);
     finished(job.step, "done");
     zip.close();
+    const pages = open(root, name, limits).entries().filter((item) => item.name.endsWith(".md"));
+    same("exported days", String(job.progress.days), String(pages.length));
     return job.progress.missing;
   }
 
