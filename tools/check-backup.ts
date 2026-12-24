@@ -1,8 +1,10 @@
 // Exports a made-up Diary into a ZIP and imports it, whole, twice, joined, damaged and
-// interrupted: ziran run tools/check-backup.ts
+// interrupted. Run the native test binary through ziran/tools/private-app.
 import { print } from "ziran";
 import { decodeHex, encodeHex } from "ziran/bytes/hex";
 import { digestSha256 } from "ziran/crypto/sha256";
+import { photoFiles } from "../photo-files";
+import type { Workspace } from "ziran/files/workspace";
 import { workspace } from "ziran/files/workspace";
 import type { DocumentStorage, DocumentVersion, DocumentWrite } from "ziran/storage/documents";
 import type { RemoteWrite } from "ziran/sync/inbox";
@@ -30,6 +32,8 @@ function same(what: string, found: string, wanted: string): void {
 
 const folder = workspace("diary-backup-check");
 const root = folder.root();
+// A simulated restart reopens the same disposable photos. Never open a user library.
+const libraries: Record<string, Workspace> = {};
 const limits = { maxBytes: 1000000000, maxEntries: 20000 };
 
 /** One journal of its own, kept in memory; its photos lie in a real folder. */
@@ -38,12 +42,17 @@ class Diary {
   journal: DiaryJournal;
   backup: DiaryBackupAccess;
   open = true;
+  denyWrites = false;
   /** Runs once, right before the next write. */
   before: (() => void) | undefined;
 
   constructor(owner: string, files: Files = {}, secret?: string) {
     this.files = { ...files };
-    this.journal = diaryAccount(this.storage(), { owner, node: "local:breeze" }, secret);
+    const library = libraries[owner] ?? workspace("check-diary-" + owner);
+    libraries[owner] = library;
+    const node = "local:breeze";
+    const pictures = photoFiles(owner, node, library);
+    this.journal = diaryAccount(this.storage(), { owner, node }, secret, undefined, pictures);
     this.journal.read();
     this.backup = createDiaryBackup({
       journal: this.journal,
@@ -54,6 +63,9 @@ class Diary {
   }
 
   private write(name: string, text: string | undefined, expected?: DocumentVersion): DocumentWrite {
+    if (this.denyWrites) {
+      return { done: () => false, failed: () => true, conflict: () => false };
+    }
     const meanwhile = this.before;
     this.before = undefined;
     meanwhile?.();
@@ -357,6 +369,14 @@ function damage(): void {
     }
     check("reached photo write", job.progress.done > 0);
   }
+  const full = new Diary("full");
+  const original = JSON.stringify(full.files);
+  full.denyWrites = true;
+  finished(full.start("slow.zip").step, "failed");
+  same("failed write leaves no days", JSON.stringify(full.files), original);
+  same("failed write leaves no photos", String(full.pictures()), "0");
+  full.denyWrites = false;
+  same("retry after failed write", JSON.stringify(full.import("slow.zip")), '{"days":12,"photos":12,"skipped":0}');
   const stopped = two.start("slow.zip");
   duringPhotos(stopped);
   check("a photo came", two.pictures() > 0);
@@ -503,6 +523,13 @@ function many(): void {
     one.export("many.zip");
   });
   const two = new Diary("many-two");
+  const original = JSON.stringify(two.files);
+  const early = two.start("many.zip");
+  same("started planning", early.step(), "working");
+  early.stop();
+  same("cancel planning", early.step(), "failed");
+  same("planning did not write", JSON.stringify(two.files), original);
+  same("no photos during planning", String(two.pictures()), "0");
   timed("plan", () => {
     same("plan", two.plan("many.zip"), "200,0,0,200");
   });
@@ -632,5 +659,6 @@ export function main(): void {
   }
   many();
   print("PASS 200 photos");
+  for (const key of Object.keys(libraries)) libraries[key].close();
   folder.close();
 }

@@ -111,6 +111,24 @@ export interface DiaryBackupPlan {
   photos: DiaryBackupPhoto[];
 }
 
+/** One restore planned a piece at a time: the merge of a backup against here
+    survives across steps, and the import reuses it instead of joining again. */
+export interface DiaryBackupPlanner {
+  /** A bounded slice of the merge; "done" once the plan is ready, "failed" when a
+      day of the backup is invalid or the journal was released. What another save
+      published under the merge starts it over. */
+  step: () => "working" | "done" | "failed";
+  /** What the import would change here; defined only after "done". */
+  plan: () => DiaryBackupPlan | undefined;
+  /** Adds all days in one write, together with the photos in PLACED, whose files
+      are in the folder. "conflict" when the plan went stale, something else was
+      saved in between or the days show a photo that is neither placed nor left out. */
+  import: (
+    placed: DiaryBackupPhoto[],
+    leftOut: DiaryBackupPhoto[]
+  ) => { result: DiaryWrite; plan: DiaryBackupPlan | undefined };
+}
+
 export interface DiaryJournal {
   achievementDays: () =>
     { revision: string; days: number[]; photos: number } | undefined;
@@ -168,6 +186,11 @@ export interface DiaryJournal {
     placed: DiaryBackupPhoto[],
     leftOut: DiaryBackupPhoto[]
   ) => { result: DiaryWrite; plan: DiaryBackupPlan | undefined };
+  /** Merge days in slices, then commit only if this journal is still current. */
+  planBackupJob: (
+    backup: DiaryBackup,
+    restore: boolean
+  ) => DiaryBackupPlanner | undefined;
   importResult: (key: string) => DiaryImportStatus;
   /** Whether a save or a sync still writes to this device. */
   writing: () => boolean;
@@ -391,7 +414,8 @@ export function diaryAccount(
   storage: DocumentStorage,
   scope: AccountScope,
   privateKey?: string,
-  canApply?: () => boolean
+  canApply?: () => boolean,
+  pictures?: PhotoFiles
 ): DiaryJournal {
   const scoped = accountDocuments(storage, scope);
   const local = privateKey === undefined;
@@ -402,7 +426,7 @@ export function diaryAccount(
       secret[i] = 0;
     }
   }
-  const kept = photoFiles(scope.owner, scope.node);
+  const kept = pictures ?? photoFiles(scope.owner, scope.node);
   let generation = 0,
     server = 0,
     released = false;
@@ -1451,8 +1475,9 @@ export function diaryAccount(
     return writes;
   }
 
-  function mergeBackup(backup: DiaryBackup, restore: boolean): BackupMerge | undefined {
-    const merge: BackupMerge = {
+  /** What a backup would change here, one day at a time. */
+  function newBackupMerge(): BackupMerge {
+    return {
       plan: { added: 0, updated: 0, deleted: 0, photos: [] },
       fresh: [],
       edits: [],
@@ -1460,77 +1485,100 @@ export function diaryAccount(
       previous: undefined,
       shown: {}
     };
+  }
+
+  /** The photos of the backup, by hash and by each of their day names. */
+  function backupKnown(photos: DiaryBackupPhoto[]): Record<string, DiaryBackupPhoto> {
     const known: Record<string, DiaryBackupPhoto> = {};
-    for (const photo of backup.photos) {
+    for (const photo of photos) {
       known[photo.hash] = photo;
       for (const name of photo.names) {
         known["diary:" + name] = photo;
       }
     }
-    for (const day of backup.days) {
-      const key = diaryFileKey(day.date),
-        here = visibleRows[indexKey(diaryCollection, key)];
-      // The files behind the names of older versions stay with the journal that has
-      // them. Everywhere else the photo comes in like a new one.
-      const text = movedPhotos(day.text, (destination) => {
-        const photo = destination.startsWith("diary:") ? known[destination] : undefined;
-        if (photo === undefined) {
-          return undefined;
-        }
-        const named = parseJson(files[diaryFilePrefix + destination.slice(6)] ?? "");
-        return isObject(named.value) && named.value.hash === photo.hash
-          ? undefined
-          : photoFolder(day.date) + photo.hash + photoEnding(photo.type);
-      });
-      const join = joinBackupDay(
-        files,
-        { ...day, text },
-        here === undefined ? undefined : here.row.updated_at,
-        restore
-      );
-      if (join === undefined) {
+    return known;
+  }
+
+  /** Folds one day of the backup into MERGE; false when the day is damaged. */
+  function mergeBackupDay(
+    merge: BackupMerge,
+    known: Record<string, DiaryBackupPhoto>,
+    day: DiaryBackupDay,
+    restore: boolean
+  ): boolean {
+    const key = diaryFileKey(day.date),
+      here = visibleRows[indexKey(diaryCollection, key)];
+    // The files behind the names of older versions stay with the journal that has
+    // them. Everywhere else the photo comes in like a new one.
+    const text = movedPhotos(day.text, (destination) => {
+      const photo = destination.startsWith("diary:") ? known[destination] : undefined;
+      if (photo === undefined) {
         return undefined;
       }
-      merge.plan.added += join.kind === "added" ? 1 : 0;
-      merge.plan.updated += join.kind === "changed" ? 1 : 0;
-      merge.plan.deleted += join.kind === "deleted" ? 1 : 0;
-      if (join.edits.length > 0) {
-        merge.dates.push(day.date);
-        const seconds = Math.floor(day.updated / 1000);
-        // Quick saves run a little ahead of the clock. A time far ahead would hold up
-        // every later one.
+      const named = parseJson(files[diaryFilePrefix + destination.slice(6)] ?? "");
+      return isObject(named.value) && named.value.hash === photo.hash
+        ? undefined
+        : photoFolder(day.date) + photo.hash + photoEnding(photo.type);
+    });
+    const join = joinBackupDay(
+      files,
+      { ...day, text },
+      here === undefined ? undefined : here.row.updated_at,
+      restore
+    );
+    if (join === undefined) {
+      return false;
+    }
+    merge.plan.added += join.kind === "added" ? 1 : 0;
+    merge.plan.updated += join.kind === "changed" ? 1 : 0;
+    merge.plan.deleted += join.kind === "deleted" ? 1 : 0;
+    if (join.edits.length > 0) {
+      merge.dates.push(day.date);
+      const seconds = Math.floor(day.updated / 1000);
+      // Quick saves run a little ahead of the clock. A time far ahead would hold up
+      // every later one.
+      if (
+        seconds <= now() + 86400 &&
+        !join.edits.some(
+          (edit) => visibleRows[indexKey(diaryCollection, edit.key)] !== undefined
+        )
+      ) {
+        merge.fresh.push({ seconds, edits: join.edits });
+      } else {
+        for (const edit of join.edits) {
+          merge.edits.push(edit);
+        }
+        const newest = merge.previous;
         if (
-          seconds <= now() + 86400 &&
-          !join.edits.some(
-            (edit) => visibleRows[indexKey(diaryCollection, edit.key)] !== undefined
-          )
+          here !== undefined &&
+          (newest === undefined || newest.row.updated_at < here.row.updated_at)
         ) {
-          merge.fresh.push({ seconds, edits: join.edits });
-        } else {
-          for (const edit of join.edits) {
-            merge.edits.push(edit);
-          }
-          const newest = merge.previous;
-          if (
-            here !== undefined &&
-            (newest === undefined || newest.row.updated_at < here.row.updated_at)
-          ) {
-            merge.previous = here;
-          }
+          merge.previous = here;
         }
       }
-      for (const { destination } of diaryPhotoReferences(join.text, [])) {
-        const photo = known[destination.slice(18, 82)];
-        if (
-          destination.startsWith("photos/") &&
-          photo !== undefined &&
-          merge.shown[photo.hash] === undefined
-        ) {
-          merge.shown[photo.hash] = day.date;
-          if (photoDownload(destination, false) === undefined) {
-            merge.plan.photos.push(photo);
-          }
+    }
+    for (const { destination } of diaryPhotoReferences(join.text, [])) {
+      const photo = known[destination.slice(18, 82)];
+      if (
+        destination.startsWith("photos/") &&
+        photo !== undefined &&
+        merge.shown[photo.hash] === undefined
+      ) {
+        merge.shown[photo.hash] = day.date;
+        if (photoDownload(destination, false) === undefined) {
+          merge.plan.photos.push(photo);
         }
+      }
+    }
+    return true;
+  }
+
+  function mergeBackup(backup: DiaryBackup, restore: boolean): BackupMerge | undefined {
+    const merge = newBackupMerge();
+    const known = backupKnown(backup.photos);
+    for (const day of backup.days) {
+      if (!mergeBackupDay(merge, known, day, restore)) {
+        return undefined;
       }
     }
     return merge;
@@ -1581,6 +1629,19 @@ export function diaryAccount(
     if (saved === undefined || merge === undefined) {
       return { result: "failed", plan: undefined };
     }
+    return importMerge(saved, merge, backup, restore, placed, leftOut);
+  }
+
+  /** All or nothing: one write brings the days of the merge and the photos of
+      PLACED, whose files are in the folder, into the outbox that SAVED holds. */
+  function importMerge(
+    saved: SavedOutbox,
+    merge: BackupMerge,
+    backup: DiaryBackup,
+    restore: boolean,
+    placed: DiaryBackupPhoto[],
+    leftOut: DiaryBackupPhoto[]
+  ): { result: DiaryWrite; plan: DiaryBackupPlan | undefined } {
     const { plan, dates } = merge;
     const pending = saved.value;
     const photos = plan.photos.filter((photo) => !leftOut.includes(photo));
@@ -1610,9 +1671,11 @@ export function diaryAccount(
       }
       retained[indexKey(photoCollection, hash)] = row;
     }
-    let writes = dayWrites(pending, merge.edits, seconds);
+    const writes = dayWrites(pending, merge.edits, seconds);
     for (const day of merge.fresh) {
-      writes = writes.concat(dayWrites(pending, day.edits, day.seconds));
+      for (const write of dayWrites(pending, day.edits, day.seconds)) {
+        writes.push(write);
+      }
     }
     const fields: Record<string, unknown> = { retained };
     if (!local && replicaText === undefined) {
@@ -1624,6 +1687,81 @@ export function diaryAccount(
       fields.drafts = drafts;
     }
     return { result: changedOutbox(saved, writes, fields), plan };
+  }
+
+  // A save or sync between slices invalidates all decisions about the old journal.
+  function planBackupJob(
+    backup: DiaryBackup,
+    restore: boolean
+  ): DiaryBackupPlanner | undefined {
+    if (released || currentOutbox() === undefined) {
+      return undefined;
+    }
+    const sliceMs = 10;
+    let merge = newBackupMerge();
+    let known = backupKnown(backup.photos);
+    let at = 0;
+    let snapshot = generation;
+    let ready = false;
+
+    function restart() {
+      merge = newBackupMerge();
+      known = backupKnown(backup.photos);
+      at = 0;
+      snapshot = generation;
+      ready = false;
+    }
+
+    function step(): "working" | "done" | "failed" {
+      if (released) {
+        return "failed";
+      }
+      if (snapshot !== generation) {
+        restart();
+      }
+      if (ready) {
+        return "done";
+      }
+      const began = Date.now();
+      while (at < backup.days.length) {
+        if (!mergeBackupDay(merge, known, backup.days[at], restore)) {
+          return "failed";
+        }
+        at++;
+        if (Date.now() - began >= sliceMs) {
+          break;
+        }
+      }
+      if (at < backup.days.length) {
+        return "working";
+      }
+      ready = true;
+      return "done";
+    }
+
+    function importPlanned(
+      placed: DiaryBackupPhoto[],
+      leftOut: DiaryBackupPhoto[]
+    ): { result: DiaryWrite; plan: DiaryBackupPlan | undefined } {
+      if (writing() || released) {
+        return { result: released ? "unavailable" : "conflict", plan: undefined };
+      }
+      const saved = currentOutbox();
+      if (saved === undefined) {
+        return { result: "failed", plan: undefined };
+      }
+      if (!ready || snapshot !== generation) {
+        // What was published since the plan has to be merged in again.
+        return { result: "conflict", plan: undefined };
+      }
+      return importMerge(saved, merge, backup, restore, placed, leftOut);
+    }
+
+    return {
+      step,
+      plan: () => (ready && snapshot === generation ? merge.plan : undefined),
+      import: importPlanned
+    };
   }
 
   // A day can change on two devices that don't know of each other. Whatever comes
@@ -2237,6 +2375,7 @@ export function diaryAccount(
     backupDays: exportDays,
     planBackup,
     importBackup,
+    planBackupJob,
     writing,
     reload,
     release

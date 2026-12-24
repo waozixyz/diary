@@ -6,7 +6,12 @@ import type { FileWriter, Workspace } from "ziran/files/workspace";
 import { isObject } from "ziran/json/json";
 import type { RemoteWrite } from "ziran/sync/inbox";
 import { cell } from "./account";
-import type { DiaryBackupPlan, DiaryBackupSource, DiaryWrite } from "./account";
+import type {
+  DiaryBackupPlan,
+  DiaryBackupPlanner,
+  DiaryBackupSource,
+  DiaryWrite
+} from "./account";
 import { resolvePhotoDownload } from "./attachments";
 import type { PhotoDownload } from "./attachments";
 import {
@@ -390,6 +395,8 @@ function createImport(
   let write: DiaryWrite | undefined;
   /** A photo whose files are still to come, one extract per call. */
   let extracting: { photo: DiaryBackupPhoto; small: boolean } | undefined;
+  /** The merge that PLAN describes, kept until the import uses it. */
+  let planner: DiaryBackupPlanner | undefined;
 
   function end(next: BackupState): BackupState {
     state = next;
@@ -480,6 +487,7 @@ function createImport(
     if (status === "conflict") {
       // Something else was saved in between: look again and join anew.
       waiting = undefined;
+      planner = undefined;
       return "working";
     }
     if (status !== "ok") {
@@ -558,7 +566,21 @@ function createImport(
           progressed: false
         };
       }
-      const plan = journal.planBackup(backup, restore);
+      if (planner === undefined) {
+        planner = journal.planBackupJob(backup, restore);
+        if (planner === undefined) {
+          return { state: end("failed"), progressed: false };
+        }
+        return { state: "working", progressed: false };
+      }
+      const piece = planner.step();
+      if (piece === "failed") {
+        return { state: end("failed"), progressed: false };
+      }
+      if (piece === "working") {
+        return { state: "working", progressed: false };
+      }
+      const plan = planner.plan();
       if (plan === undefined) {
         return { state: end("failed"), progressed: false };
       }
@@ -581,7 +603,10 @@ function createImport(
     if (next !== undefined) {
       return { state: place(next) ? "working" : end("failed"), progressed: true };
     }
-    const { result, plan } = journal.importBackup(backup, restore, placed, leftOut);
+    if (planner === undefined) {
+      return { state: end("failed"), progressed: false };
+    }
+    const { result, plan } = planner.import(placed, leftOut);
     write = result;
     if (plan !== undefined) {
       added.days = plan.added + plan.updated + (restore ? plan.deleted : 0);

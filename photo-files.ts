@@ -43,15 +43,15 @@ export interface PhotoFiles {
   close: () => void;
 }
 
-export function photoFiles(owner: string, node: string): PhotoFiles {
+export function photoFiles(owner: string, node: string, temporary?: Workspace): PhotoFiles {
   const namespace = "diary-" + sha256(owner + "\n" + node).slice(0, 40);
   const browser = Platform.OS === "web" ? browserPhotos(namespace) : undefined;
-  let library: Workspace | undefined;
+  let library: Workspace | undefined = temporary;
   let unavailable = false;
 
   // Most journals never open a picture; look for the folder when one does.
   function folder(): Workspace | undefined {
-    if (library === undefined && !unavailable) {
+    if (library === undefined && temporary === undefined && !unavailable) {
       try {
         library = browser ? workspace(namespace) : fileLibrary(namespace);
       } catch {

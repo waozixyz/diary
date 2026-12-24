@@ -20,7 +20,7 @@
 
 import { digestSha256 } from "ziran/crypto/sha256";
 import { diaryInk } from "./handwriting";
-import { encodeHex } from "ziran/bytes/hex";
+import { decodeHex, encodeHex } from "ziran/bytes/hex";
 import { lastDayOfMonth } from "ziran/time/calendar";
 import { decodeUtf8, encodeUtf8 } from "ziran/text/utf8";
 import {
@@ -109,36 +109,6 @@ function equalsBytes(left: number[], right: number[]): boolean {
   return true;
 }
 
-function nibbleValue(code: number): number {
-  if (code >= 48 && code <= 57) {
-    return code - 48;
-  }
-  if (code >= 97 && code <= 102) {
-    return code - 87;
-  }
-  if (code >= 65 && code <= 70) {
-    return code - 55;
-  }
-  return -1;
-}
-
-// A hex digit is one ASCII code unit. Validate and append directly, without
-// allocating a UTF-8 copy and a second byte array for each stored chunk.
-function appendHex(hex: string, bytes: number[]): boolean {
-  if (hex.length === 0 || hex.length % 2 !== 0 || hex.length > DIARY_CHUNK_BYTES * 2) {
-    return false;
-  }
-  for (let at = 0; at < hex.length; at += 2) {
-    const high = nibbleValue(hex.charCodeAt(at));
-    const low = nibbleValue(hex.charCodeAt(at + 1));
-    if (high < 0 || low < 0) {
-      return false;
-    }
-    bytes.push(high * 16 + low);
-  }
-  return true;
-}
-
 // DateValid of the original: years 1-9999 with real months and days.
 function dateValid(year: number, month: number, day: number): boolean {
   if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1) {
@@ -197,12 +167,25 @@ function readRecord(name: string, files: Record<string, string>): number[] | und
   if (hash === undefined) {
     return undefined;
   }
-  const document: number[] = [];
+  // The chunks join into one string and decode in native code; each one keeps
+  // the exact checks of a stored chunk: present, even, hex, and of the largest
+  // size a chunk of the original format can hold.
+  const chunks: string[] = [];
   for (let index = 0; index < parts.value; index++) {
     const chunk = files[DIARY_CHUNK_PREFIX + hash + "." + index];
-    if (chunk === undefined || !appendHex(chunk, document)) {
+    if (
+      chunk === undefined ||
+      chunk.length === 0 ||
+      chunk.length % 2 !== 0 ||
+      chunk.length > DIARY_CHUNK_BYTES * 2
+    ) {
       return undefined;
     }
+    chunks.push(chunk);
+  }
+  const document = decodeHex(chunks.join(""));
+  if (document === undefined) {
+    return undefined;
   }
   // The original compares the assembled length against size truncated to
   // s64, so a fractional size accepts its whole-byte length.

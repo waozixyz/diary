@@ -295,14 +295,10 @@ export function writeDiaryDay(
   const hash = sha256(document),
     files: DiaryFile[] = [];
   for (let start = 0; start < bytes.length; start += chunkSize) {
-    const end = Math.min(start + chunkSize, bytes.length),
-      chunk: number[] = [];
-    for (let at = start; at < end; at++) {
-      chunk.push(bytes[at]);
-    }
+    const end = Math.min(start + chunkSize, bytes.length);
     files.push({
       key: diaryChunkPrefix + hash + "." + start / chunkSize,
-      value: encodeHex(chunk)
+      value: encodeHex(bytes.slice(start, end))
     });
   }
   files.push({
