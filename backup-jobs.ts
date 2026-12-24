@@ -95,6 +95,11 @@ export interface DiaryBackupAccess {
   read: (archive: BackupArchive, folder: string) => DiaryBackup | undefined;
   /** What an import would do here. */
   plan: (backup: DiaryBackup, restore: boolean) => DiaryBackupPlan | undefined;
+  /** Read-only preview that yields between groups of days. */
+  preview: (backup: DiaryBackup) => {
+    step: () => BackupState;
+    plan: () => DiaryBackupPlan | undefined;
+  } | undefined;
   /** All or nothing. RESTORE also brings back days that were emptied here since. */
   add: (
     backup: DiaryBackup,
@@ -694,6 +699,10 @@ export function createDiaryBackup(source: DiaryBackupSource): DiaryBackupAccess 
     write: (zip, folder, photos) => createExport(source, zip, folder, photos),
     read,
     plan: journal.planBackup,
+    preview: (backup) => {
+      const job = journal.planBackupJob(backup, false);
+      return job ? { step: job.step, plan: job.plan } : undefined;
+    },
     add: (backup, options) =>
       createImport(source, backup, options.restore, options.photos)
   };

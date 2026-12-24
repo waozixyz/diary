@@ -530,8 +530,22 @@ function many(): void {
   same("cancel planning", early.step(), "failed");
   same("planning did not write", JSON.stringify(two.files), original);
   same("no photos during planning", String(two.pictures()), "0");
-  timed("plan", () => {
-    same("plan", two.plan("many.zip"), "200,0,0,200");
+  timed("preview", () => {
+    const data = two.backup.read(open(root, "many.zip", limits), "diary/");
+    const job = data && two.backup.preview(data);
+    if (!job) throw new Error("no diary preview");
+    spread("preview", steps(job));
+    same("preview days", String(job.plan()?.added), "200");
+    same("preview photos", String(job.plan()?.photos.length), "200");
+    same("preview did not write", JSON.stringify(two.files), original);
+    const concurrent = new Diary("many-preview");
+    const second = data && concurrent.backup.preview(data);
+    if (!second) throw new Error("second preview");
+    finished(second.step, "done");
+    concurrent.save(20240101, "A local edit while previewing");
+    check("stale preview hidden", second.plan() === undefined);
+    finished(second.step, "done");
+    same("preview includes the edit", String(second.plan()?.added), "199");
   });
   timed("import 200 photos", () => {
     const job = two.start("many.zip");
