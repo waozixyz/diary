@@ -344,15 +344,27 @@ function damage(): void {
   finished(wrong.step, "failed");
   same("wrong photo", JSON.stringify(wrong.added), '{"days":0,"photos":0,"skipped":0}');
 
-  // Given up, or the account changed: nothing stays.
-  const stopped = two.start("good.zip");
-  for (let i = 0; i < 2; i++) stopped.step();
-  same("a photo came", String(two.pictures()), "2");
+  // Given up, or the account changed: nothing stays. Several large photos keep
+  // the job busy over a few steps, so the give-up lands between two of them.
+  const slow = new Diary("slow");
+  for (let i = 0; i < 12; i++) {
+    slow.save(20250401 + i, "Slow " + i + "\n" + addPhoto(slow, 20250401 + i, 30 + i, 1200000));
+  }
+  slow.export("slow.zip");
+  function duringPhotos(job: DiaryImport) {
+    for (let i = 0; i < 100 && !job.progress.done; i++) {
+      same("partial import", job.step(), "working");
+    }
+    check("reached photo write", job.progress.done > 0);
+  }
+  const stopped = two.start("slow.zip");
+  duringPhotos(stopped);
+  check("a photo came", two.pictures() > 0);
   stopped.stop();
   same("stopped", stopped.step(), "failed");
   same("no photo stays", String(two.pictures()), "0");
-  const moved = two.start("good.zip");
-  for (let i = 0; i < 2; i++) moved.step();
+  const moved = two.start("slow.zip");
+  duringPhotos(moved);
   two.open = false;
   finished(moved.step, "failed");
   two.open = true;
@@ -366,24 +378,24 @@ function damage(): void {
   same("no photos", String(two.pictures()), "0");
 
   // A kill after the photos: the same import later finds and uses them.
-  const killed = two.start("good.zip");
-  for (let i = 0; i < 2; i++) killed.step();
+  const killed = two.start("slow.zip");
+  duringPhotos(killed);
   same("not saved yet", JSON.stringify(two.files), before);
   const again = new Diary("damage", two.files);
-  same("later", JSON.stringify(again.import("good.zip")), '{"days":2,"photos":1,"skipped":0}');
-  same("joined", sorted(again.text(20250302)), "Text here");
+  same("later", JSON.stringify(again.import("slow.zip")), '{"days":12,"photos":12,"skipped":0}');
+  same("all its photos", String(again.pictures()), String(slow.pictures()));
 
   // Something else is saved between looking and writing.
   const busy = new Diary("busy");
-  const job = busy.start("good.zip");
-  for (let i = 0; i < 2; i++) job.step();
+  const job = busy.start("slow.zip");
+  duringPhotos(job);
   busy.before = () => {
     const second = new Diary("busy", busy.files);
     second.save(20250305, "meanwhile");
     busy.files = second.files;
   };
   finished(job.step, "done");
-  same("both", busy.text(20250305) + busy.text(20250302), "meanwhileText");
+  same("both", busy.text(20250305) + busy.text(20250401).slice(0, 6), "meanwhileSlow 0");
 }
 
 /** The rows an older Breeze kept: a day whose photo has a name and lies in the records. */
@@ -458,6 +470,27 @@ function many(): void {
   }
   pending = one.files;
   check("kept", pending !== undefined);
+  /** Runs a job alone and returns how long each step took. */
+  function steps(job: { step: () => string }): number[] {
+    const times: number[] = [];
+    let state = "working";
+    while (state === "working") {
+      const start = Date.now();
+      state = job.step();
+      times.push(Date.now() - start);
+      if (times.length > 60000) throw new Error("the job never ends");
+    }
+    same("completed", state, "done");
+    return times;
+  }
+  function spread(what: string, times: number[]): void {
+    const longest = times.reduce((most, time) => Math.max(most, time), 0);
+    const over = (limit: number) => times.filter((time) => time > limit).length;
+    print(
+      what + " " + times.length + " steps, longest " + longest + " ms, over 16 ms " +
+        over(16) + ", over 50 ms " + over(50)
+    );
+  }
   const timed = (what: string, work: () => void) => {
     const start = Date.now();
     work();
@@ -473,18 +506,115 @@ function many(): void {
   timed("plan", () => {
     same("plan", two.plan("many.zip"), "200,0,0,200");
   });
-  let longest = 0;
   timed("import 200 photos", () => {
     const job = two.start("many.zip");
-    let state = "working";
-    while (state === "working") {
-      const start = Date.now();
-      state = job.step();
-      longest = Math.max(longest, Date.now() - start);
-    }
+    const times = steps(job);
     same("came in", JSON.stringify(job.added), '{"days":200,"photos":200,"skipped":0}');
+    same(
+      "progress finished",
+      job.progress.photos + "," + job.progress.done,
+      "200,200"
+    );
+    spread("import", times);
   });
-  print("longest step " + longest + " ms");
+  timed("export 200 photos again", () => {
+    const zip = create(root, "many-three.zip", limits);
+    zip.writestr("manifest.json", "{}");
+    const job = two.backup.write(zip, "diary/", true);
+    spread("export", steps(job));
+    zip.close();
+  });
+  same("many again", content("many-three.zip"), content("many.zip"));
+
+  // Cancel in the middle: nothing of the import stays, and the same import later
+  // finds the photos that were already written.
+  const stopped = new Diary("many-stop");
+  const untouched = JSON.stringify(stopped.files);
+  const cancelled = stopped.start("many.zip");
+  while (cancelled.progress.done < 5) same("cancellable", cancelled.step(), "working");
+  cancelled.stop();
+  same("stopped", cancelled.step(), "failed");
+  same("nothing stays", JSON.stringify(stopped.files), untouched);
+  same("no photo stays", String(stopped.pictures()), "0");
+  same("its progress", cancelled.progress.photos + "," + cancelled.progress.done, "0,0");
+  const again = new Diary("many-stop", stopped.files);
+  timed("import after a cancel", () => {
+    const job = again.start("many.zip");
+    const times = steps(job);
+    same("came in", JSON.stringify(job.added), '{"days":200,"photos":200,"skipped":0}');
+    spread("import after a cancel", times);
+  });
+  same("as many as before", String(again.pictures()), String(two.pictures()));
+
+  // The same photos twice: the second import places nothing and writes nothing.
+  const before = JSON.stringify(again.files);
+  same("twice", JSON.stringify(again.import("many.zip")), '{"days":0,"photos":0,"skipped":0}');
+  same("nothing written", JSON.stringify(again.files), before);
+
+  // A few photos of their own size: one step takes several of them.
+  const tiny = new Diary("many-tiny");
+  for (let i = 0; i < 60; i++) {
+    const day = 20250101 + Math.floor(i / 28) * 100 + (i % 28);
+    const bytes = picture(tiny, 5000 + i, 40000);
+    const added = tiny.journal.addPhotos(day, [
+      {
+        photo: { file: bytes, width: 320, height: 240, bytes: 40000 },
+        preview: {
+          file: picture(tiny, 7000 + i, 8000),
+          width: 64,
+          height: 48,
+          bytes: 8000
+        }
+      }
+    ]);
+    settled(added.result);
+    tiny.save(day, "Small " + i + "\n![](" + added.embeds[0] + ")");
+  }
+  tiny.export("tiny.zip");
+  const fresh = new Diary("many-tiny-two");
+  timed("import 60 small photos", () => {
+    const job = fresh.start("tiny.zip");
+    const times = steps(job);
+    same("came in", JSON.stringify(job.added), '{"days":60,"photos":60,"skipped":0}');
+    spread("small photos", times);
+  });
+
+  // The photos of an older version's database arrive through their parts.
+  timed("import parts photo", () => {
+    const rows: RemoteWrite[] = [];
+    const bytes = pictureBytes(9, 1200000, [137, 80, 78, 71]);
+    const hash = encodeHex(digestSha256(bytes) ?? []);
+    hashes.push({ hash, size: bytes.length });
+    const row = (id: string, value: string) =>
+      rows.push({
+        collection: "private.inbe.v1.cells",
+        id,
+        updated_at: 1600000000000,
+        deleted_at: 0,
+        document: JSON.stringify({ key: id, value })
+      });
+    const text = "Big ![mine](diary:20200913-2.png) end";
+    for (const file of writeDiaryDay(20200913, "", text) ?? []) row(file.key, file.value);
+    const chunk = 1024; // Legacy diary cells always held 1 KiB.
+    row(diaryFilePrefix + "20200913-2.png", JSON.stringify({
+      hash, count: Math.ceil(bytes.length / chunk), size: bytes.length
+    }));
+    for (let i = 0; i * chunk < bytes.length; i++) {
+      row(
+        diaryChunkPrefix + hash + "." + i,
+        encodeHex(bytes.slice(i * chunk, (i + 1) * chunk))
+      );
+    }
+    const { backup, missing } = olderDiaryBackup(rows);
+    same("all parts available", String(missing), "0");
+    const job = fresh.backup.add(backup, {
+      restore: false,
+      photos: { archive: open(root, "tiny.zip"), folder: "" }
+    });
+    const times = steps(job);
+    same("came in", JSON.stringify(job.added), '{"days":1,"photos":1,"skipped":0}');
+    spread("parts photo", times);
+  });
   two.export("many-two.zip");
   same("many again", content("many-two.zip"), content("many.zip"));
 }

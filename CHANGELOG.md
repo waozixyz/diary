@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Photo imports yield between batches so you can cancel before the diary is saved.
 - Large diaries sync in fewer requests, with smaller batches when the server refuses one.
 - The last words typed are kept when Diary goes to the background and is closed there at once.
 - On a computer, the last words typed are kept when the window is closed right after them.

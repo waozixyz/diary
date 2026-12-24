@@ -18,9 +18,11 @@ export interface PhotoCopy {
 
 const signInTime = 10000;
 const pieces = 4;
-const recordParts = 32;
+/** At most this many bytes of one picture per call, so a frame stays quick. */
+const partsBudget = 256 * 1024;
 
-/** Writes the parts of an older version's database, at most 64 KiB at a time. */
+/** Writes the parts of an older version's database, a bounded number of bytes per
+    call. */
 export function writeParts(
   writer: FileWriter,
   parts: { count: number; part: (index: number) => string | undefined },
@@ -29,18 +31,16 @@ export function writeParts(
   let index = 0;
   return {
     frame() {
-      let bytes: number[] = [];
-      for (let i = 0; i < recordParts && index < parts.count; i++) {
+      let bytes = 0;
+      while (index < parts.count && bytes < partsBudget) {
         const part = decodeHex(parts.part(index++) ?? "");
         if (part === undefined || part.length === 0) {
           writer.abort();
           return "failed";
         }
-        bytes = bytes.concat(part);
-      }
-      if (bytes.length > 0) {
-        written?.(bytes);
-        writer.write(bytes);
+        written?.(part);
+        writer.write(part);
+        bytes += part.length;
       }
       if (index < parts.count) {
         return "working";

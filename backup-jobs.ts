@@ -76,6 +76,9 @@ export interface DiaryImport extends BackupJob {
     /** Photos this device has no place for. */
     skipped: number;
   };
+  /** How many photos this import would place here, and how many are placed
+      or left out so far. */
+  progress: { photos: number; done: number };
 }
 
 export interface DiaryBackupAccess {
@@ -97,6 +100,9 @@ export interface DiaryBackupAccess {
 const textLimit = 128 * 1024 * 1024;
 const pagesAtOnce = 20;
 const savingTime = 10000;
+/** New work of one step of an import or an export, in milliseconds. One photo
+    that the archive or the files module hands over in one piece may take longer. */
+const stepBudget = 15;
 
 /** The photos the days show, each place once. */
 function shownPhotos(days: DiaryBackupDay[]): string[] {
@@ -361,6 +367,7 @@ function createImport(
   const { journal } = source;
   const files = journal.photoFiles;
   const added = { days: 0, photos: 0, skipped: 0 };
+  const progress = { photos: 0, done: 0 };
   const placed: DiaryBackupPhoto[] = [];
   const leftOut: DiaryBackupPhoto[] = [];
   /** Files that were not here before. */
@@ -381,14 +388,18 @@ function createImport(
       }
     | undefined;
   let write: DiaryWrite | undefined;
+  /** A photo whose files are still to come, one extract per call. */
+  let extracting: { photo: DiaryBackupPhoto; small: boolean } | undefined;
 
   function end(next: BackupState): BackupState {
     state = next;
     records?.writer.abort();
     records?.hash.close();
     records = undefined;
+    extracting = undefined;
     if (next !== "done") {
       added.days = added.photos = added.skipped = 0;
+      progress.photos = progress.done = 0;
       for (const name of written) {
         files.remove(name);
       }
@@ -417,32 +428,46 @@ function createImport(
     return extracted;
   }
 
-  /** One photo per call. False when it is damaged or there is no room for it. */
+  /** Starts one photo; false when it is damaged or there is no room for it. Its
+      files follow, one extract per call, so a step stays quick. */
   function place(photo: DiaryBackupPhoto): boolean {
     const parts = photo.parts;
-    if (parts === undefined) {
-      placed.push(photo);
-      return (
-        extract(photo, photoFile(photo)) &&
-        (photo.small === undefined || extract(photo.small, smallPhotoFile(photo.small)))
-      );
-    }
-    if (files.path(photo.hash, photo.size) !== undefined) {
-      placed.push(photo);
+    if (parts !== undefined) {
+      if (files.path(photo.hash, photo.size) !== undefined) {
+        settled(photo);
+        return true;
+      }
+      const writer = files.create(photoFileName(photo.hash), photo.size);
+      if (writer === undefined) {
+        return false;
+      }
+      const hash = createSha256();
+      records = {
+        photo,
+        writer,
+        hash,
+        work: writeParts(writer, parts, (bytes) => hash.update(bytes))
+      };
       return true;
     }
-    const writer = files.create(photoFileName(photo.hash), photo.size);
-    if (writer === undefined) {
+    if (
+      files.path(photo.hash, photo.size) !== undefined &&
+      (photo.small === undefined ||
+        files.path(photo.small.hash, photo.small.size) !== undefined)
+    ) {
+      settled(photo);
+      return true;
+    }
+    if (from === undefined || files.root() === undefined) {
       return false;
     }
-    const hash = createSha256();
-    records = {
-      photo,
-      writer,
-      hash,
-      work: writeParts(writer, parts, (bytes) => hash.update(bytes))
-    };
+    extracting = { photo, small: false };
     return true;
+  }
+
+  function settled(photo: DiaryBackupPhoto): void {
+    placed.push(photo);
+    progress.done++;
   }
 
   function saving(current: DiaryWrite): BackupState {
@@ -466,18 +491,25 @@ function createImport(
     return end("done");
   }
 
-  function advance(): BackupState {
-    if (write !== undefined) {
-      return saving(write);
+  /** One bounded piece of work. Progressed says something was placed, written or
+      copied, so a step may take the next piece while it stays quick. */
+  function unit(): { state: BackupState; progressed: boolean } {
+    const active = write;
+    if (active !== undefined) {
+      return { state: saving(active), progressed: false };
     }
     if (!source.current()) {
-      return end("failed");
+      return { state: end("failed"), progressed: false };
     }
     if (savingPhotos.length) {
       const state = savingPhotos[0]();
-      if (state === "failed") return end("failed");
-      if (state === "done") savingPhotos.shift();
-      return "working";
+      if (state === "failed") {
+        return { state: end("failed"), progressed: true };
+      }
+      if (state === "done") {
+        savingPhotos.shift();
+      }
+      return { state: "working", progressed: state === "done" };
     }
     const writing = records;
     if (writing !== undefined) {
@@ -486,36 +518,68 @@ function createImport(
         const { photo, hash } = writing;
         records = undefined;
         written.push(photoFileName(photo.hash));
-        placed.push(photo);
         if (encodeHex(hash.finish()) !== photo.hash) {
-          return end("failed");
+          return { state: end("failed"), progressed: true };
         }
+        settled(photo);
         keep(photoFileName(photo.hash), photo.size);
+        return { state: "working", progressed: true };
       }
-      return result === "failed" ? end("failed") : "working";
+      return {
+        state: result === "failed" ? end("failed") : "working",
+        progressed: true
+      };
+    }
+    const current = extracting;
+    if (current !== undefined) {
+      const picture = current.small ? current.photo.small : current.photo;
+      if (
+        picture === undefined ||
+        !extract(
+          picture,
+          current.small ? smallPhotoFile(picture) : photoFile(current.photo)
+        )
+      ) {
+        extracting = undefined;
+        return { state: end("failed"), progressed: true };
+      }
+      if (!current.small && current.photo.small !== undefined) {
+        extracting = { photo: current.photo, small: true };
+      } else {
+        extracting = undefined;
+        settled(current.photo);
+      }
+      return { state: "working", progressed: true };
     }
     if (waiting === undefined) {
       if (!source.saved()) {
-        return Date.now() - started > savingTime ? end("failed") : "working";
+        return {
+          state: Date.now() - started > savingTime ? end("failed") : "working",
+          progressed: false
+        };
       }
       const plan = journal.planBackup(backup, restore);
       if (plan === undefined) {
-        return end("failed");
+        return { state: end("failed"), progressed: false };
       }
       const missing = plan.photos.filter((photo) => !placed.includes(photo));
+      progress.photos = plan.photos.length;
       if (files.root() === undefined || from === undefined) {
         waiting = [];
         for (const photo of missing) {
-          leftOut.push(photo);
+          if (!leftOut.includes(photo)) {
+            leftOut.push(photo);
+          }
         }
       } else {
         waiting = missing;
       }
-      return "working";
+      progress.done = placed.length + leftOut.length;
+      return { state: "working", progressed: false };
     }
     const next = waiting.shift();
     if (next !== undefined) {
-      return place(next) ? "working" : end("failed");
+      return { state: place(next) ? "working" : end("failed"), progressed: true };
     }
     const { result, plan } = journal.importBackup(backup, restore, placed, leftOut);
     write = result;
@@ -524,11 +588,28 @@ function createImport(
       added.photos = plan.photos.filter((photo) => placed.includes(photo)).length;
       added.skipped = plan.photos.length - added.photos;
     }
+    return { state: "working", progressed: false };
+  }
+
+  /** Keeps going while the step stays quick: small photos share one step, and one
+      that the archive hands over in a single piece ends it and waits. */
+  function advance(): BackupState {
+    const began = Date.now();
+    for (let i = 0; i < 64; i++) {
+      const piece = unit();
+      const result = piece.state;
+      if (result !== "working" || !piece.progressed || Date.now() - began >= stepBudget) {
+        return result;
+      }
+      // Leave a cancellation point before saving the journal, even on a fast disk.
+      if (waiting?.length === 0 && !extracting && !records) return "working";
+    }
     return "working";
   }
 
   return {
     added,
+    progress,
     step: () =>
       attempt(
         () => (state === "working" ? advance() : state),
