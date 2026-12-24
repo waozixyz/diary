@@ -20,6 +20,9 @@ const signInTime = 10000;
 const pieces = 4;
 /** At most this many bytes of one picture per call, so a frame stays quick. */
 const partsBudget = 256 * 1024;
+// Old databases can contain hundreds of 1 KiB hex cells per picture. Budget
+// the decoding work too, since the byte cap alone can take several frames.
+const partTime = 10;
 
 /** Writes the parts of an older version's database, a bounded number of bytes per
     call. */
@@ -32,6 +35,7 @@ export function writeParts(
   return {
     frame() {
       let bytes = 0;
+      const started = Date.now();
       while (index < parts.count && bytes < partsBudget) {
         const part = decodeHex(parts.part(index++) ?? "");
         if (part === undefined || part.length === 0) {
@@ -41,6 +45,7 @@ export function writeParts(
         written?.(part);
         writer.write(part);
         bytes += part.length;
+        if (Date.now() - started >= partTime) break;
       }
       if (index < parts.count) {
         return "working";

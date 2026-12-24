@@ -508,7 +508,7 @@ function many(): void {
     const over = (limit: number) => times.filter((time) => time > limit).length;
     print(
       what + " " + times.length + " steps, longest " + longest + " ms, over 16 ms " +
-        over(16) + ", over 50 ms " + over(50)
+        over(16) + ", over 50 ms " + over(50) + ", longest step " + (times.indexOf(longest) + 1)
     );
   }
   const timed = (what: string, work: () => void) => {
