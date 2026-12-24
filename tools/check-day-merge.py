@@ -3,7 +3,8 @@
 
 Needs build/photo-sync-device, built from tools/check-photo-sync.ts. OLD_DEVICE names
 the same program of an earlier Diary, to try both versions with each other. Runs in
-its own network namespace with temporary data only, JOBS accounts at once."""
+its own network namespace with temporary data only, JOBS accounts at once. Set REPEATS to exercise several interruption schedules
+and CASE to run a single case such as at_once."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 import os
@@ -31,27 +32,37 @@ def main():
         return
     assert os.readlink('/proc/self/ns/net') != sys.argv[1], 'network isolation required'
     subprocess.run(['ip', 'link', 'set', 'lo', 'up'], check=True)
-    with tempfile.TemporaryDirectory(prefix='diary-day-merge-') as folder:
-        root = Path(folder)
 
-        def run(item):
-            number, case = item
-            (root / str(number)).mkdir()
-            account = None
-            try:
-                account = Account(root / str(number), 18294 + number)
-                return case(account)
-            except Exception as error:
-                return f'FAIL {case.__doc__}: {error}'
-            finally:
-                if account is not None:
-                    account.close()
+    selected = os.environ.get('CASE')
+    cases = [case for case in CASES if not selected or case.__name__ == selected]
+    repeats = int(os.environ.get('REPEATS', 1))
+    if not cases or repeats < 1:
+        raise SystemExit('Choose a known CASE and a positive REPEATS count')
+    failed = 0
+    for attempt in range(repeats):
+        with tempfile.TemporaryDirectory(prefix='diary-day-merge-') as folder:
+            root = Path(folder)
 
-        with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as pool:
-            results = list(pool.map(run, enumerate(CASES)))
-    print('\n'.join(results))
-    if any(not result.startswith('PASS') for result in results):
-        raise SystemExit(1)
+            def run(item):
+                number, case = item
+                (root / str(number)).mkdir()
+                account = None
+                try:
+                    account = Account(root / str(number), 18294 + number)
+                    account.seed = 7 + attempt
+                    return case(account)
+                except Exception as error:
+                    return f'FAIL {case.__doc__}: {error}'
+                finally:
+                    if account is not None:
+                        account.close()
+
+            with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as pool:
+                for result in pool.map(run, enumerate(cases)):
+                    print(result, f'(seed {7 + attempt})' if repeats > 1 else '', flush=True)
+                    failed += not result.startswith('PASS')
+    if failed:
+        raise SystemExit(f'{failed} of {len(cases) * repeats} checks failed')
 
 
 class Account:
@@ -117,7 +128,17 @@ class Account:
         return json.loads((self.folder(device) / 'result.json').read_text())
 
     def sync(self, devices):
-        return [self.run(device, 'sync') for device in devices]
+        snapshots = []
+        for device in devices:
+            text = self.run(device, 'sync')
+            result = self.result(device)
+            # The fixture returns the local text even when the request expired.
+            # Never count that snapshot as a completed round of synchronization.
+            if result.get('syncs') == 0:
+                raise AssertionError(f'{device}: no successful exchange, '
+                                     f'{result.get("failures")} failed attempts')
+            snapshots.append(text)
+        return snapshots
 
     def write(self, device, *texts):
         self.run(device, 'write', texts=texts)
@@ -207,22 +228,31 @@ def third(account):
 def at_once(account):
     """at the same moment"""
     wanted = set()
-    chance = random.Random(7)
+    chance = random.Random(account.seed)
+    started = time.monotonic()
     with ThreadPoolExecutor(3) as pool:
         for turn in range(8):
-            def work(device, turn=turn, cut=chance.random() < .3, after=chance.random() * .4):
+            # Each process starts with a new login. Mesh accepts 20 challenges
+            # and logins per account per minute. Split 24 restarts and the nine
+            # final checks into two windows (15 and 18), including killed runs.
+            if turn == 5:
+                time.sleep(max(0, started + 61 - time.monotonic()))
+            # Draw before spawning threads so the seed reproduces the schedule.
+            cuts = {d: chance.random() * .4 if chance.random() < .3 else None for d in 'abc'}
+
+            def work(device):
                 line = f'{device}{turn}'
                 account.run(device, 'append', text=line)
-                account.run(device, 'sync', killed=after if cut else None)
+                account.run(device, 'sync', killed=cuts[device])
                 return line
             wanted.update(pool.map(work, 'abc'))
     account.sync('abcabc')
     found = account.sync('abc')
     account.stop()
-    lines = [line for line in found[0].split('\n') if line]
-    good = len(set(found)) == 1 and sorted(lines) == sorted(wanted)
+    lines = [[line for line in text.split("\n") if line] for text in found]
+    good = len(set(found)) == 1 and sorted(lines[0]) == sorted(wanted)
     return ('PASS' if good else 'FAIL') + ' three devices write and sync at once, some are killed' + \
-        ('' if good else f': {found}, lost {wanted - set(lines)}')
+        ('' if good else f': {found}, missing per device {[sorted(wanted - set(part)) for part in lines]}')
 
 
 def away(account):
