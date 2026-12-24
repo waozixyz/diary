@@ -225,20 +225,30 @@ function createExport(
     }
   }
 
-  /** Several places may show one photo; it counts once. */
-  function photosOf(destinations: string[]): string[][] {
-    const groups = new Map<string, string[]>();
-    for (const destination of destinations) {
-      const plan = journal.photoDownload(destination, false);
-      const key = plan === undefined ? destination : plan.hash;
-      const group = groups.get(key);
-      if (group === undefined) {
-        groups.set(key, [destination]);
-      } else {
-        group.push(destination);
+  // Enumerate references after taking the day snapshot. Keep the first
+  // occurrence of each destination and group aliases in their original order.
+  let scanning = 0;
+  const seen = new Set<string>();
+  const groups = new Map<string, string[]>();
+  function scanPhotos() {
+    const startedAt = Date.now();
+    do {
+      const day = backup.days[scanning++];
+      for (const { destination } of diaryPhotoReferences(day.text, [])) {
+        if (seen.has(destination)) continue;
+        seen.add(destination);
+        const key = journal.photoDownload(destination, false)?.hash ?? destination;
+        const group = groups.get(key);
+        if (group === undefined) groups.set(key, [destination]);
+        else group.push(destination);
       }
+    } while (scanning < backup.days.length && Date.now() - startedAt < stepBudget);
+    if (scanning === backup.days.length) {
+      waiting = [...groups.values()];
+      progress.photos = waiting.length;
+      groups.clear();
+      seen.clear();
     }
-    return [...groups.values()];
   }
 
   function settle(destinations: string[]) {
@@ -326,8 +336,10 @@ function createExport(
       started = true;
       backup.days = saved.days;
       progress.missing = saved.unreadable;
-      waiting = photos ? photosOf(shownPhotos(saved.days)) : [];
-      progress.photos = waiting.length;
+      return "working";
+    }
+    if (photos && scanning < backup.days.length) {
+      scanPhotos();
       return "working";
     }
     if (waiting.length > 0) {
