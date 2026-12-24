@@ -254,6 +254,30 @@ def in_account_only(account):
     return 'PASS photos, small copies and drawings of an account are fetched, counted and joined once'
 
 
+def damaged_cache(account):
+    """corrupt cached originals and thumbnails"""
+    account.run('a', 'add', seed=41)
+    account.sync('ab')
+    account.run('b', 'sync', fetch=True, keep=2)
+    pictures = Path(account.result('b')['folder']).resolve()
+    assert pictures.is_relative_to((account.root / 'b').resolve()), pictures
+    expected = account.backup('a', 'export', 'source.zip')
+    assert counts(expected) == (1, 1, 0)
+    account.stop()
+    assert counts(account.backup('b', 'export', 'cached.zip')) == (1, 1, 0)
+    assert account.archive('cached.zip') == account.archive('source.zip')
+    for suffix in ('.part', '.small'):
+        part, = pictures.glob('*' + suffix)
+        assert not part.is_symlink()
+        data = part.read_bytes()
+        part.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    account.serve()
+    assert counts(account.backup('b', 'export', 'repaired.zip')) == (1, 1, 0)
+    assert account.archive('repaired.zip') == account.archive('source.zip')
+    account.stop()
+    return 'PASS offline original and thumbnail, fresh download after same-size cache damage'
+
+
 def twice_missing(account):
     """one photo on two days"""
     account.run('a', 'add', seed=31)
@@ -344,7 +368,7 @@ def drawings(account):
 merge.Account = Account
 merge.CASES = [other_day('ab'), other_day('ba'), held_there('ab'), held_there('ba'),
                on_both, removed_since, photos, without_small, in_account_only, twice_missing,
-               lost, cut_off, drawings]
+               lost, cut_off, drawings, damaged_cache]
 merge.__file__ = __file__
 
 if __name__ == '__main__':

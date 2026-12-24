@@ -61,6 +61,7 @@ export function copyPhoto(
 ): PhotoCopy {
   const sources: string[] = [];
   const fetched: string[] = [];
+  let bypassCache = false;
   const started = Date.now();
   let state: CopyState = "working";
   let records: ReturnType<typeof writeParts> | undefined;
@@ -101,7 +102,16 @@ export function copyPhoto(
       aad: encodeUtf8(chunk.aad),
       source: sources[index]
     }));
-    return end(openFiles(parts, folder.root() + "/" + name) ? "done" : "missing");
+    if (openFiles(parts, folder.root() + "/" + name)) return end("done");
+    // A same-size damaged part passes the file-size check. Retry once from
+    // the account, without removing local files on a failed output write.
+    if (!bypassCache && fetched.length < sources.length && access && !access.paused?.()) {
+      bypassCache = true;
+      stop();
+      sources.length = 0;
+      return "working";
+    }
+    return end("missing");
   }
 
   function request(address: string, limit: number): CopyState {
@@ -195,7 +205,7 @@ export function copyPhoto(
     }
     const chunk = plan.chunks[sources.length];
     const kept =
-      transfer === 0 ? plan.sealed?.path(chunk.address, chunk.size) : undefined;
+      transfer === 0 && !bypassCache ? plan.sealed?.path(chunk.address, chunk.size) : undefined;
     if (kept !== undefined) {
       sources.push(kept);
       return "working";

@@ -6,7 +6,7 @@
 - Large diaries sync in fewer requests, with smaller batches when the server refuses one.
 - The last words typed are kept when Diary goes to the background and is closed there at once.
 - On a computer, the last words typed are kept when the window is closed right after them.
-- A backup counts a photo that several days show once, and without a connection it also has the photos looked at before.
+- Backups count shared photos once, include viewed photos offline and retry damaged copies from the account.
 - When two devices write on the same day, both texts stay and are put together. Before, the later one replaced the other.
 - An entry is no longer there twice after a quick change to another day while typing.
 - An inserted time gets a space where it would touch other text.
