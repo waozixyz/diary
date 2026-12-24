@@ -1876,6 +1876,7 @@ export function diaryAccount(
       return { status: "failed", writes };
     }
     const pending = saved.value;
+    let bytes = 0;
     for (let i = 0; i < pending.writes.length && writes.length < limit; i++) {
       const write = pending.writes[i],
         row = pendingRow(write);
@@ -1890,6 +1891,11 @@ export function diaryAccount(
       ) {
         skipped.push(write.sequence);
         continue;
+      }
+      // Only bound exchange payloads. Queue inspection must see every pending row.
+      if (skipped !== undefined) {
+        bytes += byteLength(row.document);
+        if (bytes > 3 * 131056 && writes.length > 0) break;
       }
       writes.push({
         sequence: write.sequence,
@@ -1908,7 +1914,7 @@ export function diaryAccount(
     return collectUploads(limit, undefined);
   }
 
-  function startSync(upload = true): {
+  function startSync(upload = true, limit = 200): {
     status: Status;
     exchange: Exchange | undefined;
   } {
@@ -1922,7 +1928,7 @@ export function diaryAccount(
     const sent: number[] = [];
     const outgoing = collectUploads(
       upload && baseline !== undefined && Math.abs(Date.now() - looked) < 10000
-        ? 16
+        ? Math.min(200, limit)
         : 0,
       sent
     );

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Large diaries sync in fewer requests, with smaller batches when the server refuses one.
 - The last words typed are kept when Diary goes to the background and is closed there at once.
 - On a computer, the last words typed are kept when the window is closed right after them.
 - A backup counts a photo that several days show once, and without a connection it also has the photos looked at before.
