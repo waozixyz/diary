@@ -327,7 +327,12 @@ def older_in_turn(account):
     """an older app in turn"""
     older(account)
     lines = []
+    started = time.monotonic()
     for turn in range(4):
+        # Each sync signs in again. Split the 16 exchanges and six convergence
+        # checks across two of Mesh's 20-logins-per-minute windows.
+        if turn == 3:
+            time.sleep(max(0, started + 61 - time.monotonic()))
         for device in 'ao':
             lines.append(f'{device}{turn}')
             if turn == 2:
@@ -340,12 +345,16 @@ def older_in_turn(account):
 def older_with_two(account):
     """an older app and two of this one"""
     older(account)
+    started = time.monotonic()
     account.write('a', 'A')
     account.sync('abo')
     account.write('a', 'A\nfrom A')
     time.sleep(3)
     account.write('b', 'A\nfrom B')
     account.sync('abao')
+    # Older clients can reauthenticate during an exchange. Give the final
+    # nine fresh processes their own login window, as in at_once.
+    time.sleep(max(0, started + 61 - time.monotonic()))
     account.write('o', 'A\nfrom A\nfrom B\nold')
     return account.ends('an older app reads and continues a joined day',
                         'A\nfrom A\nfrom B\nold', 'oab')
