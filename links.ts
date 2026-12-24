@@ -2,7 +2,10 @@ import type { PhotoDownload } from "./attachments";
 import type { DiaryGalleryItem } from "./gallery";
 import { startDiaryPhoto } from "./photo";
 import type { PhotoAccess } from "./photo";
-import type { NewPhoto } from "./adding";
+import { photosKept } from "ziran/files/photos";
+import { Platform } from "ziran/react/native";
+import { saveChosenPhotos, type NewPhoto } from "./adding";
+import type { PhotoFiles } from "./photo-files";
 import {
   discardDiaryDraft,
   followDiaryDraftWrite,
@@ -27,6 +30,7 @@ export interface DiaryLink {
   removeDraft?: () => DiaryWrite;
   dayPhotos?: (date: number, text: string) => DiaryGalleryItem[];
   photoDownload?: (destination: string, preview: boolean) => PhotoDownload | undefined;
+  photoFiles?: PhotoFiles;
   photoRoot?: () => string | undefined;
   addPhotos?: (
     date: number,
@@ -69,6 +73,8 @@ export function diaryLinkProvider(
     const add = journal.addPhotos;
     const drop = journal.removePhoto;
     const folder = journal.photoRoot;
+    const persist = journal.photoFiles?.persist;
+    const canKeep = Platform.OS === "web" ? persist !== undefined : photosKept();
     const openPhoto =
       download === undefined
         ? undefined
@@ -106,7 +112,7 @@ export function diaryLinkProvider(
         : (text) => (current() ? list(link.local_date, text) : []),
       refresh,
       draftSlot(link.local_date),
-      add === undefined || folder === undefined
+      !canKeep || add === undefined || folder === undefined
         ? undefined
         : () => {
             const root = current() ? folder() : undefined;
@@ -115,11 +121,10 @@ export function diaryLinkProvider(
               : {
                   root,
                   save(items) {
-                    if (!current()) {
-                      return { result: "unavailable", embeds: [] };
-                    }
-                    const added = add(link.local_date, items);
-                    return { result: viewWrite(added.result), embeds: added.embeds };
+                    return saveChosenPhotos(items, persist, current, () => {
+                      const added = add(link.local_date, items);
+                      return { result: viewWrite(added.result), embeds: added.embeds };
+                    });
                   }
                 };
           },

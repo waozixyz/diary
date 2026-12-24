@@ -1,4 +1,5 @@
 import { cancel, importPhotos, poll } from "ziran/files/photos";
+import type { PhotoFiles } from "./photo-files";
 import type { PhotoFile, PhotoPicker } from "ziran/files/photos";
 
 /** A chosen picture and its small copy, both already on this device. */
@@ -12,6 +13,50 @@ export interface PhotoTarget {
   root: string;
   /** Names the pictures in the journal; the answer gives their embeds. */
   save: (photos: NewPhoto[]) => { result: string | (() => string); embeds: string[] };
+}
+
+/** Browser picks arrive in a temporary workspace. Keep both sizes in the
+ * journal's storage before publishing records or inserting any links. */
+export function saveChosenPhotos(
+  items: NewPhoto[],
+  persist: PhotoFiles["persist"],
+  current: () => boolean,
+  record: () => { result: string | (() => string); embeds: string[] }
+): { result: string | (() => string); embeds: string[] } {
+  if (!current()) return { result: "unavailable", embeds: [] };
+  if (!persist) return record();
+  const files: PhotoFile[] = [];
+  for (const item of items) files.push(item.photo, item.preview);
+  const embeds: string[] = [];
+  let index = 0;
+  let write: (() => "working" | "done" | "failed") | undefined;
+  let result: string | (() => string) | undefined;
+  const save = persist;
+  function step(): string {
+    if (!current()) return "unavailable";
+    if (index < files.length) {
+      const file = files[index];
+      try {
+        if (!write) write = save(file.file, file.bytes);
+        const status = write();
+        if (status === "failed") return "failed";
+        if (status === "done") {
+          write = undefined;
+          index++;
+        }
+      } catch {
+        return "failed";
+      }
+      return "pending";
+    }
+    if (result === undefined) {
+      const added = record();
+      result = added.result;
+      for (const embed of added.embeds) embeds.push(embed);
+    }
+    return typeof result === "string" ? result : result();
+  }
+  return { result: step, embeds };
 }
 
 export type PhotoProblem = "" | "format" | "failed" | "storage";

@@ -14,7 +14,6 @@ import { HandwritingView } from "./handwriting-view";
 import { toolbarOrder, toolbarEnabled } from "./toolbar";
 import { bounds, focus, readData, signal, viewport, writeData } from "ziran";
 import type { Element } from "ziran";
-import { photosKept } from "ziran/files/photos";
 import { onWindowState } from "ziran/react/window-state";
 import { clockText, localMinute, now } from "ziran/time/time";
 import { spacedTime } from "./clock";
@@ -790,7 +789,7 @@ export function openDiaryDay(
   saveDay = save;
   openPhoto = show;
   listDayPhotos = list;
-  photoTarget = photosKept() ? target : undefined;
+  photoTarget = target;
   dropPhoto = drop;
   saved = entry.photos;
   galleryPage.value = 0;

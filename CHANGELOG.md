@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Attach photos in the browser and keep the photo and preview after a reload.
 - Large backups stay responsive while counting days. You can cancel a restore until the final save.
 - Large diaries sync in fewer requests, with smaller batches when the server refuses one.
 - The last words typed are kept when Diary goes to the background and is closed there at once.
