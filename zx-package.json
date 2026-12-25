@@ -13,7 +13,7 @@
     }
   },
   "dependencies": {
-    "waozi/entity": "6d083e3fbceebea63ba0be1f4c0900a69af53d17",
+    "waozi/entity": "ffab1cf992db8552a94e98a10eede4886abaa90d",
     "ziran/app": "3bdeacced203c5457c2e40cb97b7bf3c39714ae7",
     "ziran/bytes": "9b7c7953b69be9dec2ca61ce18f742d8ca7d3c02",
     "ziran/crypto": "be244e60318d5e6dde7998719ff55b9514898260",
@@ -24,13 +24,13 @@
     "ziran/json": "49983f0e0b4e1269c8f1939cbacc6f9d3b9d1463",
     "ziran/mesh": "dbc5c25ed5cace7ec5c6721d2200a707118b83b1",
     "ziran/mldsa44": "be7b4002f85901f4d4bd545508b84ff19c422ace",
-    "ziran/react": "f528f35f48e978c49bc72b4fe3c7b20931505848",
+    "ziran/react": "22f8abfbe2dea598f70ced979a24527d57e21069",
     "ziran/rpc": "702accb86dd0ec11960c12aae62f45045f30798b",
     "ziran/storage": "337b9ac3c40c2861db0054fa734e9c0c8f73eaf0",
     "ziran/sync": "5ebc9eb4b0a0104247c7970a18095eb230d36cce",
     "ziran/text": "c9e4dc846f76b61e54428ab8efa39a501cc40df9",
     "ziran/time": "3c3536df907e8d25736bb3f279f9fdc40c7947c9",
-    "ziran/ui": "69675359ee9a269dc27b01043976963f124feb8b",
-    "ziran/icons": "83b3bc9783095d55eaa49aa3c85764b592b02687"
+    "ziran/ui": "f366d1b551ee46e59784caffd26eb04f1d112f7e",
+    "ziran/icons": "52e26aa1083d0bdaba8b454a36e46005a30e430e"
   }
 }
