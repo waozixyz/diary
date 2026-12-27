@@ -1,6 +1,6 @@
 // The agreement to the spelling check: asked for, withdrawn and asked for again.
 // Nothing is sent: the open account has no session. Run:
-//   ../../ziran/tools/private-app ../../ziran/ziran run tools/check-spelling.ts
+//   ../../ziran/ziran/tools/private-app ../../ziran/ziran/ziran run tools/check-spelling.ts
 import { print } from "ziran";
 import {
   agreeSpelling,

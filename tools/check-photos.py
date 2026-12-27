@@ -2,7 +2,7 @@
 """Add two photos to today's entry through the system dialog and reopen it.
 
 Usage: check-photos.py --snapshots DIR COMMAND...
-       (e.g. ../../ziran/ziran run build/diary.zx)
+       (e.g. ../../ziran/ziran/ziran run build/diary.zx)
 
 Runs the portable image on a private X server with a new journal and no
 account. The photos have to be in the entry and on this device at once, upright

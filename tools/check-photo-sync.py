@@ -14,7 +14,7 @@ import sys
 import tempfile
 import time
 
-REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/ziran/tools/refuse-user-data')
 
 PROJECT = Path(__file__).resolve().parents[1]
 MESH = PROJECT.parent / 'mesh-server/mesh'

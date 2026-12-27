@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The newest words of a signed-in Diary stay when its window closes or hides at once.
 
-    ../../ziran/tools/private-app python3 -B tools/check-signed-in.py COMMAND...
+    ../../ziran/ziran/tools/private-app python3 -B tools/check-signed-in.py COMMAND...
     (e.g. build/diary-window from `ziran build app.tsx --target native`)
 
 COMMAND starts the app itself, on a private display, with a synthetic account and a

@@ -101,7 +101,7 @@ def check_returns(step, root, folder):
           % len(extra - {expected}), flush=True)
 
 
-REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/ziran/tools/refuse-user-data')
 
 
 def run(root, folder, command):

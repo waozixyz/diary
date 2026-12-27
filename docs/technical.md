@@ -114,7 +114,7 @@ hidden. An optional third argument returns whether Diary may use the network.
 While it returns `false`, records, photos and backups stay on this device and
 running transfers end at once; everything local works on, and what waits is
 sent after it returns `true` again. Spelling correction needs the network too.
-`../../ziran/tools/private-app python3 -B tools/check-sync-pause.py` tests this
+`../../ziran/ziran/tools/private-app python3 -B tools/check-sync-pause.py` tests this
 and needs `build/sync-pause-device`, built from `tools/check-sync-pause.tsx`
 with `--target native`. Call `session.keepDraft()` in the window's
 `onCloseRequest` and before every other `close()`; a desktop program ends without
@@ -192,21 +192,21 @@ Use the current C Ziran checkout. From its root, restore the exact package
 closure in Diary's lock and check and build the app:
 
 ```sh
-(cd ../waozi/diary && ../../ziran/ziran install)
-node_modules/.bin/tsc -p ../waozi/diary/tsconfig.json
-./ziran check ../waozi/diary/app.tsx
-sh ../waozi/diary/android/build.sh build
-./ziran package ../waozi/diary/build/diary.zx --sdk-from ../waozi/diary/app.tsx -o ../waozi/diary/build/linux
+(cd ../../waozi/diary && ../../ziran/ziran/ziran install)
+node_modules/.bin/tsc -p ../../waozi/diary/tsconfig.json
+./ziran check ../../waozi/diary/app.tsx
+sh ../../waozi/diary/android/build.sh build
+./ziran package ../../waozi/diary/build/diary.zx --sdk-from ../../waozi/diary/app.tsx -o ../../waozi/diary/build/linux
 ```
 
-Launch `../waozi/diary/build/linux/ziran-ui --config ../waozi/diary/build/linux/launch.json`.
+Launch `../../waozi/diary/build/linux/ziran-ui --config ../../waozi/diary/build/linux/launch.json`.
 Android's wrapper builds
 `diary.zx` and packages that portable image. To verify the identical image on
 both targets, build it once, package it with the Linux command above, then
-pass `../waozi/diary/build/diary.zx` to the SDK's `android/build.sh` with Diary's
+pass `../../waozi/diary/build/diary.zx` to the SDK's `android/build.sh` with Diary's
 manifest. Retain the image digest with each target's measurements.
 The Android command produces
-`../waozi/diary/build/diary.apk` and `diary.symbols.zip` in the same flat
+`../../waozi/diary/build/diary.apk` and `diary.symbols.zip` in the same flat
 directory. It uses debug signing by default. Set `ZIRAN_ANDROID_ABIS=x86_64`
 for an x86_64 emulator build or list additional ABIs in that variable.
 
@@ -218,11 +218,11 @@ app to work around this conflict. Device verification must coordinate a fresh
 in-place development update that preserves the installed app's data and signer.
 When testing staged packages, point `ZIRAN_REGISTRY` at the coordinated registry
 that serves the artifacts in the lock.
-Use `../../ziran/ziran update` from the Diary directory when intentionally
+Use `../../ziran/ziran/ziran update` from the Diary directory when intentionally
 refreshing its lock.
 
 Record and original ink compatibility checks run without a display or account:
-`../../ziran/tools/private-app ../../ziran/ziran run tools/check-records.ts`.
+`../../ziran/ziran/tools/private-app ../../ziran/ziran/ziran run tools/check-records.ts`.
 They cover vector validation, text edits retaining ink, older image attachment
 lists, v1 chunk reads and writes, preservation of unrelated original fields, and the
 spaces around an inserted time.
@@ -340,8 +340,8 @@ the project's normal `build/` directory and launch it on a private test display.
 Give it folders, a display and a network of its own:
 
 ```sh
-../../ziran/ziran build app.tsx --target zx -o build/diary.zx
-../../ziran/tools/private-app ../../ziran/ziran run build/diary.zx
+../../ziran/ziran/ziran build app.tsx --target zx -o build/diary.zx
+../../ziran/ziran/tools/private-app ../../ziran/ziran/ziran run build/diary.zx
 ```
 
 Use an isolated test journal for typing, autosave, process restart and day
@@ -382,11 +382,11 @@ without a pause for 30 seconds, kills the portable image hard, starts it again
 and requires everything typed up to three seconds before (two for the draft,
 one for keys still queued) in the journal; `--kill-rounds N` kills it around
 its first and second draft write instead.
-`../../ziran/tools/private-app python3 -B tools/check-signed-in.py
+`../../ziran/ziran/tools/private-app python3 -B tools/check-signed-in.py
 $PWD/build/diary-window` starts the app with a synthetic account and a private
 node. It types and closes the window at once, also without a connection, or
 minimizes it and kills the app two seconds later. The words must be there after a
 restart and on another device. It needs `build/photo-sync-device` and
 `build/sync-pause-device`.
-`../../ziran/tools/private-app ../../ziran/ziran run tools/check-draft.ts` checks draft
+`../../ziran/ziran/tools/private-app ../../ziran/ziran/ziran run tools/check-draft.ts` checks draft
 recovery, synced versions, emptied days and the account-scoped draft document.

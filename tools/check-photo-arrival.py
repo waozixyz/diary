@@ -15,7 +15,7 @@ import tempfile
 import threading
 
 PROJECT = Path(__file__).resolve().parents[1]
-ZIRAN = PROJECT.parents[1] / 'ziran'
+ZIRAN = PROJECT.parents[1] / 'ziran/ziran'
 DISPLAY = ('DISPLAY', 'WAYLAND_DISPLAY', 'XAUTHORITY', 'DBUS_SESSION_BUS_ADDRESS')
 # The message is dark and lies over the light page.
 MESSAGE = {'missing': False, 'still missing': False, 'told': True}

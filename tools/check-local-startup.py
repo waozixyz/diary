@@ -16,7 +16,7 @@ from Xlib import X, display, protocol
 from PIL import Image
 from journal_outbox import stored
 
-REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/ziran/tools/refuse-user-data')
 
 
 def digest(path):

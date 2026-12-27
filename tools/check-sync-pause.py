@@ -5,7 +5,7 @@ the journal stays usable, and everything follows when sync is on again.
 Needs build/photo-sync-device from tools/check-photo-sync.ts and build/sync-pause-device
 from tools/check-sync-pause.tsx. Run it on a private display:
 
-    ../../ziran/tools/private-app python3 -B tools/check-sync-pause.py
+    ../../ziran/ziran/tools/private-app python3 -B tools/check-sync-pause.py
 
 A relay between the devices and the node counts what is sent and can slow it down."""
 import importlib.util

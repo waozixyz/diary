@@ -9,7 +9,7 @@ import time
 
 from journal_outbox import check_returns, stored
 
-REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/ziran/tools/refuse-user-data')
 
 
 def check(binary, mode):

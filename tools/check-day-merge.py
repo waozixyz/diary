@@ -18,7 +18,7 @@ import tempfile
 import time
 
 PROJECT = Path(__file__).resolve().parents[1]
-REFUSE = str(PROJECT.parents[1] / 'ziran/tools/refuse-user-data')
+REFUSE = str(PROJECT.parents[1] / 'ziran/ziran/tools/refuse-user-data')
 MESH = PROJECT.parent / 'mesh-server/mesh'
 NEW = str(PROJECT / 'build/photo-sync-device')
 OLD = os.environ.get('OLD_DEVICE')

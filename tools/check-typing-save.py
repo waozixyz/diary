@@ -1,7 +1,7 @@
 """Type without a pause, kill Diary hard, start it again and check what it kept.
 
 Usage: check-typing-save.py [--kill-rounds N] COMMAND...
-       (e.g. ../../ziran/ziran run build/diary.zx)
+       (e.g. ../../ziran/ziran/ziran run build/diary.zx)
 
 Runs the portable image on a private X server with a new journal. While typing
 goes on, Diary writes a draft of the open day at most two seconds after the
@@ -26,7 +26,7 @@ import time
 
 from journal_outbox import stored
 
-REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/tools/refuse-user-data')
+REFUSE = str(Path(__file__).resolve().parents[3] / 'ziran/ziran/tools/refuse-user-data')
 
 TYPING = 30.0
 SAVED_WITHIN = 2.0
